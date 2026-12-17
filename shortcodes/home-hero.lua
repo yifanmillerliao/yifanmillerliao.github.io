@@ -1,0 +1,80 @@
+-- The home page's hero, as {{< home-hero >}}. Its words live in index.qmd's
+-- front matter, under `hero:`; this file is its markup, in one place. The
+-- words may use Markdown (emphasis, links); typographic quotes and dashes
+-- come out as they do anywhere else on the site.
+--
+-- Two things in the markup are deliberate:
+--   - The kicker comes before the name in source order. When an h1 is the
+--     first block of a document, Quarto lifts it out into its own title block
+--     above the hero; CSS puts the name back on top visually.
+--   - The credit is right-aligned on desktop, so its one-line form stays one
+--     unbroken run of text (split into pieces it measures a 64th of a pixel
+--     wider and shifts). The two-line form, used only on narrow cards, is a
+--     second copy; only one of the two is ever displayed.
+
+-- A front-matter value as inline HTML.
+local function html(value)
+  if value == nil then return "" end
+  local kind, inlines = pandoc.utils.type(value), nil
+  if kind == "Inlines" then
+    inlines = value
+  elseif kind == "Blocks" then
+    inlines = pandoc.utils.blocks_to_inlines(value)
+  else
+    inlines = pandoc.Inlines({ pandoc.Str(pandoc.utils.stringify(value)) })
+  end
+  local out = pandoc.write(pandoc.Pandoc({ pandoc.Plain(inlines) }), "html", { wrap_text = "none" })
+  return (out:gsub("%s+$", ""))
+end
+
+-- A front-matter value as an attribute's text.
+local function attr(value)
+  local s = pandoc.utils.stringify(value or "")
+  return (s:gsub("&", "&amp;"):gsub('"', "&quot;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
+end
+
+-- Two halves of a line, "a · b": side by side where they fit, one under the
+-- other on a narrow screen, where the dot goes (styles/pages/home-page.scss).
+local function halves(list)
+  if #list < 2 then return html(list[1]) end
+  return '<span class="split__half">' .. html(list[1]) .. '</span>' ..
+         '<span class="split__dot"> · </span>' ..
+         '<span class="split__half">' .. html(list[2]) .. '</span>'
+end
+
+local function credit(list)
+  if #list < 2 then return html(list[1]) end
+  return '<span class="split__one">' .. html(list[1]) .. ' · ' .. html(list[2]) .. '</span>' ..
+         '<span class="split__two"><span class="split__half">' .. html(list[1]) .. '</span>' ..
+         '<span class="split__half">' .. html(list[2]) .. '</span></span>'
+end
+
+return {
+  ["home-hero"] = function(args, kwargs, meta)
+    local h = meta.hero or {}
+    local out = { '<header class="home-hero">', '  <div class="home-hero__copy">' }
+    local function add(line) out[#out + 1] = line end
+    add('    <p class="home-hero__kicker">' .. halves(h.kicker or {}) .. '</p>')
+    add('    <h1 class="home-hero__name">' .. html(h.name) .. '</h1>')
+    add('')
+    add('    <p class="home-hero__greeting">' .. html(h.greeting) .. '</p>')
+    for _, p in ipairs(h.paragraphs or {}) do
+      add('    <p class="home-hero__lede">' .. html(p) .. '</p>')
+    end
+    add('')
+    add('    <p class="home-hero__actions">')
+    for i, a in ipairs(h.actions or {}) do
+      -- The first door is the statistics one; any after it speak more quietly.
+      local class = i == 1 and "cta" or "cta cta--quiet"
+      add('      <a class="' .. class .. '" href="' .. attr(a.link) .. '">' .. html(a.text) .. '</a>')
+    end
+    add('    </p>')
+    add('  </div>')
+    add('')
+    add('  <div class="home-hero__photo" role="img"')
+    add('       aria-label="' .. attr(h.photo) .. '"></div>')
+    add('  <p class="home-hero__credit">' .. credit(h.credit or {}) .. '</p>')
+    add('</header>')
+    return pandoc.RawBlock("html", table.concat(out, "\n"))
+  end
+}

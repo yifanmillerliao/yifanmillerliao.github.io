@@ -15,35 +15,45 @@ listing:
   categories: false
   max-description-length: 300
   page-size: 100
+# The home hero's words. Edit them here; the markup is in
+# shortcodes/home-hero.lua. Markdown works (*emphasis*, [links](page.html)).
+# The kicker and the credit are two halves each, set side by side with a "·"
+# between them, or one under the other on a narrow screen.
+hero:
+  kicker:
+    - "Statistics & Physics"
+    - "University of Chicago"
+  name: "Miller Liao"
+  greeting: "Hi there, glad you’re here!"
+  paragraphs:
+    - >-
+      If you have a few minutes to poke around, you might find something
+      interesting. I’m Miller, a statistics & physics student at the
+      University of Chicago. I also like poking around and finding
+      explanations. My favorite project so far is about online chess: which
+      games do players choose to analyze with a computer? Long ones? Intense
+      ones? And can we use the analyzed games to learn about the ones that
+      weren’t?
+    - >-
+      Outside of statistics, you’ll often find me playing chess (surprise), at
+      the piano, or wandering around with my camera. This site collects things
+      I’ve worked on, places I’ve been, and whatever else I find worth sharing.
+  actions:
+    - text: "View statistics projects →"
+      link: projects.html
+    - text: "View photos →"
+      link: photography.html
+  photo: "Fog drifting across a forested ridge in the Siguniang Mountains, China — photograph by Miller Liao"
+  credit:
+    - "Siguniang Mountains, China"
+    - "Photo by Miller Liao"
+shortcodes:
+  - shortcodes/home-hero.lua
 ---
 
+{{< home-hero >}}
+
 ```{=html}
-<header class="home-hero">
-  <div class="home-hero__copy">
-    <!-- The kicker precedes the name in source order on purpose: when an h1 is
-         the first block of the document, Quarto lifts it out into its own
-         title block above the hero. CSS puts the name back on top visually. -->
-    <p class="home-hero__kicker"><span class="split__half">Statistics &amp; Physics</span><span class="split__dot"> · </span><span class="split__half">University of Chicago</span></p>
-    <h1 class="home-hero__name">Miller Liao</h1>
-
-    <p class="home-hero__greeting">Hi there, glad you’re here!</p>
-    <p class="home-hero__lede">If you have a few minutes to poke around, you might find something interesting. I’m Miller, a statistics &amp; physics student at the University of Chicago. I also like poking around and finding explanations. My favorite project so far is about online chess: which games do players choose to analyze with a computer? Long ones? Intense ones? And can we use the analyzed games to learn about the ones that weren’t?</p>
-    <p class="home-hero__lede">Outside of statistics, you’ll often find me playing chess (surprise), at the piano, or wandering around with my camera. This site collects things I’ve worked on, places I’ve been, and whatever else I find worth sharing.</p>
-
-    <p class="home-hero__actions">
-      <a class="cta" href="projects.html">View statistics projects →</a>
-      <a class="cta cta--quiet" href="photography.html">View photos →</a>
-    </p>
-  </div>
-
-  <div class="home-hero__photo" role="img"
-       aria-label="Fog drifting across a forested ridge in the Siguniang Mountains, China — photograph by Miller Liao"></div>
-  <!-- The credit is right-aligned on desktop, so its one-line form stays one
-       unbroken run of text (split into pieces it measures a 64th of a pixel
-       wider and shifts). The two-line form, used only on narrow cards, is a
-       second copy; only one of the two is ever displayed. -->
-  <p class="home-hero__credit"><span class="split__one">Siguniang Mountains, China · Photo by Miller Liao</span><span class="split__two"><span class="split__half">Siguniang Mountains, China</span><span class="split__half">Photo by Miller Liao</span></span></p>
-</header>
 
 <div class="sechead">
   <h2>Selected projects</h2><span class="mono">2026</span>
