@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# The site's one check. Renders the site, then loads every page at eight widths
+# in headless Chrome and compares it with the saved baseline: pixels, sideways
+# overflow, and text under 4.5:1 contrast. Also opens the easter egg, compares
+# the site's compiled CSS rules, lists selectors that match nothing, and prints
+# size figures for the stylesheets and scripts.
+#
+#   tools/check                compare with the baseline; exit 1 on any difference
+#   tools/check --baseline     save this run as the new baseline
+#   tools/check --no-render    use _site as it is
+#   tools/check --pages index,about --widths 1280,390    a quicker, partial run
+#
+# Baselines and the last run's captures and diff images live in _check/, which
+# is local-only. Needs Node 22 or later and Google Chrome (set CHROME to use
+# another binary).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+render=1
+for arg in "$@"; do
+  [[ "$arg" == "--no-render" ]] && render=0
+done
+
+mkdir -p _check
+if (( render )); then
+  echo "rendering…" >&2
+  if ! quarto render >_check/render.log 2>&1; then
+    cat _check/render.log >&2
+    echo "tools/check: quarto render failed" >&2
+    exit 2
+  fi
+fi
+
+# On a Mac, keep the machine from idling to sleep for the few minutes a full
+# run takes.
+if command -v caffeinate >/dev/null; then
+  exec caffeinate -i node tools/check.mjs "$@"
+fi
+exec node tools/check.mjs "$@"

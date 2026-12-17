@@ -102,6 +102,10 @@ $code-bg:    rgba(196, 98, 60, .07);
 
 /*-- scss:rules --*/
 
+// tools/check finds the site's own rules in Quarto's compiled stylesheet
+// between this marker and the one at the end of the file.
+:root { --site-rules: start; }
+
 // A label: Spectral SC with the text lowercased, so every letter is one of
 // the face's small caps, and its figures held to one width.
 //
@@ -1925,3 +1929,6 @@ body.page-photos {
   // Wide tables scroll rather than break the page
   .table-responsive-wrap, .cell-output-display > table { overflow-x: auto; }
 }
+
+// The end of the site's own rules, for tools/check.
+:root { --site-rules: end; }
