@@ -11,7 +11,8 @@
 #   tools/check --pages index,about --widths 1280,390    a quicker, partial run
 #
 # Baselines and the last run's captures and diff images live in _check/, which
-# is local-only. Needs Node 22 or later and Google Chrome (set CHROME to use
+# is local-only (CHECK_STORE=<folder> keeps them elsewhere; tools/release.sh
+# uses it to compare a worktree's build with this folder's baseline). Needs Node 22 or later and Google Chrome (set CHROME to use
 # another binary).
 set -euo pipefail
 cd "$(dirname "$0")/.."

@@ -30,7 +30,9 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = path.join(ROOT, '_site');
-const STORE = path.join(ROOT, '_check');
+// Baselines and results; CHECK_STORE moves them (tools/release.sh points it at
+// the main folder's, so a build in a worktree is compared with the same baseline).
+const STORE = process.env.CHECK_STORE ? path.resolve(process.env.CHECK_STORE) : path.join(ROOT, '_check');
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const VIEWPORTS = [[1440, 900], [1280, 800], [1160, 800], [1024, 768], [860, 900], [600, 900], [390, 844], [320, 568]];
 const MIN_CONTRAST = 4.5;
@@ -378,12 +380,12 @@ function meets(pairs) {   // in the page: which pairs can apply to one element h
 function stats(rules) {
   const ls = (pattern) => { try { return execFileSync('git', ['-C', ROOT, 'ls-files', '--cached', '--others', '--exclude-standard', pattern], { encoding: 'utf8' }).split('\n').filter(Boolean); } catch { return []; } };
   const scss = ls('*.scss').sort();
-  const scripts = [...ls('assets/html/*.html'), ...ls('assets/js/*'), ...ls('assets/js/**/*')].filter((f, i, a) => a.indexOf(f) === i).sort();
+  const scripts = ls('assets/html/*.html').sort();
   const stripScss = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
   const colourRx = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])|\b(?:rgba?|hsla?)\(\s*[\d.]/g;
   const files = scss.map((f) => { const t = fs.readFileSync(path.join(ROOT, f), 'utf8'), code = stripScss(t);
     return { f, lines: t.split('\n').length - (t.endsWith('\n') ? 1 : 0), important: (code.match(/!important/g) || []).length, colours: f === TOKENS_FILE ? 0 : (code.match(colourRx) || []).length }; });
-  const markup = [...ls('assets/html/*.html'), ...ls('assets/js/*'), ...ls('*.qmd')].filter((f, i, a) => a.indexOf(f) === i);
+  const markup = [...ls('assets/html/*.html'), ...ls('*.qmd')];
   const markupColours = markup.map((f) => { const t = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, ''); return [f, (t.match(colourRx) || []).length]; }).filter(([, n]) => n);
   const js = scripts.map((f) => { const t = fs.readFileSync(path.join(ROOT, f), 'utf8'); const blocks = f.endsWith('.js') ? [t] : [...t.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
     return [f, blocks.reduce((n, b) => n + b.split('\n').filter((l) => l.trim()).length, 0)]; }).filter(([, n]) => n);
@@ -411,6 +413,12 @@ async function main() {
   let pages = findPages(SITE).sort((a, b) => (a === 'index.html' ? -1 : b === 'index.html' ? 1 : a.localeCompare(b)));
   if (pageFilter) pages = pages.filter((p) => pageFilter.some((f) => keyOfPage(p).includes(f)));
   if (SAVE && partial) throw new Error('a baseline must cover every page and width');
+  // A page the baseline never captured cannot be compared, and a page it has
+  // that this build lacks has gone from the site: both are differences.
+  const baseKeys = new Set(baseMeta ? Object.keys(baseMeta.shots).map((k) => k.replace(/@\d+$/, '')) : []);
+  const nowKeys = new Set(pages.map(keyOfPage));
+  const newPages = baseMeta ? [...nowKeys].filter((k) => !baseKeys.has(k)) : [];
+  const gonePages = baseMeta && !pageFilter ? [...baseKeys].filter((k) => k !== 'egg' && !nowKeys.has(k)) : [];
   fs.rmSync(RUN_DIR, { recursive: true, force: true }); fs.mkdirSync(RUN_DIR, { recursive: true });
 
   const server = await serve(), BASE = `http://127.0.0.1:${server.address().port}`;
@@ -538,6 +546,8 @@ async function main() {
     say('  ' + ''.padEnd(32) + ws.map((w) => String(w).padStart(8)).join(''));
     for (const k of order) { const row = ws.map((w) => { const r = results.find((x) => x.key === k && x.w === w); return r ? String(r.diff).padStart(8) : ''.padStart(8); }); if (row.join('').trim()) say('  ' + k.padEnd(32) + row.join('')); }
     for (const r of results) for (const c of r.changed.slice(0, 6)) say(`  ${r.key} @${r.w}: ${c}`);
+    if (newPages.length) say(`  pages the baseline does not have, so not compared: ${newPages.join(', ')}`);
+    if (gonePages.length) say(`  pages in the baseline that this build does not have: ${gonePages.join(', ')}`);
     if (results.some((r) => r.diff)) say(`  diff images: ${path.relative(ROOT, path.join(RUN_DIR, 'diff'))}/`);
     const noise = results.reduce((n, r) => n + r.noise, 0);
     if (noise) say(`  (not counted: ${noise}px of resampling noise inside photographs, each within 32 levels)`);
@@ -591,7 +601,7 @@ async function main() {
   fs.writeFileSync(path.join(RUN_DIR, 'report.txt'), report + '\n');
   fs.rmSync(FINAL_DIR, { recursive: true, force: true }); fs.renameSync(RUN_DIR, FINAL_DIR);
   console.log(report);
-  const failed = (!SAVE && results.some((r) => r.diff)) || clashes.size || over.length || (!SAVE && fresh.length) || errors.length || fontWarnings.size;
+  const failed = (!SAVE && (results.some((r) => r.diff) || newPages.length || gonePages.length)) || clashes.size || over.length || (!SAVE && fresh.length) || errors.length || fontWarnings.size;
   process.exit(failed ? 1 : 0);
 }
 
