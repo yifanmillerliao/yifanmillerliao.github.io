@@ -1,0 +1,40 @@
+<script>
+/*
+ * Figure and table labels: wraps "FIG. N" and "TAB. N" in a span, so only the
+ * label carries terracotta (.fignum, styles/components/figures.scss).
+ */
+(function () {
+  /* Quarto emits "FIG.<nbsp>3 — caption" as one text node. Split off the label
+     so the number can carry terracotta without touching the article source.
+     Tables get the same treatment, since the numbering is part of the look. */
+  function markFigureNumbers() {
+    var caps = document.querySelectorAll(
+      "figcaption.quarto-float-caption, figure > figcaption, table > caption");
+    Array.prototype.forEach.call(caps, function (cap) {
+      if (cap.querySelector(".fignum")) return;
+      var node = null;
+      for (var i = 0; i < cap.childNodes.length; i++) {
+        if (cap.childNodes[i].nodeType === 3 && cap.childNodes[i].nodeValue.trim()) {
+          node = cap.childNodes[i];
+          break;
+        }
+      }
+      if (!node) return;
+      var m = node.nodeValue.match(/^(\s*)((?:FIG|TAB)\.[\s ]*\d+)(\s*[—:-]?\s*)/i);
+      if (!m) return;
+      var span = document.createElement("span");
+      span.className = "fignum";
+      span.textContent = m[2].replace(/[\s ]+/g, " ");
+      node.nodeValue = node.nodeValue.slice(m[0].length);
+      cap.insertBefore(document.createTextNode(" — "), node);
+      cap.insertBefore(span, cap.firstChild);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", markFigureNumbers);
+  } else {
+    markFigureNumbers();
+  }
+})();
+</script>

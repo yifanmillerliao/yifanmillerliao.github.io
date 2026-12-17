@@ -4,7 +4,7 @@ page-layout: full
 toc: false
 format:
   html:
-    include-after-body: assets/js/projects-filter.html
+    include-after-body: assets/html/projects-filter.html
 listing:
   id: project-listing
   contents: projects

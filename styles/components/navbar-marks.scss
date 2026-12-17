@@ -9,7 +9,7 @@
 .navbar .navbar-container { max-width: $wrap-width; padding: $space-20 $space-40; }
 // The brand row: the wordmark, then the four marks, on one line at every width
 // and never inside the collapsed menu. The marks are injected by
-// assets/html/design-system.html, because Quarto's navbar template takes no
+// assets/html/marks-egg.html, because Quarto's navbar template takes no
 // markup. 12px from the wordmark to the first box, a little more than the 6px
 // between boxes.
 .navbar-brand-container {

@@ -109,7 +109,11 @@ format:
     include-in-header: assets/html/fonts.html
     # The four marks, once, for the navbar and the About page to use by reference.
     include-before-body: assets/html/marks.html
-    include-after-body: assets/html/design-system.html
+    # One script per feature, each removable on its own.
+    include-after-body:
+      - assets/html/marks-egg.html
+      - assets/html/figure-labels.html
+      - assets/html/glossary-hover.html
     # Scoped to html deliberately: the caption LaTeX package rejects an em-dash
     # title-delim, so a top-level crossref block makes every PDF build emit a
     # warning. Kept here so that stays true whenever PDF output is added.
