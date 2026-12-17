@@ -15,7 +15,7 @@
 # In order, each step stopping the release if it fails:
 #   1. this folder is on main with no uncommitted changes to tracked files, and
 #      main contains origin/main, so the push is a fast-forward;
-#   2. Quarto is the pinned version;
+#   2. Quarto is the pinned version, and _quarto.yml pins the same one;
 #   3. the worktree renders, and the build holds no originals or archives;
 #   4. tools/check passes against the baseline (about five minutes);
 #   5. the pre-release audit passes (tools/local/audit.py, kept out of the
@@ -94,6 +94,11 @@ step "2. Quarto"
 have=$(quarto --version 2>/dev/null || echo "not found")
 if [[ $have == "$QUARTO_VERSION" ]]; then echo "   $have, the pinned version"
 else stop "Quarto is $have; the site is pinned to $QUARTO_VERSION"; fi
+# The same pin in _quarto.yml stops any render, preview included, under
+# another version. The two must agree.
+required=$(git show "$sha:_quarto.yml" | sed -n 's/^quarto-required: *"\{0,1\}\([^" ]*\)"\{0,1\} *$/\1/p')
+[[ $required == "$QUARTO_VERSION" ]] ||
+  stop "_quarto.yml pins quarto-required to '${required:-nothing}' and this script to $QUARTO_VERSION; change both together"
 
 # ── 3. build ─────────────────────────────────────────────────────
 step "3. build"

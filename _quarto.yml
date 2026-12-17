@@ -1,3 +1,9 @@
+# The Quarto the site is built and checked with. Any other version stops at
+# the first page it renders, preview included. To upgrade: install the new
+# one, change this and QUARTO_VERSION in tools/release.sh, run tools/check, and
+# look at every difference before committing.
+quarto-required: "1.9.38"
+
 project:
   type: website
   output-dir: _site
