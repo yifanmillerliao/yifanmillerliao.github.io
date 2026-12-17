@@ -232,3 +232,28 @@ $code-bg:    rgba($terra, .07);
 @mixin below($bp) { @media (max-width: #{$bp - .02px}) { @content; } }
 @mixin from($bp) { @media (min-width: #{$bp}) { @content; } }
 @mixin between($from, $below) { @media (min-width: #{$from}) and (max-width: #{$below - .02px}) { @content; } }
+
+// A label: Spectral SC with the text lowercased, so every letter is one of
+// the face's small caps, and its figures held to one width.
+//
+// Sizes are 1.24 times the old Plex Mono labels' (12.5 → 15.5, 12 → 15,
+// 11.5 → 14.25; the chips, which Quarto drew at 11.05, → 13.75). Measured:
+//   - Spectral SC's small caps stand at 0.56em against Plex Mono's 0.70em
+//     capitals, so at that step a label is as tall as it was.
+//   - Its main strokes are a quarter thicker, against the hairlines of a
+//     serif, and it puts 0.7 to 1.1 times the old ink on the page.
+// The line-height of 1.39 keeps every label's line box at its old height:
+// 15.5 × 1.39 = 12.5 × 1.72.
+//
+// Figures are lining and tabular. The face's default figures are tabular
+// oldstyle, and their 1 is drawn like a small-cap I: "01" read "OI", and the
+// footnote numbers read like Roman numerals. Lining figures stand at cap
+// height, a step above the small caps, and are as wide as the oldstyle ones.
+@mixin label($size) {
+  font-family: $label-font-family;
+  font-weight: 400;
+  font-size: $size;
+  line-height: 1.39;
+  text-transform: lowercase;
+  font-variant-numeric: lining-nums tabular-nums;
+}

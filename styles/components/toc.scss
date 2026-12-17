@@ -1,0 +1,26 @@
+/*-- scss:rules --*/
+
+// ── TOC ──────────────────────────────────────────────────────
+#TOC, .sidebar-toc {
+  .h2, h2, .toc-title {
+    @include label($label-lg);
+    line-height: 1;
+    letter-spacing: .06em;
+    color: var(--sage-text);
+  }
+  a {
+    color: var(--mut-text);
+    font-size: $text-caption;
+    border-left: 1px solid var(--line);
+    padding-left: $space-12;
+    &:hover { color: var(--ink); }
+    &.active { color: var(--terra-text); border-left: 2px solid var(--terra); font-weight: 600; }
+  }
+}
+// Margin sidebar (the article's other-links)
+.margin-sidebar a { color: var(--terra-text); font-size: $text-caption; }
+.quarto-other-links-text-target, .margin-sidebar .quarto-other-links h2 {
+  @include label($label-lg);
+  letter-spacing: .06em;
+  color: var(--sage-text);
+}

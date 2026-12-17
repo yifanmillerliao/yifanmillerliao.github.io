@@ -1,0 +1,104 @@
+/*-- scss:rules --*/
+
+// tools/check finds the site's own rules in Quarto's compiled stylesheet
+// between this marker and the one at the end of styles/quarto-overrides.scss.
+:root { --site-rules: start; }
+
+:root {
+  --bs-body-font-size: #{$text-body};
+  --bs-body-line-height: 1.63;
+  --bg: #{$greige};
+  --paper: #{$paper};
+  --ink: #{$espresso};
+  --body: #{$bodyink};
+  --sage: #{$sage};
+  --terra: #{$terra};
+  --line: #{$line};
+  --mut: #{$mut};
+  --mut-text: #{$mut-text};
+  --sage-text: #{$sage-text};
+  --terra-text: #{$terra-text};
+
+  /* Link text takes the terracotta text step here rather than through
+     $link-color, which Quarto also compiles into the TOC's and the sidebar's
+     hover colours. Those stay as they are. */
+  --bs-link-color: #{$terra-text};
+  --bs-link-color-rgb: #{to-rgb($terra-text)};
+
+  /* Elevation: three directional steps (y-offset > half the blur) */
+  --lift-0: #{$lift-0};
+  --lift-1: #{$lift-1};
+  --lift-2: #{$lift-2};
+
+  /* Radius scale */
+  --r-pill: #{$radius-pill};
+  --r-card: #{$radius-card};
+  --r-btn: #{$radius-btn};
+  --r-fig: #{$radius-fig};
+}
+
+// ── Light only ───────────────────────────────────────────────
+// The site has one theme and says so. Left undeclared, browsers that darken
+// pages themselves (Chrome's auto-dark, "Darken websites" on Android) put the
+// figures' dark ink on a dark page — the lichess figures' labels measured
+// 1.0–1.3:1 — and turn the chr7 figures into white boxes. `only light` is
+// honoured per element, so it is declared here, in the color-scheme meta in
+// assets/html/fonts.html, and on the navbar below, whose own plain `light`
+// would let the darkening back in. Two limits, measured in Chrome 155: nothing
+// stops forced dark when the browser itself is set to light, and Dark Reader
+// ignores color-scheme (its darkreader-lock meta is deliberately not used).
+:root { color-scheme: only light; }
+
+// ── Paper: 2.2% fractal-noise overlay. This is the line between "paper" and "a CSS color".
+body {
+  font-optical-sizing: auto;
+  background-color: var(--bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url%28%23n%29' opacity='.022'/%3E%3C/svg%3E");
+  -webkit-font-smoothing: antialiased;
+}
+
+.mono, .font-mono { font-family: $font-family-monospace; }
+// The markup's `mono` class marks a label (the section heads' years, the
+// photo count), not code.
+.mono {
+  font-family: $label-font-family;
+  text-transform: lowercase;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+// ── Wide pages (home, listing): the specimen's 1120px .wrap ──
+.page-layout-full main.content {
+  max-width: $wrap-width;
+  margin: 0 auto;
+  padding-left: $space-40;
+  padding-right: $space-40;
+}
+@include below($bp-narrow) {
+  .page-layout-full main.content { padding-left: $space-20; padding-right: $space-20; }
+}
+// ── Headings ─────────────────────────────────────────────────
+// The ladder has to survive four live levels: the appendix runs to h4.
+// Body text is 18.5px. h4 sits a step above it and also separates by weight
+// and face: Spectral 600 against Source Serif 400 (x-heights 9.3px against
+// 8.9). h3 stays clear of h4. Space does the rest: each level takes more air
+// above it than the one below.
+// Spectral's letters are smaller than Sora's at the same size (x-height
+// 0.454em against 0.548, capitals 0.66 against 0.73), so every heading is
+// set 1.15 times its old size, to look as large as it did.
+h1, .h1 { font-size: $text-h1; letter-spacing: -.015em; font-weight: 600; }
+h2, .h2 { font-size: $text-h2; letter-spacing: -.01em;  font-weight: 600; margin-top: 2.2rem; }
+h3, .h3 { font-size: $text-h3; letter-spacing: -.008em; font-weight: 600; margin-top: 2rem; margin-bottom: .55rem; }
+h4, .h4 {
+  font-size: $text-h4;
+  letter-spacing: -.004em;
+  font-weight: 600;
+  color: var(--ink);
+  margin-top: 1.7rem;
+  margin-bottom: .4rem;
+}
+
+p { margin-bottom: $space-19; }
+p strong, li strong { color: var(--ink); font-weight: 600; }
+// Bootstrap greys quotations to a 2.8:1 grey; the warm grey text step
+// keeps them quiet and legible.
+.blockquote { color: var(--mut-text); }

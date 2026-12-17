@@ -340,7 +340,9 @@ function specificity(sel) {
 }
 // Pairs of the site's declarations that set one property to different values
 // with equal specificity and importance, and that changed order since the
-// baseline. Whether a pair can meet on one element is tested in the pages.
+// baseline. Whether a pair can meet on one element is tested in the pages,
+// leaving out elements where a stronger declaration of the same property
+// (higher specificity, or !important against a normal pair) decides anyway.
 function reorderedPairs(oldRules, newRules) {
   const decls = (rules) => { const seen = new Map(); return rules.flatMap((r) => r.decls.map((d) => {
     const m = d.match(/^([^:]+):\s*([\s\S]*?)( !important)?$/), k = `${r.ctx.join(' ')}|${r.sel}|${d}`, n = seen.get(k) || 0; seen.set(k, n + 1);
@@ -348,13 +350,17 @@ function reorderedPairs(oldRules, newRules) {
   const A = decls(oldRules), B = decls(newRules), posA = new Map(A.map((d, i) => [d.id, i])), posB = new Map(B.map((d, i) => [d.id, i]));
   const byProp = new Map(); for (const d of B) if (posA.has(d.id)) (byProp.get(d.prop) || byProp.set(d.prop, []).get(d.prop)).push(d);
   const pairs = [], seen = new Set();
+  const stronger = (prop, spec, imp) => B.filter((d) => d.prop === prop && (d.imp || !imp)).flatMap((d) => testable(d.sel).filter((p) => {
+    if (d.imp && !imp) return true;
+    const s = specificity(p.part); return s[0] - spec[0] || s[1] - spec[1] || s[2] - spec[2] ? (s[0] - spec[0] || s[1] - spec[1] || s[2] - spec[2]) > 0 : false;
+  }).map((p) => ({ test: p.test, ctx: d.ctx })));
   for (const list of byProp.values()) for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
     const x = list[i], y = list[j];
     if (x.value === y.value || x.imp !== y.imp || (posA.get(x.id) < posA.get(y.id)) === (posB.get(x.id) < posB.get(y.id))) continue;
     for (const p of testable(x.sel)) for (const q of testable(y.sel)) {
       if (specificity(p.part).join() !== specificity(q.part).join()) continue;
       const k = [p.part, q.part, x.prop].join('|'); if (seen.has(k)) continue; seen.add(k);
-      pairs.push({ a: p.test, b: q.test, ctxA: x.ctx, ctxB: y.ctx, desc: `${x.prop}: ${p.part} (${x.value}) ⇄ ${q.part} (${y.value})` });
+      pairs.push({ a: p.test, b: q.test, ctxA: x.ctx, ctxB: y.ctx, over: stronger(x.prop, specificity(p.part), x.imp), desc: `${x.prop}: ${p.part} (${x.value}) ⇄ ${q.part} (${y.value})` });
     }
   }
   return pairs;
@@ -362,7 +368,8 @@ function reorderedPairs(oldRules, newRules) {
 function meets(pairs) {   // in the page: which pairs can apply to one element here
   const holds = (ctx) => ctx.every((c) => c.startsWith('@media') ? matchMedia(c.slice(7)).matches : c.startsWith('@supports') ? CSS.supports(c.slice(10)) : true);
   const out = [];
-  pairs.forEach((p, i) => { try { if (holds(p.ctxA) && holds(p.ctxB) && [...document.querySelectorAll(p.a)].some((e) => e.matches(p.b))) out.push(i); } catch {} });
+  const decided = (e, over) => over.some((o) => { try { return holds(o.ctx) && e.matches(o.test); } catch { return false; } });
+  pairs.forEach((p, i) => { try { if (holds(p.ctxA) && holds(p.ctxB) && [...document.querySelectorAll(p.a)].some((e) => e.matches(p.b) && !decided(e, p.over))) out.push(i); } catch {} });
   return out;
 }
 

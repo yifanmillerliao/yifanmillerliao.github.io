@@ -1,0 +1,35 @@
+/*-- scss:rules --*/
+
+// ── Footer ───────────────────────────────────────────────────
+// One row at every width, laid out like the navbar (17px outer padding, then a
+// 1120px container), so the copyright lines up with the wordmark. The rule runs the full width, like
+// the navbar's. Quarto pads the footer with (0,2,1), sizes each slot at .825em
+// with (0,2,0) and stacks the slots below 576px, so these rules match it.
+footer.footer {
+  border-top: 1px solid var(--line);
+  margin-top: $space-48;
+  padding: 0 $space-17;             // the navbar's outer padding
+}
+footer.footer .nav-footer {
+  max-width: $wrap-width;
+  margin: 0 auto;
+  padding: $space-18 $space-40 $space-22;
+  min-height: 0;
+  flex-wrap: nowrap;
+  background: transparent;
+  color: var(--mut-text);
+  p { margin: 0; }
+}
+.nav-footer .nav-footer-left,
+.nav-footer .nav-footer-right { flex: 1 1 auto; margin-bottom: 0; }
+.nav-footer .nav-footer-left { font-size: $text-fine; text-align: left; }
+.nav-footer .nav-footer-center { display: none; }   // no centre slot is used
+// The date is set like the gallery's dates: a label, the warm grey step.
+.nav-footer .nav-footer-right {
+  @include label($label-sm);
+  letter-spacing: .03em;
+  text-align: right;
+}
+@include below($bp-narrow) {
+  footer.footer .nav-footer { padding-left: $space-20; padding-right: $space-20; }
+}

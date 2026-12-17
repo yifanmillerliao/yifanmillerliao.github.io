@@ -1,0 +1,52 @@
+/*-- scss:rules --*/
+
+// ── Card quota: only project cards are cards ──────────────────
+// Figures = hairline border + rule-anchored caption. No shadow, no panel.
+figure, .quarto-float-fig { margin: $space-36 0; }
+// Figures are drawn on transparent grounds so the greige page shows through
+// the plot area — printed on the paper, not pasted on it.
+// A white background here would undo that.
+.quarto-float-fig img,
+figure img.figure-img {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--r-fig);
+  background: transparent;
+  box-shadow: none;
+}
+figcaption,
+.quarto-float-caption {
+  color: var(--mut-text);
+  margin-top: $space-11;
+  line-height: 1.51;
+  padding-left: $space-14;
+  border-left: 2px solid var(--line);
+  text-align: left;
+}
+.quarto-float-tbl { margin: $space-32 0; }
+
+// FIG. N — set by JS into a span so only the number carries terracotta
+.fignum {
+  @include label($label-lg);
+  color: var(--terra-text);
+  letter-spacing: .03em;
+}
+
+// MathJax renders wider than its column on narrow viewports (measured: a 673px
+// equation inside a 449px column, pushing the page to 698px at a 500px
+// viewport). The .math.display container is sized correctly; it is the inner
+// MJX-MATH that overflows. Let the equation scroll on its own line rather than
+// the whole page scroll sideways.
+.math.display,
+mjx-container[display="true"] {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: $space-2;
+
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  &::-webkit-scrollbar { height: 6px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+  &::-webkit-scrollbar-thumb { background: var(--line); border-radius: var(--r-pill); }
+}

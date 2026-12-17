@@ -76,11 +76,34 @@ lightbox:
 
 format:
   html:
-    # The theme, in cascade order: the tokens first (every colour, font, size,
-    # spacing step, radius and breakpoint), then the rules.
+    # The theme, in cascade order. The tokens hold every colour, font, size,
+    # spacing step, radius and breakpoint; base is the page itself; then one
+    # file per component and per page; and last, every rule that has to fight
+    # Quarto or Bootstrap to win.
+    # File names must not match a partial that Quarto or Bootstrap imports
+    # (navbar, tables, buttons, title-block, about…): Quarto puts these
+    # folders on Sass's load path, and Bootstrap's own `@import "navbar"` then
+    # picks up ours instead of its own.
     theme:
       - styles/tokens.scss
-      - custom.scss
+      - styles/base.scss
+      - styles/components/navbar-marks.scss
+      - styles/components/egg.scss
+      - styles/components/article-header.scss
+      - styles/components/figures.scss
+      - styles/components/lightbox.scss
+      - styles/components/article-tables.scss
+      - styles/components/callouts.scss
+      - styles/components/footnotes.scss
+      - styles/components/toc.scss
+      - styles/components/action-buttons.scss
+      - styles/components/footer.scss
+      - styles/components/cards.scss
+      - styles/components/filter-bar.scss
+      - styles/pages/home-page.scss
+      - styles/pages/about-page.scss
+      - styles/pages/photography-page.scss
+      - styles/quarto-overrides.scss
     toc: true
     code-fold: true
     include-in-header: assets/html/fonts.html

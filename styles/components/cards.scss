@@ -1,0 +1,137 @@
+/*-- scss:rules --*/
+
+// ── Project listing ──────────────────────────────────────────
+// The only cards on the site. Card = grouping semantics, not decoration.
+// Every project is a feature card: one column of full-width cards, image
+// left, copy right, so every cover gets the box it is authored for (1.32).
+.quarto-listing .list.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $space-34;
+  counter-reset: projnum;
+}
+.quarto-listing .list.grid > [data-index] {
+  counter-increment: projnum;
+  position: relative;
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+// Numbered badge — echoes the numbering habit of statistics
+.quarto-listing .list.grid > [data-index]::before {
+  content: counter(projnum, decimal-leading-zero);
+  position: absolute;
+  top: $space-14; left: $space-16;
+  z-index: 3;
+  @include label($label-md);
+  letter-spacing: .05em;
+  color: var(--paper);
+  background: rgba($espresso, .72);
+  padding: $space-3 $space-8;
+  border-radius: var(--r-btn);
+  pointer-events: none;
+}
+.quarto-listing .quarto-grid-link { text-decoration: none; display: block; height: 100%; }
+.quarto-listing .quarto-grid-item {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  box-shadow: var(--lift-0);
+  overflow: hidden;
+  transition: .2s;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: stretch;
+}
+.quarto-listing .quarto-grid-link:hover .quarto-grid-item {
+  box-shadow: var(--lift-1);
+  transform: translateY(-2px);
+  border-color: $line-strong;
+}
+.quarto-listing .card-img-top {
+  margin: 0;
+  padding: 0;
+  background: var(--paper);
+  overflow: hidden;
+  border-right: 1px solid var(--line);
+  border-bottom: 0;
+  height: 100%;
+}
+.quarto-listing .thumbnail-image {
+  width: 100%;
+  min-height: 200px;
+  object-fit: cover;
+  // card_thumbnail.png is vertically centred and carries no in-figure title,
+  // so a centre crop trims equally top and bottom. The earlier `top` was there
+  // to protect fig2's title, which the purpose-built thumbnail no longer has;
+  // keeping `top` now would clip the baseline and the trough marker.
+  object-position: center;
+  display: block;
+  border: 0;
+  border-radius: 0;
+}
+.quarto-listing .card-body {
+  padding: $space-24 $space-26 $space-26;
+  display: flex;
+  flex-direction: column;
+}
+.quarto-listing .card-title {
+  font-family: $headings-font-family;
+  font-weight: 600;
+  font-size: $text-card-title;
+  line-height: 1.28;
+  letter-spacing: -.01em;
+  color: var(--ink);
+  margin: 0;
+  order: 1;
+}
+.quarto-listing .listing-subtitle {
+  color: var(--body);
+  font-size: $text-body-sm;
+  margin: $space-9 0 $space-12;
+  order: 2;
+}
+.quarto-listing .listing-description {
+  font-size: $text-ui;
+  color: var(--body);
+  order: 3;
+  p { margin: 0; }
+}
+// Chips last, per the specimen
+.quarto-listing .listing-categories {
+  order: 4;
+  margin-top: $space-18;
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-7;
+}
+.quarto-listing .listing-category {
+  @include label($label-xs);
+  letter-spacing: .03em;
+  color: var(--body);
+  border: 1px solid var(--line);
+  padding: $space-4 $space-11;
+  border-radius: var(--r-pill);
+  background: transparent;
+  opacity: 1;
+}
+
+
+// Chips stay visible inside cards but are not interactive (filtering lives in the bar)
+.quarto-grid-item .listing-category { cursor: default; user-select: none; }
+
+// Cards stack, image on top, below 1140px, which is their own number, not the hero's.
+// Side by side, a card is as tall as its copy, and below 1140 the copy
+// outgrows the 1.32 covers. Measured: `cover` cut 12% off each side at
+// 1000px, 6% at 1024 and 2% at 1100. The lichess board sits flush to the
+// left edge, so any side crop shows. From 1140 up the cut is under 0.2%.
+// At the old 860, the boxes went portrait between 861 and 999.
+@include below($bp-cards) {
+  .quarto-listing .quarto-grid-item { grid-template-columns: 1fr; }
+  .quarto-listing .card-img-top {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .quarto-listing .card-title { font-size: $text-card-title-narrow; }
+}

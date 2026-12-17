@@ -1,0 +1,34 @@
+/*-- scss:rules --*/
+
+// ── Filter bar (existing component, restyled to the system) ───
+.project-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-8;
+  margin: 0 0 $space-26;
+}
+.project-filter-button {
+  @include label($label-xs);
+  letter-spacing: .03em;
+  color: var(--body);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  padding: $space-5 $space-13;
+  cursor: pointer;
+  transition: .15s;
+  &:hover { border-color: var(--terra); color: var(--ink); }
+  &.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+}
+// The bar sets [hidden] when there is nothing worth filtering. This rule is
+// required, not defensive: .project-filter-bar's display:flex is a class
+// selector and beats the user-agent [hidden] rule on specificity.
+.project-filter-bar[hidden] { display: none; }
+.project-filter-button:focus-visible {
+  outline: 2px solid var(--terra);
+  outline-offset: 2px;
+}

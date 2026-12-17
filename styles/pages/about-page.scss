@@ -1,0 +1,79 @@
+/*-- scss:rules --*/
+
+// ── About page ───────────────────────────────────────────────
+// The portrait sits beside the prose rather than above it, so a page that is
+// still short does not open with a half-screen of photograph. Floated, not
+// gridded, so the text that eventually fills this page wraps around it
+// without the markup changing. No hairline: that frame belongs to figures.
+.about-portrait {
+  float: right;
+  width: 320px;
+  margin: $space-4 0 $space-28 $space-44;
+  // Quarto tags this markup figure / figure-img, which brings the figures'
+  // hairline with it; the second selector outranks `figure img.figure-img`.
+  img, img.figure-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 0;
+    border-radius: var(--r-fig);   // the same corner the gallery gives a photograph
+  }
+}
+
+// Below this the text column is too narrow to wrap around 320px of
+// photograph, so the portrait stops floating and leads the page instead.
+@include below($bp-tablet) {
+  .about-portrait {
+    float: none;
+    width: min(320px, 68%);
+    margin: 0 0 $space-30;
+  }
+}
+
+// ── About lists ──────────────────────────────────────────────
+// Education and Experience: one line per entry, what on the left and a
+// label date on the right, with hairlines between them like the tables. On a phone
+// the date drops under its line, flush left. No logos. The groups sit in
+// about.qmd and stay out of the page until they have entries.
+.about-list {
+  clear: right;
+  ul { list-style: none; padding: 0; margin: $space-14 0 0; }
+  li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: $space-4 $space-24;
+    padding: $space-10 0;
+    margin: 0;
+    color: var(--body);
+  }
+  li + li { border-top: 1px solid var(--line); }
+  .what { min-width: 0; }
+  .when {
+    flex: none;
+    @include label($label-lg);
+    letter-spacing: .03em;
+    color: var(--mut-text);
+  }
+}
+@include below($bp-phone) {
+  .about-list li { flex-direction: column; align-items: flex-start; }
+}
+
+// Beyond statistics: each entry is the navbar's mark for it, in ink at the
+// same 1.6 stroke, with the name on its own line and a sentence or two under
+// it. Pandoc wraps the mark in a paragraph of its own, which takes the first
+// column; the words take the second.
+.about-pursuits { clear: right; }
+.about-pursuit {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  column-gap: $space-16;
+  align-items: start;
+  margin-top: $space-18;
+  > p { grid-column: 2; margin: 0; }
+  > p:first-child { grid-column: 1; grid-row: 1; line-height: 0; padding-top: $space-4; }
+  p + p { margin-top: $space-8; }
+  strong:first-child { display: block; color: var(--ink); font-weight: 600; }
+}
+.about-mark { display: block; width: 22px; height: 22px; color: var(--ink); }

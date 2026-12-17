@@ -1,0 +1,70 @@
+/*-- scss:rules --*/
+
+// ── Lightbox: the page supplies the paper; the lightbox has no page ──
+// Figures are transparent PNGs (see above). Quarto's lightbox.css paints a
+// paper ground behind them only under body:not(.glightbox-mobile), and
+// glightbox sets that class on phones and tablets, so there the transparent
+// figure composited straight onto a black scrim and its dark lines vanished.
+// Put the paper on the image itself, at every width: a card lifted off the
+// scrim, which is what --lift-2 exists for. Scoped to .glightbox-container so
+// in-page figures are untouched. border-box keeps glightbox's max-width /
+// max-height caps true with the padding included.
+.glightbox-container .gslide-image img {
+  box-sizing: border-box;
+  background: var(--bg);
+  padding: clamp($space-8, 2vw, $space-20);
+  border: 1px solid var(--line);
+  border-radius: var(--r-fig);
+  box-shadow: var(--lift-2);
+}
+
+// Desktop: figure and caption on one sheet. With desc-position: right the
+// caption is a column beside the image; left alone it floats on the scrim as
+// grey text next to a paper card — two islands. The sheet is the whole
+// .ginner-container, so --lift-2 moves up to it and the image stops lifting
+// on its own inside a flat box. The 60px side margins keep the sheet clear of
+// the close button. The caption column already scrolls internally (glightbox's
+// .gdesc-inner), so a long caption never takes height from the image.
+body:not(.glightbox-mobile) .glightbox-container .ginner-container {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-fig);
+  box-shadow: var(--lift-2);
+  overflow: hidden;
+}
+body:not(.glightbox-mobile) .glightbox-container .gslide-media {
+  box-shadow: none;
+  background: transparent;
+}
+body:not(.glightbox-mobile) .glightbox-container .gslide-image img {
+  // Only the horizontal margin has to clear the close button (the sheet's
+  // right edge already sits left of it), so vertical margin stays small and
+  // the height goes to the portrait figures, which are height-limited.
+  max-height: calc(100vh - 48px);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+body:not(.glightbox-mobile) .glightbox-container .gslide-description {
+  background: transparent;
+  border-left: 1px solid var(--line);
+}
+body:not(.glightbox-mobile) .glightbox-container .gslide-desc {
+  font-size: $text-meta;
+  line-height: 1.51;
+}
+
+// The close button sits in the top-right 50px. On a short phone the two
+// portrait figures grew into it, so keep the image clear of that band above
+// and below (it stays vertically centred). dvh tracks the collapsing URL bar
+// where supported.
+.glightbox-mobile .glightbox-container .gslide-image img {
+  max-height: calc(100vh - 112px);
+  max-height: calc(100dvh - 112px);
+}
+
+// Each figure is a one-image gallery, so glightbox marks prev/next as
+// disabled and hidden but still draws them at 10% opacity on the sheet's edge.
+.glightbox-container .gbtn.glightbox-button-hidden {
+  display: none;
+}

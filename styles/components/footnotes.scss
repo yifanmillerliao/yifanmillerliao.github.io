@@ -1,0 +1,114 @@
+/*-- scss:rules --*/
+
+// ── Footnotes / hover cards: sage side-rule, no box ───────────
+.footnote-ref, a.footnote-ref {
+  color: var(--terra-text);
+  font-weight: 600;
+  font-size: .78em;
+}
+#footnotes {
+  border-top: 1px solid var(--line);
+  margin-top: $space-48;
+  h2 {
+    @include label($label-lg);
+    letter-spacing: .06em;
+    color: var(--sage-text);
+    border: 0;
+  }
+  ol { padding-left: 0; list-style: none; counter-reset: fn; }
+  li {
+    counter-increment: fn;
+    border-left: 2px solid var(--sage);
+    padding: $space-2 0 $space-2 $space-16;
+    margin-bottom: $space-16;
+    max-width: 540px;
+    font-size: $text-meta;
+    color: var(--body);
+    &::before {
+      content: counter(fn);
+      @include label($label-md);
+      color: var(--sage-text);
+      margin-right: $space-8;
+    }
+    p { display: inline; }
+  }
+}
+// A reference's URL is one unbroken word, wider than a phone's column (the
+// longest reached 475px at 320). It breaks where it has to.
+.csl-entry a { overflow-wrap: anywhere; }
+// Hover notes speak the callout's language: sage tint, card radius, no border.
+// Quarto builds these with theme: 'quarto', so match that for specificity.
+.tippy-box,
+.tippy-box[data-theme~="quarto"] {
+  background-color: $sagetint;
+  color: $sage-ink;
+  border: 0;
+  border-radius: var(--r-card);
+  box-shadow: var(--lift-2);
+  font-size: $text-ui;
+  line-height: 1.51;
+  .tippy-content { padding: $space-16 $space-20; }
+  p { margin: 0; color: $sage-ink; }
+  p + p { margin-top: $space-11; }
+  a { color: var(--terra-text); }
+  // Quarto appends the popup inside the article, so the footnote's
+  // return arrow rides along; it is meaningless in a hover card.
+  .footnote-back { display: none; }
+}
+.tippy-box[data-theme~="quarto"] > .tippy-arrow::before { color: $sagetint; }
+
+// A term with a note attached is explanatory — sage, per the three-colour roles.
+// The dotted rule is what tells the reader the word itself is hoverable.
+// A glossary term: sage, because it explains in place rather than taking the
+// reader somewhere (terracotta's job). The dotted rule says "not a link".
+// text-decoration rather than border-bottom so the rule follows the word
+// across a line break instead of running to the edge of the line box.
+.term-hover {
+  text-decoration: underline dotted var(--sage);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  cursor: help;
+  border-radius: $radius-term;
+  transition: background-color .15s, text-decoration-color .15s;
+}
+// Pointing at a term firms the rule from dotted to solid. There is no tint
+// behind it: the callout's $sagetint against the page's $greige is 1.04:1,
+// which is not a faint signal, it is no signal.
+//
+// Keyboard focus is NOT carried by this rule. <strong> is not focusable, so
+// tabbing lands on the footnote superscript next to the term, and the browser's
+// own focus ring on that link is the indicator. Nothing here or elsewhere in
+// this file suppresses it; do not add outline:none to a.footnote-ref. The
+// :has() selector below firms the term's rule at the same time, as a second
+// cue rather than the only one.
+.term-hover:hover,
+.term-hover:has(+ a.footnote-ref:focus-visible) {
+  text-decoration-style: solid;
+  text-decoration-color: var(--sage);
+}
+
+// Footnote superscripts: enlarge the hit area, not the glyph. The numerals
+// render 4-11px wide by 16 tall, which is a pixel hunt with a mouse and worse
+// with a thumb. An invisible ::after gives the anchor a real target without
+// touching the type or the line box.
+a.footnote-ref {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 22px;
+    height: 22px;
+    transform: translate(-50%, -50%);
+  }
+}
+// Touch: iOS asks for 44px, Android 48px. Height is free — it overlaps the
+// line above and below, which carries no other target. Width stays modest so
+// the overlay cannot swallow a neighbouring word.
+@media (pointer: coarse) {
+  a.footnote-ref::after {
+    width: 26px;
+    height: 44px;
+  }
+}

@@ -1,0 +1,434 @@
+/*-- scss:rules --*/
+
+// ── Home hero: the fog photograph ─────────────────────────────
+// Used on index.qmd only. The photograph is Miller's: fog on a forested
+// ridge, pale almost-white cloud in the upper left, the ridge running
+// diagonally from the lower left up to the top right corner, deepest green
+// on the right and lower right. Two rules follow from that:
+//   - the crop anchors top-left, so the fog the text sits on is never the
+//     part that gets cut, and the ridge still crosses the frame;
+//   - the wash is a radial centred on the text, not a flat overlay, so it
+//     fades out before it reaches the green.
+.home-hero {
+  position: relative;
+  margin: $space-8 0 $space-64;
+  border: 1px solid var(--line);
+  border-radius: var(--r-fig);
+  overflow: hidden;
+  background-color: var(--bg);      // holds the text legible before the photo loads
+  background-image:
+    // 1. the column the words sit in, held at full legibility for its whole
+    //    height — the radial alone protected the first line and let the last
+    //    one drift onto the trees. Tilted a few degrees off vertical so the
+    //    edge follows the ridge rather than cutting across it. The stops
+    //    follow the column's right edge: the lines end at 53% of the hero's
+    //    width, at the .80 stop, as they did at 48% before the column widened.
+    linear-gradient(96deg,
+      rgba($greige, .97) 0%,
+      rgba($greige, .95) 38%,
+      rgba($greige, .80) 52%,
+      rgba($greige, .42) 64%,
+      rgba($greige, .12) 76%,
+      rgba($greige, 0) 88%),
+    // 2. a lift in the top-left corner, where the fog already is
+    radial-gradient(90% 80% at 2% 4%,
+      rgba($greige, .70) 0%,
+      rgba($greige, .28) 45%,
+      rgba($greige, 0) 78%),
+    // 3. the picture settling into the page at its lower edge
+    linear-gradient(to bottom,
+      rgba($greige, 0) 70%,
+      rgba($greige, .34) 87%,
+      var(--bg) 100%),
+    url("assets/img/hero-forest.jpg");
+  background-repeat: no-repeat;
+  background-position: left top;
+  background-size: cover;
+}
+
+.home-hero__copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;   // lets the name outrank the kicker visually
+                            // while the kicker stays first in the source
+  // Both limits matter. The rem cap sets a comfortable measure on a wide
+  // screen; the percentage keeps the column inside the fog when the hero
+  // narrows, which a fixed width does not — at 900px a 30rem column put its
+  // line ends on the trees.
+  // 34rem (578px, a 482px text column) is chosen for the hero's height. In
+  // Source Serif 4 at 18.5px, any text column from 457 to 514px sets the two
+  // paragraphs in 8 + 4 lines (narrower gives 9 + 5, which puts the hero 10%
+  // past 3:2). With 40px above and 38px below, the hero is 667px, inside the
+  // photograph's 3:2 (673 at its 1009.5px width). Re-measure when the words
+  // change.
+  max-width: min(34rem, 58%);
+  padding: $space-40 $space-48 $space-38;
+}
+
+.home-hero__name {
+  order: 1;
+  font-family: $headings-font-family;
+  font-weight: 600;
+  font-size: $text-display;
+  // One line at every width, so the line box can sit inside the em: 48.5px,
+  // the old 44px × 1.1, which keeps the hero's height where it was.
+  line-height: .97;
+  letter-spacing: -.012em;
+  color: var(--ink);
+  margin: 0;
+}
+// Measured against the real pixels behind it, --sage lands at 3.76:1 here —
+// fine for a rule, short of AA for 12.5px type. This is the design system's
+// text-layer sage, which reads as the same colour and measures 5.4:1.
+.home-hero__kicker {
+  order: 2;
+  @include label($label-lg);
+  letter-spacing: .06em;
+  color: $sage-text;
+  margin: $space-12 0 0;
+}
+// The opening line. A plain paragraph in the text's own face, one step up and
+// in the deep terracotta: not a heading, not a link, so it has no hover.
+.home-hero__greeting {
+  order: 3;
+  margin: $space-16 0 0;
+  font-family: $font-family-body;
+  font-weight: 600;
+  font-style: normal;
+  font-size: $text-greeting;
+  line-height: 1.28;
+  color: var(--terra-text);
+  // Below about 400px it needs two lines; split them evenly rather than
+  // leaving "here!" on its own.
+  text-wrap: balance;
+}
+.home-hero__lede {
+  order: 4;
+  margin: $space-18 0 0;
+  font-size: $text-body;
+  line-height: 1.56;
+  color: var(--body);
+}
+.home-hero__actions {
+  order: 5;
+  display: flex;
+  align-items: center;
+  gap: $space-22;
+  margin: $space-28 0 0;
+  .cta { margin-top: 0; padding: $space-10 $space-20; font-size: $text-meta; }
+}
+.home-hero__second {
+  font-weight: 600;
+  font-size: $text-meta;
+  color: $terra-text;
+  text-underline-offset: 3px;
+  &:hover { color: var(--ink); text-decoration: underline; }
+}
+
+// Credit for the photograph, bottom right of the picture.
+// It carries its own scrim rather than depending on what the crop puts behind
+// it: measured, that corner runs from rgb(102) tree to rgb(245) fog depending
+// on viewport, and no single text colour clears 4.5:1 across that range. At
+// 62% the chip composites to ~110 even over the brightest fog, which holds the
+// light type at about 4.6:1 in the worst case and better everywhere else.
+.home-hero__credit {
+  position: absolute;
+  right: $space-18;
+  bottom: $space-13;
+  z-index: 2;
+  margin: 0;
+  @include label($label-sm);
+  letter-spacing: .05em;
+  // Same voice as the kicker in the opposite corner, a shade darker so it
+  // holds on the fog: measured, that corner runs rgb(178) to rgb(222), where
+  // this reads 5.4:1 to 8.3:1. The faint light halo is insurance for the
+  // mid-tones, not a panel.
+  color: $ink-on-photo;
+  text-shadow: 0 1px 2px rgba($greige, .55);
+}
+
+// The stacked photo is for narrow screens only; on desktop the same picture
+// is the section's background.
+.home-hero__photo { display: none; }
+// The credit's two-line copy is for narrow stacked cards only (below).
+.home-hero__credit .split__two { display: none; }
+
+@include below($bp-hero) {
+  // Stack below 1160: words on the warm page colour, photograph underneath at
+  // its own crop. The hero's height sets the number. Side by side, the hero is
+  // as tall as its words (667px with the current text), and once it is taller
+  // than the photograph's 3:2, `cover` scales to height and cuts the forest
+  // off the right. 667px is inside 3:2 from 1001px wide. The hero is at its
+  // full 1009.5px from 1160, behind a 15px classic scrollbar as well.
+  // The number moves with the text: re-measure when the words change.
+  //
+  // Stacked, the hero is one card, the desktop hero's frame (1px --line,
+  // --r-fig corners) on the page colour: the photograph first, flush with the
+  // card's top and sides, the credit under it, then the words. The order is
+  // visual only; the source keeps the words first.
+  .home-hero {
+    --hero-pad: #{$space-24};
+    display: flex;
+    flex-direction: column;
+    background-image: none;
+    border-color: var(--line);
+    margin-bottom: $space-48;
+    container: hero / inline-size;
+  }
+  .home-hero__photo { order: 1; }
+  .home-hero__credit { order: 2; }
+  .home-hero__copy {
+    order: 3;
+    max-width: calc(40rem + 2 * var(--hero-pad));   // a 40rem text column on tablets
+    padding: var(--hero-pad);
+    container: hero-copy / inline-size;
+  }
+  // One line from 320 up: "Miller Liao" is 4.97em wide in Spectral 600 at
+  // this tracking, so the name comes down from 39px only where the column is
+  // under 195px.
+  .home-hero__name { font-size: $text-display-fallback; font-size: min($text-display-narrow, calc(100cqi / 5)); }
+  .home-hero__actions {
+    flex-wrap: wrap;
+    gap: $space-16 $space-20;
+  }
+  // Stacked: the credit leaves the picture and sits under it, on the page
+  // colour. Over the photo it would depend on whatever the phone crop happens
+  // to put in that corner — fog in one viewport, trees in the next — and no
+  // single colour survives both without a panel behind it.
+  .home-hero__credit {
+    position: static;
+    padding: $space-8 var(--hero-pad) 0;
+    text-align: right;
+    color: var(--mut-text);
+    text-shadow: none;
+  }
+  // Never narrower than the photograph's own 3:2, never taller than 40% of
+  // the screen on a tablet (30% on a phone, below). Where the cap bites, the
+  // crop is a wider band; 45% down keeps the fog in the upper left and the
+  // ridge rising across it.
+  // The height is set outright, the smaller of the card's width ÷ 1.5 and the
+  // screen cap: aspect-ratio with a max-height is not read the same way
+  // everywhere (WebKit narrows the box to keep 3:2 instead of widening the
+  // crop). 100cqi is the card's inner width, the photograph's own.
+  .home-hero__photo {
+    display: block;
+    width: 100%;
+    height: min(100cqi / 1.5, 40vh);
+    height: min(100cqi / 1.5, 40svh);
+    background-color: var(--bg);
+    background-image: url("assets/img/hero-forest-mobile.jpg");
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: 50% 45%;
+  }
+
+  // The kicker and the credit: one line where it fits, the tracking a little
+  // tighter and the size a little smaller if need be; otherwise two lines,
+  // broken at the "·", which goes. Neither half ever wraps. A line is
+  // size × (advance + characters × tracking) wide, where the advance is the
+  // text's own width in Spectral SC at 1px, measured in Chrome; the container
+  // queries below compare that with the room each one really has (the kicker:
+  // the text column; the credit: the card, less its padding). The divisors
+  // carry about 0.3% to spare.
+  .split__half { white-space: nowrap; }
+  .home-hero__kicker, .home-hero__credit { white-space: nowrap; }
+  // The widths where each one changes mode, and the smallest one-line sizes.
+  $kicker-full: 399px;      // 23.07 + 44 × .06, at 15.5px
+  $kicker-two-lines: 337px; // 13.5 × 24.9
+  $kicker-min-size: 13.5px;
+  $credit-full: 468px;      // 26.98 + 49 × .05, at 14.25px, plus 48px of padding
+  $credit-two-lines: 405px; // 12.5 × 28.5 + 48
+  $credit-min-size: 12.5px;
+  // Kicker: 44 characters, advance 23.07: 398.5px at 15.5px/.06em.
+  @container hero-copy (width < #{$kicker-full}) {
+    .home-hero__kicker {
+      letter-spacing: .04em;
+      font-size: clamp($kicker-min-size, calc(100cqi / 24.9), $label-lg);   // 23.07 + 44 × .04 = 24.83
+    }
+  }
+  // Two lines, below 13.5 × 24.9 = 336px. The longer half, "University of
+  // Chicago" (21 characters, advance 11.95), is 205px at 15.5px/.06em, more
+  // than a 320px phone's 179px column, so it comes down to fit: 13.5px there.
+  @container hero-copy (width < #{$kicker-two-lines}) {
+    .home-hero__kicker {
+      letter-spacing: .06em;
+      font-size: min($label-lg, calc(100cqi / 13.25));             // 11.95 + 21 × .06 = 13.21
+      white-space: normal;
+    }
+    .home-hero__kicker .split__dot { display: none; }
+    .home-hero__kicker .split__half { display: block; }
+  }
+  // Credit: 49 characters, advance 26.98: 419.4px at 14.25px/.05em, inside
+  // the card's padding (24px a side wherever these queries can match: a
+  // tablet's card is never narrower than 558px). Query conditions cannot read
+  // --hero-pad.
+  @container hero (width < #{$credit-full}) {
+    .home-hero__credit {
+      letter-spacing: .03em;
+      font-size: clamp($credit-min-size, calc((100cqi - 2 * var(--hero-pad)) / 28.5), $label-sm);   // 26.98 + 49 × .03 = 28.45
+    }
+  }
+  // Two lines, below 12.5 × 28.5 + 48 = 405px. The longer half, "Siguniang
+  // Mountains, China" (26 characters, advance 15.11), is 234px at
+  // 14.25px/.05em, against 179px of room on a 320px phone. The line is set
+  // flush right, so its left padding gives way to 12px and the size comes
+  // down to fit: 12.2px at 320, the full 14.25px from about 355.
+  @container hero (width < #{$credit-two-lines}) {
+    .home-hero__credit {
+      padding-left: $space-12;
+      letter-spacing: .02em;
+      font-size: min($label-sm, calc((100cqi - var(--hero-pad) - #{$space-12}) / 15.7));   // 15.11 + 26 × .02 = 15.63
+      white-space: normal;
+    }
+    .home-hero__credit .split__one { display: none; }
+    .home-hero__credit .split__two, .home-hero__credit .split__half { display: block; }
+  }
+}
+@include between($bp-phone, $bp-hero) {
+  .home-hero { --hero-pad: #{$space-32}; }
+}
+@include below($bp-phone) {
+  // Phones: the photograph takes at most 30% of the screen, so the name, the
+  // greeting and the first lines of the words are in view without scrolling.
+  // svh: the screen less the browser's own bars, Instagram's included.
+  .home-hero__photo {
+    height: min(100cqi / 1.5, 30vh);
+    height: min(100cqi / 1.5, 30svh);
+  }
+}
+
+// From 1000 to 1160 the stacked photograph is drawn up to 1010px wide, often
+// on a tablet held sideways at 2x. The 1000px phone copy goes soft there; the
+// full copy is what these windows loaded for the side-by-side hero before.
+@include between($bp-gallery, $bp-hero) {
+  .home-hero__photo { background-image: url("assets/img/hero-forest.jpg"); }
+}
+
+
+// ── Hero: 7:5 asymmetric grid ─────────────────────────────────
+.hero { padding: 96px 0 84px; }
+.herogrid {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  gap: 48px;
+  align-items: end;
+}
+.kicker {
+  @include label(15.5px);
+  letter-spacing: .06em;
+  color: var(--sage);
+  margin-bottom: 22px;
+}
+.hero h1 {
+  font-family: $headings-font-family;
+  font-weight: 600;
+  font-size: 53px;
+  line-height: 1.16;
+  letter-spacing: -.012em;
+  margin: 0;
+}
+.hero h1 em { font-style: normal; color: var(--terra); }
+.lede {
+  margin-top: 24px;
+  font-size: 20px;
+  color: var(--body);
+  max-width: 520px;
+}
+.heroside {
+  border-left: 1px solid var(--line);
+  padding-left: 28px;
+  padding-bottom: 6px;
+  p {
+    @include label(15.5px);
+    line-height: 1.5;
+    color: var(--mut);
+    margin: 0;
+  }
+  b { color: var(--ink); font-weight: 400; }
+}
+
+@include below($bp-narrow) {
+  .herogrid { grid-template-columns: 1fr; }
+  .heroside {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 20px 0 0;
+  }
+  .hero { padding: 56px 0 48px; }
+  .hero h1 { font-size: 39px; }
+}
+
+// ── Section head: ink rule above, label meta pushed right ─────
+.sechead {
+  display: flex;
+  align-items: baseline;
+  gap: $space-14;
+  margin-bottom: $space-26;
+  border-top: 1px solid var(--ink);
+  padding-top: $space-14;
+  h2 {
+    font-family: $headings-font-family;
+    font-weight: 600;
+    font-size: $text-sechead;
+    letter-spacing: 0;
+    margin: 0;
+  }
+  span {
+    @include label($label-lg);
+    letter-spacing: .03em;
+    color: var(--mut-text);
+    margin-left: auto;
+  }
+}
+
+// ── Home: photo strip ────────────────────────────────────────
+// The first six photographs in photos.yml, written into _photo-strip.qmd by
+// tools/build_photos.py. Nothing is cropped at any width: each item grows in
+// proportion to its own aspect ratio (--ar) and keeps that ratio, so a row
+// shares one height and fills its width exactly.
+// min-width: 0 because Quarto lays main.content out as a grid: as a grid item
+// the section would otherwise grow to the scrolling row's full width on phones
+// and push the whole page sideways.
+.photo-strip { margin-top: $space-72; min-width: 0; }
+.photo-strip__rows { display: flex; align-items: flex-start; gap: $space-12; }
+.photo-strip__row { display: contents; }           // 1000px and up: one row of six
+.photo-strip__item {
+  flex: var(--ar) 1 0%;
+  min-width: 0;
+  display: block;
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--r-fig);   // the corner the gallery gives a photograph
+  }
+}
+.photo-strip__more {
+  margin: $space-18 0 0;
+  font-size: $text-meta;
+  font-weight: 600;
+}
+// 620–999px: two rows of three, each justified on its own.
+@include below($bp-gallery) {
+  .photo-strip__rows { flex-direction: column; align-items: stretch; }
+  .photo-strip__row { display: flex; align-items: flex-start; gap: $space-12; }
+}
+// Below 620px: one row that scrolls sideways, every photograph 180px tall at
+// its own width.
+@include below($bp-strip) {
+  .photo-strip__rows {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: $space-10;
+    overflow-x: auto;
+    contain: inline-size;          // its own width never counts toward the page's
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    padding-bottom: $space-6;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+  .photo-strip__row { display: contents; }
+  .photo-strip__item { flex: none; height: 180px; scroll-snap-align: start; }
+}

@@ -1,0 +1,53 @@
+/*-- scss:rules --*/
+
+// ── Buttons ──────────────────────────────────────────────────
+.btn-primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+  font-size: $text-ui;
+  padding: $space-12 $space-24;
+  border-radius: var(--r-btn);
+  box-shadow: var(--lift-0);
+  transition: .18s;
+  &:hover {
+    background: var(--terra);
+    border-color: var(--terra);
+    color: var(--paper);
+    transform: translateY(-1px);
+    box-shadow: var(--lift-1);
+  }
+}
+
+// Same reasoning: --terra measures 3.45:1 on the washed photo. The deep
+// terracotta from the luminance ladder is 7.0:1 and still reads terracotta.
+// The second action is the same button at a lower voice: the page has two
+// doors and the statistics one should still be read first.
+// .cta is defined further down the file, so this needs the extra class to
+// win on specificity rather than order.
+.cta.cta--quiet {
+  background: transparent;
+  border: 1px solid $line-button;
+  box-shadow: none;
+  &:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+}
+.cta {
+  display: inline-block;
+  margin-top: $space-30;
+  font-weight: 600;
+  font-size: $text-ui;
+  background: var(--ink);
+  padding: $space-12 $space-24;
+  border-radius: var(--r-btn);
+  box-shadow: var(--lift-0);
+  transition: .18s;
+  &:hover {
+    background: var(--terra);
+      transform: translateY(-1px);
+    box-shadow: var(--lift-1);
+  }
+}

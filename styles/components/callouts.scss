@@ -1,0 +1,42 @@
+/*-- scss:rules --*/
+
+// ── Callouts: sage tint, no border, no shadow, circular ? badge ─
+// The "?" badge's size; the body text is set clear of it.
+$callout-badge: 19px;
+div.callout {
+  background: $sagetint;
+  margin: $space-30 0;
+  overflow: hidden;
+}
+div.callout.callout-style-default > .callout-header {
+  padding: $space-18 $space-24;
+  opacity: 1;
+}
+// The header is a label, like the badge beside it.
+div.callout .callout-title-container {
+  @include label($label-lg);
+  letter-spacing: .04em;
+  color: $sage-ink-strong;
+}
+div.callout.callout-style-default > .callout-header::before {
+  content: "?";
+  @include label($label-md);
+  line-height: 1;
+  color: var(--paper);
+  background: var(--sage-text);   // white on it: 6.0:1 (4.2:1 on --sage)
+  width: $callout-badge; height: $callout-badge;
+  border-radius: var(--r-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  margin-right: $space-10;
+  align-self: center;
+}
+// The body text is set clear of the badge, level with the title.
+div.callout .callout-body-container {
+  padding: 0 $space-24 $space-18 ($space-24 + $callout-badge + $space-10);
+  p { font-size: $text-body-sm; color: $sage-ink; margin-bottom: $space-13; }
+  p:last-child { margin-bottom: $space-2; }
+}
+div.callout .callout-toggle::before { color: $sage-ink-strong; }

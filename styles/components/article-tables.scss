@@ -1,0 +1,76 @@
+/*-- scss:rules --*/
+
+// ── Tables: typographic rules only. No zebra, no panel. ───────
+table, .table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: $space-32 0;
+  font-size: $text-ui;
+  background: transparent;
+  --bs-table-bg: transparent;
+  --bs-table-striped-bg: transparent;
+  --bs-table-accent-bg: transparent;
+}
+table caption, caption {
+  caption-side: top;
+  text-align: left;
+  font-family: $font-family-body;
+  font-weight: 600;
+  font-size: $text-ui;
+  color: var(--ink);
+  margin-bottom: $space-11;
+  padding: 0;
+}
+table thead th, .table thead th {
+  @include label($label-md);
+  letter-spacing: .04em;
+  color: var(--mut-text);
+  border-bottom: 1px solid var(--ink);
+  border-top: 0;
+  padding: $space-8 $space-12 $space-8 0;
+  vertical-align: bottom;
+}
+table tbody td, .table tbody td {
+  border-bottom: 1px solid var(--line);
+  border-top: 0;
+  padding: $space-10 $space-12 $space-10 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--body);
+}
+table tbody td:first-child, .table tbody td:first-child { color: var(--ink); }
+table tbody tr:last-child td, .table tbody tr:last-child td { border-bottom: 1px solid var(--ink); }
+
+// Wide tables scroll inside their own frame rather than breaking the page.
+// A stacked layout was the alternative, but turning each row into a panel
+// fights the card quota and doubles the text by repeating column names.
+// The two `local` layers are page-coloured covers that ride with the content,
+// so the shadow only shows while there is actually more table to reach.
+figure.quarto-float-tbl > div[aria-describedby] {
+  overflow-x: auto;
+  background-image:
+    linear-gradient(to right, var(--bg), rgba($greige, 0)),
+    linear-gradient(to left,  var(--bg), rgba($greige, 0)),
+    linear-gradient(to right, rgba($espresso, .10), rgba($espresso, 0)),
+    linear-gradient(to left,  rgba($espresso, .10), rgba($espresso, 0));
+  background-position: left center, right center, left center, right center;
+  background-repeat: no-repeat;
+  background-size: 26px 100%, 26px 100%, 11px 100%, 11px 100%;
+  background-attachment: local, local, scroll, scroll;
+
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  &::-webkit-scrollbar { height: 8px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+  &::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border-radius: var(--r-pill);
+  }
+  &:hover::-webkit-scrollbar-thumb { background: $line-strong; }
+}
+// The table must keep its natural width inside the scroller
+figure.quarto-float-tbl > div[aria-describedby] > table { min-width: 100%; width: auto; }
+
+@include below($bp-narrow) {
+  // Wide tables scroll rather than break the page
+  .table-responsive-wrap, .cell-output-display > table { overflow-x: auto; }
+}
