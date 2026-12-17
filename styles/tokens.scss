@@ -161,16 +161,21 @@ $grid-sidebar-width: 250px;
 $grid-margin-width:  250px;
 
 // ── Breakpoints ──────────────────────────────────────────────
-$bp-about-list:     576px;
-$bp-phone:          600px;
-$bp-strip-scroll:   620px;
-$bp-portrait:       768px;
-$bp-tablet-padding: 860px;
-$bp-nav:            992px;    // Bootstrap's lg: the navbar collapses below it
-$bp-gallery:        1000px;
-$bp-cards:          1140px;
-$bp-hero:           1160px;
-$bp-lightbox:       1280px;
+// Widths where the layout changes, used through the mixins at the end of
+// this file: `below($bp)` is up to the breakpoint, `from($bp)` is the
+// breakpoint and up. Four are the site's general steps; the other five are
+// special widths, kept because merging any of them into its neighbour would
+// change what shows between the two.
+$bp-phone:  600px;    // phones below: the stacked hero's tighter padding and shorter photo
+$bp-tablet: 768px;    // Bootstrap's md: the About portrait stops floating below it
+$bp-narrow: 861px;    // 860 and below: the navbar, footer and wide pages halve their side padding
+$bp-nav:    992px;    // Bootstrap's lg: the navbar collapses below it
+// Special widths:
+$bp-strip:    620px;   // below it the home strip scrolls in one row instead of two rows of three
+$bp-gallery:  1000px;  // from it the home strip is one row of six and the gallery's gaps widen
+$bp-cards:    1140px;  // from it project cards sit image beside copy (their own number: the covers' crop)
+$bp-hero:     1160px;  // from it the home hero sits words beside the photograph
+$bp-lightbox: 1280px;  // from it an article's lightbox shows the caption beside the figure
 
 // ── Bootstrap and Quarto, mapped onto the tokens ─────────────
 $font-size-root:    17px;
@@ -221,3 +226,9 @@ $navbar-hl: $espresso;
 // Code
 $code-color: $terra-text;
 $code-bg:    rgba($terra, .07);
+
+/*-- scss:mixins --*/
+
+@mixin below($bp) { @media (max-width: #{$bp - .02px}) { @content; } }
+@mixin from($bp) { @media (min-width: #{$bp}) { @content; } }
+@mixin between($from, $below) { @media (min-width: #{$from}) and (max-width: #{$below - .02px}) { @content; } }

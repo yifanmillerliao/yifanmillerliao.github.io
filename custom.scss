@@ -200,7 +200,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .navbar .brand-mark { transition: none; }
 }
-@media (max-width: #{$bp-nav - .02px}) {
+@include below($bp-nav) {
   // Collapsed, the row shares the bar with the toggle (34px and its .5em
   // margin) and the search button (40px), not the 115px Quarto allows for.
   .navbar .navbar-container > .navbar-brand-container { max-width: calc(100% - 85px); }
@@ -219,6 +219,35 @@ body {
     font-weight: 600;
     box-shadow: inset 0 -2px 0 var(--terra);
   }
+}
+
+@include below($bp-narrow) {
+  .navbar .navbar-container { padding: $space-16 $space-20; }
+}
+// Phones: the menu button, the wordmark and all four boxes keep one line; the
+// row's own spacing never changes. The row is 250px: the 102px wordmark, 12px,
+// and the four boxes. The tiers read the bar's own width, not the window's: a
+// classic scrollbar (WebKit on a Mac) narrows the fixed bar and leaves the
+// window's width as it was, which a media query would not see.
+//   - Beside the search button the row needs a bar of 409px, so below 410 the
+//     search button goes (it stays from 410 up).
+//   - Below 372 the bar also gives up its own 20px sides, half of Quarto's
+//     1em, and some of the toggle's margin. Measured, the row then fits down
+//     to a 303px bar: a 320px window less a 17px scrollbar.
+$navbar-search-min: 410px;   // below this bar width the search button goes
+$navbar-tight-max: 372px;    // below this the bar gives up its side padding
+#quarto-header { container: navbar / inline-size; }
+@container navbar (width < #{$navbar-search-min}) {
+  .navbar #quarto-search { display: none; }
+  // The search button's auto margin was what kept the row against the toggle;
+  // without it the bar's space-between would centre the row.
+  .navbar .navbar-container > .navbar-brand-container { max-width: calc(100% - 45px); margin-right: auto !important; }
+}
+@container navbar (width < #{$navbar-tight-max}) {
+  #quarto-header > nav.navbar { padding-left: $space-8; padding-right: $space-8; }
+  .navbar .navbar-container { padding-left: 0; padding-right: 0; }
+  .navbar .navbar-toggler { margin-right: $space-6; }
+  .navbar .navbar-container > .navbar-brand-container { max-width: calc(100% - 40px); }
 }
 
 // ── The egg: what the four marks open ────────────────────────
@@ -316,6 +345,9 @@ html.egg-open.egg-gutter { scrollbar-gutter: stable; }
   margin: 0 auto;
   padding-left: $space-40;
   padding-right: $space-40;
+}
+@include below($bp-narrow) {
+  .page-layout-full main.content { padding-left: $space-20; padding-right: $space-20; }
 }
 // A section head is a rule, not a linkable heading
 .sechead h2.anchored .anchorjs-link { display: none; }
@@ -537,7 +569,7 @@ body:not(.glightbox-mobile) .glightbox-container .gslide-desc {
   max-height: calc(100vh - 112px);
   max-height: calc(100dvh - 112px);
 }
-@media (max-width: #{$bp-lightbox - .02px}) {
+@include below($bp-lightbox) {
   .glightbox-container .gslide-description {
     display: none !important;
   }
@@ -648,6 +680,11 @@ figure.quarto-float-tbl > div[aria-describedby] {
 }
 // The table must keep its natural width inside the scroller
 figure.quarto-float-tbl > div[aria-describedby] > table { min-width: 100%; width: auto; }
+
+@include below($bp-narrow) {
+  // Wide tables scroll rather than break the page
+  .table-responsive-wrap, .cell-output-display > table { overflow-x: auto; }
+}
 
 // MathJax renders wider than its column on narrow viewports (measured: a 673px
 // equation inside a 449px column, pushing the page to 698px at a 500px
@@ -937,7 +974,7 @@ footer.footer .nav-footer {
   letter-spacing: .03em;
   text-align: right;
 }
-@media (max-width: #{$bp-tablet-padding}) {
+@include below($bp-narrow) {
   footer.footer .nav-footer { padding-left: $space-20; padding-right: $space-20; }
 }
 
@@ -1099,7 +1136,7 @@ footer.footer .nav-footer {
 
 // Below this the text column is too narrow to wrap around 320px of
 // photograph, so the portrait stops floating and leads the page instead.
-@media (max-width: #{$bp-portrait - .02px}) {
+@include below($bp-tablet) {
   .about-portrait {
     float: none;
     width: min(320px, 68%);
@@ -1133,7 +1170,7 @@ footer.footer .nav-footer {
     color: var(--mut-text);
   }
 }
-@media (max-width: #{$bp-about-list - .02px}) {
+@include below($bp-phone) {
   .about-list li { flex-direction: column; align-items: flex-start; }
 }
 
@@ -1242,8 +1279,8 @@ footer.footer .nav-footer {
   color: $mut-text;
 }
 
-@media (max-width: #{$bp-gallery - .02px}) { .photo-grid { gap: $space-22; } .photo-col { gap: $space-48; } }
-@media (max-width: #{$bp-strip-scroll - .02px}) { .photo-col { gap: $space-40; } }
+@include below($bp-gallery) { .photo-grid { gap: $space-22; } .photo-col { gap: $space-48; } }
+@include below($bp-strip) { .photo-col { gap: $space-40; } }
 
 // ── Lightbox, only on this page ──────────────────────────────
 // The global rules are tuned for the article's long figure captions: they hide
@@ -1332,7 +1369,7 @@ body.page-photos {
 // The credit's two-line copy is for narrow stacked cards only (below).
 .home-hero__credit .split__two { display: none; }
 
-@media (max-width: #{$bp-hero - .02px}) {
+@include below($bp-hero) {
   // Stack below 1160: words on the warm page colour, photograph underneath at
   // its own crop. The hero's height sets the number. Side by side, the hero is
   // as tall as its words (667px with the current text), and once it is taller
@@ -1463,10 +1500,10 @@ body.page-photos {
     .home-hero__credit .split__two, .home-hero__credit .split__half { display: block; }
   }
 }
-@media (min-width: #{$bp-phone}) and (max-width: #{$bp-hero - .02px}) {
+@include between($bp-phone, $bp-hero) {
   .home-hero { --hero-pad: #{$space-32}; }
 }
-@media (max-width: #{$bp-phone - .02px}) {
+@include below($bp-phone) {
   // Phones: the photograph takes at most 30% of the screen, so the name, the
   // greeting and the first lines of the words are in view without scrolling.
   // svh: the screen less the browser's own bars, Instagram's included.
@@ -1479,7 +1516,7 @@ body.page-photos {
 // From 1000 to 1160 the stacked photograph is drawn up to 1010px wide, often
 // on a tablet held sideways at 2x. The 1000px phone copy goes soft there; the
 // full copy is what these windows loaded for the side-by-side hero before.
-@media (min-width: #{$bp-gallery}) and (max-width: #{$bp-hero - .02px}) {
+@include between($bp-gallery, $bp-hero) {
   .home-hero__photo { background-image: url("assets/img/hero-forest.jpg"); }
 }
 
@@ -1544,6 +1581,17 @@ body.page-photos {
   b { color: var(--ink); font-weight: 400; }
 }
 
+@include below($bp-narrow) {
+  .herogrid { grid-template-columns: 1fr; }
+  .heroside {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 20px 0 0;
+  }
+  .hero { padding: 56px 0 48px; }
+  .hero h1 { font-size: 39px; }
+}
+
 // ── Section head: ink rule above, label meta pushed right ─────
 .sechead {
   display: flex;
@@ -1595,13 +1643,13 @@ body.page-photos {
   font-weight: 600;
 }
 // 620–999px: two rows of three, each justified on its own.
-@media (max-width: #{$bp-gallery - .02px}) {
+@include below($bp-gallery) {
   .photo-strip__rows { flex-direction: column; align-items: stretch; }
   .photo-strip__row { display: flex; align-items: flex-start; gap: $space-12; }
 }
 // Below 620px: one row that scrolls sideways, every photograph 180px tall at
 // its own width.
-@media (max-width: #{$bp-strip-scroll - .02px}) {
+@include below($bp-strip) {
   .photo-strip__rows {
     flex-direction: row;
     align-items: flex-start;
@@ -1745,6 +1793,21 @@ body.page-photos {
   text-transform: lowercase;
 }
 
+// Cards stack, image on top, below 1140px, which is their own number, not the hero's.
+// Side by side, a card is as tall as its copy, and below 1140 the copy
+// outgrows the 1.32 covers. Measured: `cover` cut 12% off each side at
+// 1000px, 6% at 1024 and 2% at 1100. The lichess board sits flush to the
+// left edge, so any side crop shows. From 1140 up the cut is under 0.2%.
+// At the old 860, the boxes went portrait between 861 and 999.
+@include below($bp-cards) {
+  .quarto-listing .quarto-grid-item { grid-template-columns: 1fr; }
+  .quarto-listing .card-img-top {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .quarto-listing .card-title { font-size: $text-card-title-narrow; }
+}
+
 // ── Filter bar (existing component, restyled to the system) ───
 .project-filter-bar {
   display: flex;
@@ -1780,65 +1843,6 @@ body.page-photos {
 }
 // Chips stay visible inside cards but are not interactive (filtering lives in the bar)
 .quarto-grid-item .listing-category { cursor: default; user-select: none; }
-
-// ── Responsive ───────────────────────────────────────────────
-// Cards stack, image on top, below 1140px, which is their own number, not the hero's.
-// Side by side, a card is as tall as its copy, and below 1140 the copy
-// outgrows the 1.32 covers. Measured: `cover` cut 12% off each side at
-// 1000px, 6% at 1024 and 2% at 1100. The lichess board sits flush to the
-// left edge, so any side crop shows. From 1140 up the cut is under 0.2%.
-// At the old 860, the boxes went portrait between 861 and 999.
-@media (max-width: #{$bp-cards - .02px}) {
-  .quarto-listing .quarto-grid-item { grid-template-columns: 1fr; }
-  .quarto-listing .card-img-top {
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .quarto-listing .card-title { font-size: $text-card-title-narrow; }
-}
-
-@media (max-width: #{$bp-tablet-padding}) {
-  .herogrid { grid-template-columns: 1fr; }
-  .heroside {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-    padding: 20px 0 0;
-  }
-  .hero { padding: 56px 0 48px; }
-  .hero h1 { font-size: 39px; }
-
-  .navbar .navbar-container { padding: $space-16 $space-20; }
-  .page-layout-full main.content { padding-left: $space-20; padding-right: $space-20; }
-}
-// Phones: the menu button, the wordmark and all four boxes keep one line; the
-// row's own spacing never changes. The row is 250px: the 102px wordmark, 12px,
-// and the four boxes. The tiers read the bar's own width, not the window's: a
-// classic scrollbar (WebKit on a Mac) narrows the fixed bar and leaves the
-// window's width as it was, which a media query would not see.
-//   - Beside the search button the row needs a bar of 409px, so below 410 the
-//     search button goes (it stays from 410 up).
-//   - Below 372 the bar also gives up its own 20px sides, half of Quarto's
-//     1em, and some of the toggle's margin. Measured, the row then fits down
-//     to a 303px bar: a 320px window less a 17px scrollbar.
-$navbar-search-min: 410px;   // below this bar width the search button goes
-$navbar-tight-max: 372px;    // below this the bar gives up its side padding
-#quarto-header { container: navbar / inline-size; }
-@container navbar (width < #{$navbar-search-min}) {
-  .navbar #quarto-search { display: none; }
-  // The search button's auto margin was what kept the row against the toggle;
-  // without it the bar's space-between would centre the row.
-  .navbar .navbar-container > .navbar-brand-container { max-width: calc(100% - 45px); margin-right: auto !important; }
-}
-@container navbar (width < #{$navbar-tight-max}) {
-  #quarto-header > nav.navbar { padding-left: $space-8; padding-right: $space-8; }
-  .navbar .navbar-container { padding-left: 0; padding-right: 0; }
-  .navbar .navbar-toggler { margin-right: $space-6; }
-  .navbar .navbar-container > .navbar-brand-container { max-width: calc(100% - 40px); }
-}
-@media (max-width: #{$bp-tablet-padding}) {
-  // Wide tables scroll rather than break the page
-  .table-responsive-wrap, .cell-output-display > table { overflow-x: auto; }
-}
 
 // The end of the site's own rules, for tools/check.
 :root { --site-rules: end; }
