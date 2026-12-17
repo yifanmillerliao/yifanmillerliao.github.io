@@ -44,7 +44,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-7dc211f2be606d896bd4599afe09d78f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-73bd9fbb64282125826410e15dfdd9c1.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-5d2c8d61df7663f99c9c04e4fd654e0b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -187,7 +187,7 @@ window.Quarto = {
 <main class="content column-page" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
 <!-- The four marks for what the site collects: statistics, photography, chess,
      piano. One copy, used through <use href="#mark-…"> by the navbar
-     (assets/html/design-system.html) and by the About page. Same stroke
+     (assets/html/marks-egg.html) and by the About page. Same stroke
      weight, same size, drawn in currentColor. Hidden with zero size rather
      than display: none, which would stop <use> from drawing them. -->
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
@@ -299,10 +299,10 @@ Does the deleted-region enrichment hold when neighboring genes are not treated a
 </main> <!-- /main -->
 <script>
 /*
- * DOM touches Quarto's templates do not expose:
- *   1. the four marks beside the wordmark, and the small dialog they open
- *   2. wrapping "FIG. N —" so only the label carries terracotta
- * Everything else is CSS in custom.scss.
+ * The four marks beside the wordmark, and the small dialog (the egg) they
+ * open when all four are lit. Quarto's navbar template takes no markup, so the
+ * marks are put in here; their drawings are in assets/html/marks.html, and
+ * their look in styles/components/navbar-marks.scss and egg.scss.
  */
 (function () {
   /* Four marks for what the site collects: statistics, photography, chess,
@@ -403,6 +403,19 @@ Does the deleted-region enrichment hold when neighboring genes are not treated a
     d.showModal();   // moves focus to the first control inside, the close button
   }
 
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", addBrandMarks);
+  } else {
+    addBrandMarks();
+  }
+})();
+</script>
+<script>
+/*
+ * Figure and table labels: wraps "FIG. N" and "TAB. N" in a span, so only the
+ * label carries terracotta (.fignum, styles/components/figures.scss).
+ */
+(function () {
   /* Quarto emits "FIG.<nbsp>3 — caption" as one text node. Split off the label
      so the number can carry terracotta without touching the article source.
      Tables get the same treatment, since the numbering is part of the look. */
@@ -430,6 +443,19 @@ Does the deleted-region enrichment hold when neighboring genes are not treated a
     });
   }
 
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", markFigureNumbers);
+  } else {
+    markFigureNumbers();
+  }
+})();
+</script>
+<script>
+/*
+ * Glossary notes: lets a note's bolded term open its hover card, not only the
+ * superscript beside it (.term-hover, styles/components/footnotes.scss).
+ */
+(function () {
   /* Ten glossary notes are written as <strong>term</strong><sup-ref>. Only the
      superscript is hoverable by default, which is a small target for a word
      the reader is actually stuck on. Extend each note's trigger to cover the
@@ -463,13 +489,6 @@ Does the deleted-region enrichment hold when neighboring genes are not treated a
     });
   }
 
-  function init() { addBrandMarks(); markFigureNumbers(); }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
   if (document.readyState === "complete") {
     linkTermsToNotes();
   } else {
