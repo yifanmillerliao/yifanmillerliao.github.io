@@ -118,14 +118,6 @@
   margin: $space-28 0 0;
   .cta { margin-top: 0; padding: $space-10 $space-20; font-size: $text-meta; }
 }
-.home-hero__second {
-  font-weight: 600;
-  font-size: $text-meta;
-  color: $terra-text;
-  text-underline-offset: 3px;
-  &:hover { color: var(--ink); text-decoration: underline; }
-}
-
 // Credit for the photograph, bottom right of the picture.
 // It carries its own scrim rather than depending on what the crop puts behind
 // it: measured, that corner runs from rgb(102) tree to rgb(245) fog depending
@@ -305,59 +297,6 @@
   .home-hero__photo { background-image: url("assets/img/hero-forest.jpg"); }
 }
 
-
-// ── Hero: 7:5 asymmetric grid ─────────────────────────────────
-.hero { padding: 96px 0 84px; }
-.herogrid {
-  display: grid;
-  grid-template-columns: 7fr 5fr;
-  gap: 48px;
-  align-items: end;
-}
-.kicker {
-  @include label(15.5px);
-  letter-spacing: .06em;
-  color: var(--sage);
-  margin-bottom: 22px;
-}
-.hero h1 {
-  font-family: $headings-font-family;
-  font-weight: 600;
-  font-size: 53px;
-  line-height: 1.16;
-  letter-spacing: -.012em;
-  margin: 0;
-}
-.hero h1 em { font-style: normal; color: var(--terra); }
-.lede {
-  margin-top: 24px;
-  font-size: 20px;
-  color: var(--body);
-  max-width: 520px;
-}
-.heroside {
-  border-left: 1px solid var(--line);
-  padding-left: 28px;
-  padding-bottom: 6px;
-  p {
-    @include label(15.5px);
-    line-height: 1.5;
-    color: var(--mut);
-    margin: 0;
-  }
-  b { color: var(--ink); font-weight: 400; }
-}
-
-@include below($bp-narrow) {
-  .herogrid { grid-template-columns: 1fr; }
-  .heroside {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-    padding: 20px 0 0;
-  }
-  .hero { padding: 56px 0 48px; }
-  .hero h1 { font-size: 39px; }
-}
 
 // ── Section head: ink rule above, label meta pushed right ─────
 .sechead {

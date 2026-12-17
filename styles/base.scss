@@ -57,7 +57,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.mono, .font-mono { font-family: $font-family-monospace; }
 // The markup's `mono` class marks a label (the section heads' years, the
 // photo count), not code.
 .mono {
