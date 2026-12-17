@@ -1,7 +1,7 @@
 /*-- scss:rules --*/
 
 // ── Lightbox: the page supplies the paper; the lightbox has no page ──
-// Figures are transparent PNGs (see above). Quarto's lightbox.css paints a
+// Figures are transparent PNGs (figures.scss). Quarto's lightbox.css paints a
 // paper ground behind them only under body:not(.glightbox-mobile), and
 // glightbox sets that class on phones and tablets, so there the transparent
 // figure composited straight onto a black scrim and its dark lines vanished.

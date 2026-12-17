@@ -26,9 +26,9 @@ $mut-text:   #736B63;   // 4.7:1
 $sage-text:  #55684F;   // 5.4:1
 $terra-text: #8A3A1B;   // 7.0:1
 
-// Text on the sage tint. $sage-text holds only 5.2:1 there, so the callouts'
-// and hover notes' body text takes a darker sage (6.5:1), and their titles
-// and the callout's toggle a darker one still (7.4:1).
+// Text on the sage tint, where $sage-text falls to 5.2:1: the callouts' and
+// hover notes' body text takes a darker sage (6.5:1), their titles and the
+// callout's toggle a darker one still (7.4:1).
 $sage-ink:        #4A5844;
 $sage-ink-strong: #41503D;
 
@@ -68,8 +68,8 @@ $headings-font-family:   "Spectral", Georgia, "Times New Roman", serif;
 $label-font-family:      "Spectral SC", Georgia, "Times New Roman", serif;
 
 // Sizes, by role.
-// Headings (Spectral 600): set about 1.15 times the sizes they had in Sora,
-// whose letters are larger at the same size, so they look as large.
+// Headings (Spectral 600). Spectral is small on its body, so these run larger
+// than a sans heading would.
 $text-display:        50px;     // the home hero's name
 $text-display-narrow: 39px;     // the name in the stacked hero, at most
 $text-display-fallback: 36px;   // the same where container units are missing
@@ -83,9 +83,8 @@ $text-card-title-narrow: 24px;  // cards stacked, image on top
 $text-egg-title:      25.5px;
 $text-sechead:        17.5px;   // the home page's section heads
 
-// Body (Source Serif 4): 18.5px, matched to the old Figtree 17px by x-height
-// (8.88px against 8.63); the smaller steps are the old sizes × 18.5/17, to
-// the nearest quarter pixel.
+// Body (Source Serif 4): 18.5px. The smaller steps keep their proportion to
+// it.
 $text-greeting: 24px;      // the home hero's opening line
 $text-lead:     19.5px;    // an article's subtitle
 $text-body:     18.5px;
@@ -96,8 +95,7 @@ $text-meta:     15.75px;   // title-block details, footnotes, photo captions, th
 $text-caption:  15.25px;   // figure captions, the contents
 $text-fine:     14.75px;   // the footer
 
-// Labels (Spectral SC): 1.24 times the old Plex Mono capitals, so a small
-// cap stands as tall as a capital did.
+// Labels (Spectral SC small caps).
 $label-lg: 15.5px;
 $label-md: 15px;
 $label-sm: 14.25px;
@@ -151,11 +149,9 @@ $radius-term: 3px;     // a glossary term's hover tint
 
 // ── Layout ───────────────────────────────────────────────────
 $wrap-width: 1120px;   // the navbar, the footer and the wide pages
-// Quarto's grid. The specimen's .narrow is a 700px reading column. Quarto
-// renders it as calc($grid-body-width - 3em), and the em is the body's: 3em
-// of the 18.5px text is 55.5px, so 754.5px keeps every column at the width it
-// had with the 17px text (749px on the articles). The grid's 1.5em gutters
-// do grow with the text, 2.25px a side.
+// Quarto's grid renders body columns as calc($grid-body-width - 3em), with
+// the body's em: 754.5px gives the articles a 749px reading column. The
+// grid's 1.5em gutters grow with the text.
 $grid-body-width:    754.5px;
 $grid-sidebar-width: 250px;
 $grid-margin-width:  250px;
@@ -234,21 +230,10 @@ $code-bg:    rgba($terra, .07);
 @mixin between($from, $below) { @media (min-width: #{$from}) and (max-width: #{$below - .02px}) { @content; } }
 
 // A label: Spectral SC with the text lowercased, so every letter is one of
-// the face's small caps, and its figures held to one width.
-//
-// Sizes are 1.24 times the old Plex Mono labels' (12.5 → 15.5, 12 → 15,
-// 11.5 → 14.25; the chips, which Quarto drew at 11.05, → 13.75). Measured:
-//   - Spectral SC's small caps stand at 0.56em against Plex Mono's 0.70em
-//     capitals, so at that step a label is as tall as it was.
-//   - Its main strokes are a quarter thicker, against the hairlines of a
-//     serif, and it puts 0.7 to 1.1 times the old ink on the page.
-// The line-height of 1.39 keeps every label's line box at its old height:
-// 15.5 × 1.39 = 12.5 × 1.72.
-//
-// Figures are lining and tabular. The face's default figures are tabular
-// oldstyle, and their 1 is drawn like a small-cap I: "01" read "OI", and the
-// footnote numbers read like Roman numerals. Lining figures stand at cap
-// height, a step above the small caps, and are as wide as the oldstyle ones.
+// the face's small caps, and its figures held to one width. The line-height
+// keeps a label's line box at the height the layout was built on.
+// Figures are lining: the face's default oldstyle 1 is drawn like a small-cap
+// I, so "01" read "OI" and footnote numbers read like Roman numerals.
 @mixin label($size) {
   font-family: $label-font-family;
   font-weight: 400;

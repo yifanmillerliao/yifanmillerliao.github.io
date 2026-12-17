@@ -15,7 +15,7 @@
 // what $navbar-bg says. Re-assert the light palette for descendants that read
 // the generic variables (the search box, chiefly). The scheme has to be
 // `only light`, like the root's: a plain `light` here lets forced darkening
-// back in for the navbar alone (see Light only, above).
+// back in for the navbar alone (see Light only, in base.scss).
 .navbar[data-bs-theme="dark"] {
   --bs-body-color: #{$bodyink};
   --bs-body-bg: #{$greige};
@@ -28,9 +28,9 @@
   color-scheme: only light;
 }
 
-// Quarto pads the bar with 1em, which followed the body text from 17px to
-// 18.5px and took 3px from the phone row. It keeps its 17px; the footer
-// matches it (below), so the copyright still lines up with the wordmark.
+// Quarto pads the bar with 1em of the body text; the phone row was fitted to
+// 17px. The footer (components/footer.scss) matches it, so the copyright
+// lines up with the wordmark.
 #quarto-header > nav.navbar { padding-left: $space-17; padding-right: $space-17; }
 
 // Quarto puts Bootstrap's mx-auto on the brand row, which centres it.
@@ -45,8 +45,8 @@
   .navbar .navbar-container > .navbar-brand-container { max-width: calc(100% - 85px); }
 }
 
-// The phone tiers (components/navbar.scss) tighten Quarto's widths and
-// padding further.
+// The phone tiers (components/navbar-marks.scss) tighten Quarto's widths
+// and padding further.
 @container navbar (width < #{$navbar-search-min}) {
   // The search button's auto margin was what kept the row against the toggle;
   // without it the bar's space-between would centre the row.
@@ -75,8 +75,8 @@
 }
 // Quarto's own pill rule is (0,3,0): it fades the pills to .6, sets them at
 // .65em and capitalises them, so the opacity, size and case above never
-// applied. This undoes the fade, the size and the case: the border keeps the
-// colour it renders at now, the body ink at 60%.
+// applied. This undoes the fade, the size and the case; the border stays at
+// the body ink at 60%, as the fade drew it.
 .quarto-title .quarto-categories .quarto-category {
   opacity: 1;
   border-color: rgba($bodyink, .6);
@@ -99,10 +99,8 @@
 // .column-page-inset is only 35px narrower than .column-page and still lands
 // 180px on top of the margin sidebar — where the TOC's links then paint over
 // the figure. The TOC occupies body-end / page-end, so ending at body-end is
-// the widest a figure can be without touching it: measured 870px against a
-// 749px reading column, zero overlap at 1440px and 1280px.
-// Re-typesetting the four widest figures is still the better endgame; this is
-// the one-line stopgap that does not require touching them.
+// the widest a figure can be without touching it. A stopgap: re-setting the
+// four widest figures would be the real fix.
 // Selector must be `.page-columns .column-page-inset` to match the specificity
 // of Quarto's own rule (0,2,0); a bare `.column-page-inset` loses to it.
 .page-columns .column-page-inset {
@@ -141,11 +139,8 @@ body:not(.glightbox-mobile) .glightbox-container .ginner-container {
 // - On phones, glightbox lays the caption over the image, which covers the
 //   figure when the caption is academic prose rather than a photo credit.
 // - Between 769 and 1279px the 275px caption column costs the wide figures
-//   more than it is worth: measured at 1100px, a landscape figure opened at
-//   703px beside its caption while the same figure is 834px in the page — the
-//   lightbox made it smaller. At 1280px the two are level (883 vs 870); above
-//   that the lightbox enlarges. Portrait figures are height-limited in either
-//   mode, so they lose nothing here.
+//   more than it is worth: the lightbox would show them smaller than the
+//   page does. Portrait figures are height-limited either way.
 // Every figure is its own one-image gallery, so there is no swiping between
 // figures that would need a FIG. N label to stay oriented.
 .glightbox-mobile .glightbox-container .gslide-description {
@@ -194,7 +189,7 @@ div.callout.callout-style-default > .callout-header {
 .sidebar nav[role="doc-toc"] > .h2,
 #toc-title {
   @include label($label-lg);
-  line-height: 1;              // its old 15px line
+  line-height: 1;              // a 15px line, as Quarto's
   letter-spacing: .06em;
   color: var(--sage-text);
 }

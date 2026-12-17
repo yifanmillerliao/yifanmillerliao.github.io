@@ -18,11 +18,8 @@
   background-color: var(--bg);      // holds the text legible before the photo loads
   background-image:
     // 1. the column the words sit in, held at full legibility for its whole
-    //    height — the radial alone protected the first line and let the last
-    //    one drift onto the trees. Tilted a few degrees off vertical so the
-    //    edge follows the ridge rather than cutting across it. The stops
-    //    follow the column's right edge: the lines end at 53% of the hero's
-    //    width, at the .80 stop, as they did at 48% before the column widened.
+    //    height. Tilted a few degrees off vertical so the edge follows the
+    //    ridge rather than cutting across it. The lines end at the .80 stop.
     linear-gradient(96deg,
       rgba($greige, .97) 0%,
       rgba($greige, .95) 38%,
@@ -54,14 +51,10 @@
                             // while the kicker stays first in the source
   // Both limits matter. The rem cap sets a comfortable measure on a wide
   // screen; the percentage keeps the column inside the fog when the hero
-  // narrows, which a fixed width does not — at 900px a 30rem column put its
-  // line ends on the trees.
-  // 34rem (578px, a 482px text column) is chosen for the hero's height. In
-  // Source Serif 4 at 18.5px, any text column from 457 to 514px sets the two
-  // paragraphs in 8 + 4 lines (narrower gives 9 + 5, which puts the hero 10%
-  // past 3:2). With 40px above and 38px below, the hero is 667px, inside the
-  // photograph's 3:2 (673 at its 1009.5px width). Re-measure when the words
-  // change.
+  // narrows, which a fixed width does not.
+  // 34rem is chosen for the hero's height: it sets the two paragraphs in
+  // 8 + 4 lines, and with the padding below the hero stays inside the
+  // photograph's 3:2. Re-measure when the words change.
   max-width: min(34rem, 58%);
   padding: $space-40 $space-48 $space-38;
 }
@@ -71,16 +64,14 @@
   font-family: $headings-font-family;
   font-weight: 600;
   font-size: $text-display;
-  // One line at every width, so the line box can sit inside the em: 48.5px,
-  // the old 44px × 1.1, which keeps the hero's height where it was.
+  // One line at every width, so the line box can sit inside the em.
   line-height: .97;
   letter-spacing: -.012em;
   color: var(--ink);
   margin: 0;
 }
-// Measured against the real pixels behind it, --sage lands at 3.76:1 here —
-// fine for a rule, short of AA for 12.5px type. This is the design system's
-// text-layer sage, which reads as the same colour and measures 5.4:1.
+// --sage is short of 4.5:1 on the fog behind the kicker; the sage text step
+// reads as the same colour and holds 5.4:1.
 .home-hero__kicker {
   order: 2;
   @include label($label-lg);
@@ -120,10 +111,8 @@
 }
 // Credit for the photograph, bottom right of the picture.
 // It carries its own scrim rather than depending on what the crop puts behind
-// it: measured, that corner runs from rgb(102) tree to rgb(245) fog depending
-// on viewport, and no single text colour clears 4.5:1 across that range. At
-// 62% the chip composites to ~110 even over the brightest fog, which holds the
-// light type at about 4.6:1 in the worst case and better everywhere else.
+// it: depending on the viewport, that corner runs from tree to bright fog, and
+// no single text colour clears 4.5:1 across that range.
 .home-hero__credit {
   position: absolute;
   right: $space-18;
@@ -133,9 +122,8 @@
   @include label($label-sm);
   letter-spacing: .05em;
   // Same voice as the kicker in the opposite corner, a shade darker so it
-  // holds on the fog: measured, that corner runs rgb(178) to rgb(222), where
-  // this reads 5.4:1 to 8.3:1. The faint light halo is insurance for the
-  // mid-tones, not a panel.
+  // holds on the fog (5.4–8.3:1 across the corner). The faint light halo is
+  // insurance for the mid-tones, not a panel.
   color: $ink-on-photo;
   text-shadow: 0 1px 2px rgba($greige, .55);
 }
@@ -143,17 +131,17 @@
 // The stacked photo is for narrow screens only; on desktop the same picture
 // is the section's background.
 .home-hero__photo { display: none; }
-// The credit's two-line copy is for narrow stacked cards only (below).
+// The credit's two-line copy is for narrow stacked cards only.
 .home-hero__credit .split__two { display: none; }
 
 @include below($bp-hero) {
   // Stack below 1160: words on the warm page colour, photograph underneath at
   // its own crop. The hero's height sets the number. Side by side, the hero is
-  // as tall as its words (667px with the current text), and once it is taller
-  // than the photograph's 3:2, `cover` scales to height and cuts the forest
-  // off the right. 667px is inside 3:2 from 1001px wide. The hero is at its
-  // full 1009.5px from 1160, behind a 15px classic scrollbar as well.
-  // The number moves with the text: re-measure when the words change.
+  // as tall as its words, and once it is taller than the photograph's 3:2,
+  // `cover` scales to height and cuts the forest off the right. From 1160 the
+  // hero is at its full width, a classic scrollbar included, and its words
+  // fit inside 3:2. The number moves with the text: re-measure when the words
+  // change.
   //
   // Stacked, the hero is one card, the desktop hero's frame (1px --line,
   // --r-fig corners) on the page colour: the photograph first, flush with the
@@ -291,8 +279,7 @@
 }
 
 // From 1000 to 1160 the stacked photograph is drawn up to 1010px wide, often
-// on a tablet held sideways at 2x. The 1000px phone copy goes soft there; the
-// full copy is what these windows loaded for the side-by-side hero before.
+// on a tablet held sideways at 2x. The 1000px phone copy goes soft there.
 @include between($bp-gallery, $bp-hero) {
   .home-hero__photo { background-image: url("assets/img/hero-forest.jpg"); }
 }

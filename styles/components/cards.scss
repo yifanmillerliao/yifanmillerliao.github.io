@@ -63,9 +63,7 @@
   min-height: 200px;
   object-fit: cover;
   // card_thumbnail.png is vertically centred and carries no in-figure title,
-  // so a centre crop trims equally top and bottom. The earlier `top` was there
-  // to protect fig2's title, which the purpose-built thumbnail no longer has;
-  // keeping `top` now would clip the baseline and the trough marker.
+  // so a centre crop trims equally top and bottom.
   object-position: center;
   display: block;
   border: 0;
@@ -123,10 +121,8 @@
 
 // Cards stack, image on top, below 1140px, which is their own number, not the hero's.
 // Side by side, a card is as tall as its copy, and below 1140 the copy
-// outgrows the 1.32 covers. Measured: `cover` cut 12% off each side at
-// 1000px, 6% at 1024 and 2% at 1100. The lichess board sits flush to the
-// left edge, so any side crop shows. From 1140 up the cut is under 0.2%.
-// At the old 860, the boxes went portrait between 861 and 999.
+// outgrows the 1.32 covers, so `cover` starts cutting their sides. The
+// lichess board sits flush to the left edge, where any side crop shows.
 @include below($bp-cards) {
   .quarto-listing .quarto-grid-item { grid-template-columns: 1fr; }
   .quarto-listing .card-img-top {

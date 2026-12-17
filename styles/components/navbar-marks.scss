@@ -24,7 +24,7 @@
   font-family: $headings-font-family;
   font-weight: 600;
   font-size: $text-wordmark;
-  line-height: 1.51;           // the bar's old 31px line, from the 18px Sora at 1.72
+  line-height: 1.51;           // a 31px line: the bar's height
   letter-spacing: -.01em;
   color: var(--ink);
 }
@@ -43,7 +43,7 @@
   align-items: center;
   gap: $space-6;
   flex: none;
-  margin-right: 1rem;      // the wordmark's old margin before the menu
+  margin-right: 1rem;      // the space before the menu
 }
 .navbar .brand-mark {
   box-sizing: border-box;
@@ -75,9 +75,7 @@
 @media (hover: hover) {
   .navbar .brand-mark:not([aria-pressed="true"]):hover { border-color: var(--lit); color: var(--lit); }
 }
-// Lit colours, left to right. Each fill is at least 3:1 on the navbar's greige
-// and the white drawing at least 3:1 on its fill, measured; on hover the same
-// colours sit on the same greige.
+// Lit colours, left to right (tokens.scss).
 .brand-mark[data-mark="stats"]  { --lit: #{$mark-stats}; }   // orange
 .brand-mark[data-mark="camera"] { --lit: #{$mark-camera}; }   // green
 .brand-mark[data-mark="king"]   { --lit: #{$mark-king}; }   // blue
@@ -91,7 +89,7 @@
 .navbar .nav-link {
   color: var(--body);
   font-size: $text-ui;
-  line-height: 1.59;           // the menu's old 25.8px line, so the bar keeps its height
+  line-height: 1.59;           // a 25.8px line, so the menu does not raise the bar
   font-weight: 400;
   margin-left: $space-30;
   padding-left: 0; padding-right: 0;
@@ -114,8 +112,8 @@
 //   - Beside the search button the row needs a bar of 409px, so below 410 the
 //     search button goes (it stays from 410 up).
 //   - Below 372 the bar also gives up its own 20px sides, half of Quarto's
-//     1em, and some of the toggle's margin. Measured, the row then fits down
-//     to a 303px bar: a 320px window less a 17px scrollbar.
+//     1em, and some of the toggle's margin. The row then fits a 303px bar: a
+//     320px window less a 17px classic scrollbar.
 $navbar-search-min: 410px;   // below this bar width the search button goes
 $navbar-tight-max: 372px;    // below this the bar gives up its side padding
 #quarto-header { container: navbar / inline-size; }

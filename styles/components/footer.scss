@@ -1,10 +1,11 @@
 /*-- scss:rules --*/
 
 // ── Footer ───────────────────────────────────────────────────
-// One row at every width, laid out like the navbar (17px outer padding, then a
-// 1120px container), so the copyright lines up with the wordmark. The rule runs the full width, like
-// the navbar's. Quarto pads the footer with (0,2,1), sizes each slot at .825em
-// with (0,2,0) and stacks the slots below 576px, so these rules match it.
+// One row at every width, laid out like the navbar (17px outer padding, then
+// a 1120px container), so the copyright lines up with the wordmark. The rule
+// runs the full width, like the navbar's. Quarto pads the footer with (0,2,1),
+// sizes each slot at .825em with (0,2,0) and stacks the slots below 576px, so
+// these rules match it.
 footer.footer {
   border-top: 1px solid var(--line);
   margin-top: $space-48;

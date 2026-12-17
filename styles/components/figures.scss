@@ -33,11 +33,10 @@ figcaption,
   letter-spacing: .03em;
 }
 
-// MathJax renders wider than its column on narrow viewports (measured: a 673px
-// equation inside a 449px column, pushing the page to 698px at a 500px
-// viewport). The .math.display container is sized correctly; it is the inner
-// MJX-MATH that overflows. Let the equation scroll on its own line rather than
-// the whole page scroll sideways.
+// MathJax can render an equation wider than its column on a narrow screen.
+// The .math.display container is sized correctly; it is the inner MJX-MATH
+// that overflows. Let the equation scroll on its own line rather than the
+// whole page scroll sideways.
 .math.display,
 mjx-container[display="true"] {
   max-width: 100%;

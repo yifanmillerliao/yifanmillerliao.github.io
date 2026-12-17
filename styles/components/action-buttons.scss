@@ -1,12 +1,9 @@
 /*-- scss:rules --*/
 
 // ── Buttons ──────────────────────────────────────────────────
-// Same reasoning: --terra measures 3.45:1 on the washed photo. The deep
-// terracotta from the luminance ladder is 7.0:1 and still reads terracotta.
-// The second action is the same button at a lower voice: the page has two
-// doors and the statistics one should still be read first.
-// .cta is defined further down the file, so this needs the extra class to
-// win on specificity rather than order.
+// The quiet button: the same button at a lower voice. The home hero has two
+// doors, and the statistics one should still be read first. Its two classes
+// let it win on specificity over .cta, below.
 .cta.cta--quiet {
   background: transparent;
   color: var(--ink);
@@ -32,7 +29,7 @@
   &:hover {
     background: var(--terra);
     color: var(--paper);
-      transform: translateY(-1px);
+    transform: translateY(-1px);
     box-shadow: var(--lift-1);
   }
 }
