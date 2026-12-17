@@ -67,6 +67,16 @@ figure.quarto-float-tbl > div[aria-describedby] {
   }
   &:hover::-webkit-scrollbar-thumb { background: $line-strong; }
 }
+// The heading row lies on the page's own ground, opaque, so the scroller's
+// edge shadow passes under it and shows only beside the body rows; over the
+// headings it took their warm grey under 4.5:1. The box-shadow lays the same
+// ground over the strip above the row (the table's top margin, inside the
+// scroller, which clips it).
+figure.quarto-float-tbl > div[aria-describedby] > table thead th {
+  background-color: var(--bg);
+  background-image: var(--paper-texture);
+  box-shadow: 0 (-$space-12) 0 var(--bg);
+}
 // The table must keep its natural width inside the scroller
 figure.quarto-float-tbl > div[aria-describedby] > table { min-width: 100%; width: auto; }
 

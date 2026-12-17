@@ -18,6 +18,7 @@
   --mut-text: #{$mut-text};
   --sage-text: #{$sage-text};
   --terra-text: #{$terra-text};
+  --paper-texture: #{$paper-texture};
 
   /* Link text takes the terracotta text step here rather than through
      $link-color, which Quarto also compiles into the TOC's and the sidebar's
@@ -47,11 +48,11 @@
 // Dark Reader.
 :root { color-scheme: only light; }
 
-// ── Paper: 2.2% fractal-noise overlay. This is the line between "paper" and "a CSS color".
+// ── Paper: the greige with its grain (tokens.scss) ───────────
 body {
   font-optical-sizing: auto;
   background-color: var(--bg);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url%28%23n%29' opacity='.022'/%3E%3C/svg%3E");
+  background-image: var(--paper-texture);
   -webkit-font-smoothing: antialiased;
 }
 

@@ -15,8 +15,8 @@
 // figures: stylesheet lines, breakpoints, !important, colour literals outside
 // the tokens file, and script lines.
 //
-// Captures are taken with transitions off, the paper texture off (it is noise,
-// and it is what makes screenshots large), the navbar unpinned so it scrolls
+// Captures are taken with transitions off, the paper texture off wherever it
+// is drawn (it is noise, and it is what makes screenshots large), the navbar unpinned so it scrolls
 // with the page, and the footer's "Updated" date blanked, so that two runs of
 // the same site give the same pixels.
 
@@ -170,7 +170,8 @@ async function launchChrome() {
 const PREP = `(async () => {
   const st = document.createElement('style');
   st.textContent = '*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}'
-    + 'html{scroll-behavior:auto!important}#quarto-header{position:absolute!important;transform:none!important}body{background-image:none!important}';
+    + 'html{scroll-behavior:auto!important}#quarto-header{position:absolute!important;transform:none!important}'
+    + ':root{--paper-texture:none!important}body{background-image:none!important}';
   document.head.appendChild(st);
   for (const p of document.querySelectorAll('.nav-footer-right p')) p.textContent = p.textContent.replace(/\\d{4}-\\d{2}-\\d{2}/, '0000-00-00');
   document.querySelectorAll('img[loading="lazy"]').forEach((i) => { i.loading = 'eager'; });
