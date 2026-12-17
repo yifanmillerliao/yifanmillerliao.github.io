@@ -32,6 +32,12 @@ project:
 
 website:
   title: "Miller Liao"
+  # The live address. With it, every build writes sitemap.xml and robots.txt
+  # and knows which links are internal, as the live site always had: those
+  # used to come from `quarto publish` rendering with this address itself.
+  # tools/release.sh publishes the checked build as it is (--no-render), so
+  # the address has to be here.
+  site-url: "https://yifanmillerliao.github.io/"
   # Pages marked `draft: true` are not published: no page, no link, no search
   # entry. cv.qmd is one until it has content.
   draft-mode: gone
