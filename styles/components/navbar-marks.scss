@@ -3,6 +3,7 @@
 // ── Navbar ───────────────────────────────────────────────────
 .navbar {
   border-bottom: 1px solid var(--line);
+  background: var(--bg);
   padding: 0;
 }
 .navbar .navbar-container { max-width: $wrap-width; padding: $space-20 $space-40; }
@@ -88,12 +89,15 @@
   .brand-marks { margin-right: 0; }
 }
 .navbar .nav-link {
+  color: var(--body);
   font-size: $text-ui;
   line-height: 1.59;           // the menu's old 25.8px line, so the bar keeps its height
   font-weight: 400;
   margin-left: $space-30;
   padding-left: 0; padding-right: 0;
+  &:hover { color: var(--ink); }
   &.active {
+    color: var(--ink);
     font-weight: 600;
     box-shadow: inset 0 -2px 0 var(--terra);
   }

@@ -16,6 +16,7 @@ figure img.figure-img {
 }
 figcaption,
 .quarto-float-caption {
+  font-size: $text-caption;
   color: var(--mut-text);
   margin-top: $space-11;
   line-height: 1.51;

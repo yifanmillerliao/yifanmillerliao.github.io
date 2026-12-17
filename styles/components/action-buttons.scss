@@ -9,11 +9,13 @@
 // win on specificity rather than order.
 .cta.cta--quiet {
   background: transparent;
+  color: var(--ink);
   border: 1px solid $line-button;
   box-shadow: none;
   &:hover {
     background: var(--ink);
     border-color: var(--ink);
+    color: var(--paper);
   }
 }
 .cta {
@@ -21,6 +23,7 @@
   margin-top: $space-30;
   font-weight: 600;
   font-size: $text-ui;
+  color: var(--paper);
   background: var(--ink);
   padding: $space-12 $space-24;
   border-radius: var(--r-btn);
@@ -28,6 +31,7 @@
   transition: .18s;
   &:hover {
     background: var(--terra);
+    color: var(--paper);
       transform: translateY(-1px);
     box-shadow: var(--lift-1);
   }

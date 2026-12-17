@@ -63,7 +63,7 @@
   border-left: 2px solid var(--line);
   line-height: 1.47;
   text-align: left;
-  font-size: $text-meta !important;   // the global figcaption rule carries !important
+  font-size: $text-meta;
 }
 .photo-grid .photo-cap__title {
   display: block;

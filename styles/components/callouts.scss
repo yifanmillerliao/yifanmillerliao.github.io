@@ -4,14 +4,20 @@
 // The "?" badge's size; the body text is set clear of it.
 $callout-badge: 19px;
 div.callout {
+  border-radius: var(--r-card);
   background: $sagetint;
+  box-shadow: none;
   margin: $space-30 0;
   overflow: hidden;
 }
 div.callout.callout-style-default > .callout-header {
+  background: transparent;
+  border-bottom: 0;
   padding: $space-18 $space-24;
   opacity: 1;
 }
+// Replace Quarto's note icon with the spec's circular "?" badge
+div.callout .callout-icon-container { display: none; }
 // The header is a label, like the badge beside it.
 div.callout .callout-title-container {
   @include label($label-lg);

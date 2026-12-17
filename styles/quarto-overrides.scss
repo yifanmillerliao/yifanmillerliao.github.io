@@ -28,25 +28,15 @@
   color-scheme: only light;
 }
 
-// Quarto paints the navbar from its own navbar colour, with !important.
-.navbar { background: var(--bg) !important; }
-
 // Quarto pads the bar with 1em, which followed the body text from 17px to
 // 18.5px and took 3px from the phone row. It keeps its 17px; the footer
 // matches it (below), so the copyright still lines up with the wordmark.
 #quarto-header > nav.navbar { padding-left: $space-17; padding-right: $space-17; }
 
-// Quarto gives the brand row Bootstrap's mx-auto, which is !important.
+// Quarto puts Bootstrap's mx-auto on the brand row, which centres it.
 .navbar-brand-container {
-  margin-left: 0 !important;
-  margin-right: auto !important;
-}
-
-// Quarto colours the navbar's links with !important.
-.navbar .nav-link {
-  color: var(--body) !important;
-  &:hover { color: var(--ink) !important; }
-  &.active { color: var(--ink) !important; }
+  margin-left: 0 !important;      // mx-auto's margins are !important
+  margin-right: auto !important;  // mx-auto's margins are !important
 }
 
 @include below($bp-nav) {
@@ -60,7 +50,10 @@
 @container navbar (width < #{$navbar-search-min}) {
   // The search button's auto margin was what kept the row against the toggle;
   // without it the bar's space-between would centre the row.
-  .navbar .navbar-container > .navbar-brand-container { max-width: calc(100% - 45px); margin-right: auto !important; }
+  .navbar .navbar-container > .navbar-brand-container {
+    max-width: calc(100% - 45px);
+    margin-right: auto !important;  // against mx-auto's !important
+  }
 }
 @container navbar (width < #{$navbar-tight-max}) {
   #quarto-header > nav.navbar { padding-left: $space-8; padding-right: $space-8; }
@@ -100,9 +93,6 @@
 }
 
 // ── Figures and tables ───────────────────────────────────────
-// Quarto sizes figure captions with !important.
-figcaption,
-.quarto-float-caption { font-size: $text-caption !important; }
 // Wide figures overhang the reading column, but must not reach the TOC.
 // Quarto puts page-start and page-start-inset on the SAME grid line for pages
 // with no left sidebar (_bootstrap-mixins.scss, page-columns-default-*), so
@@ -142,8 +132,9 @@ table th, table td,
 .table th, .table td { text-align: left; }
 
 // ── Lightbox ─────────────────────────────────────────────────
-// glightbox sets the sheet's width inline.
-body:not(.glightbox-mobile) .glightbox-container .ginner-container { max-width: calc(100vw - 120px) !important; }
+body:not(.glightbox-mobile) .glightbox-container .ginner-container {
+  max-width: calc(100vw - 120px) !important;  // glightbox caps the sheet at 100% with !important
+}
 // Below 1280px, and on phones and tablets (glightbox-mobile = touch device or
 // width <= 768): image only. The caption sits directly under the figure in the
 // page, one tap away.
@@ -158,31 +149,27 @@ body:not(.glightbox-mobile) .glightbox-container .ginner-container { max-width: 
 // Every figure is its own one-image gallery, so there is no swiping between
 // figures that would need a FIG. N label to stay oriented.
 .glightbox-mobile .glightbox-container .gslide-description {
-  display: none !important;
+  display: none !important;  // glightbox's script sets the caption's display inline
 }
 @include below($bp-lightbox) {
   .glightbox-container .gslide-description {
-    display: none !important;
+    display: none !important;  // glightbox's script sets the caption's display inline
   }
 }
 // The photography page keeps its captions: a photo caption is two lines.
-body.page-photos .glightbox-container .gslide-description { display: block !important; }
+body.page-photos .glightbox-container .gslide-description {
+  display: block !important;  // against the two rules above, and the script
+}
 
 // ── Callouts ─────────────────────────────────────────────────
-// Quarto draws callouts with a coloured border, shadow and header, all
-// !important: sage tint, no border, no shadow, circular ? badge instead.
+// Quarto draws callouts with a coloured left border and centres a collapsed
+// header's contents, from heavier selectors than the callout's own.
 div.callout {
-  border: 0 !important;
-  border-radius: var(--r-card) !important;
-  box-shadow: none !important;
+  border: 0 !important;  // Quarto's .callout.callout-style-default border-left (0,2,0)
 }
 div.callout.callout-style-default > .callout-header {
-  background: transparent !important;
-  border-bottom: 0 !important;
-  align-items: baseline !important;
+  align-items: baseline !important;  // Quarto's (0,4,0) align-items: center
 }
-// Replace Quarto's note icon with the spec's circular "?" badge
-div.callout .callout-icon-container { display: none !important; }
 
 // ── Footnotes ────────────────────────────────────────────────
 // Quarto fades the appendix headings and every child of its sections to .9,
@@ -195,7 +182,7 @@ div.callout .callout-icon-container { display: none !important; }
 // Quarto sets the appendix headings at 1em !important and weight 600 with a
 // (1,2,0) selector, which drew this label at 17px in a synthesised bold.
 #quarto-appendix.default #footnotes h2.quarto-appendix-heading {
-  font-size: $label-lg !important;
+  font-size: $label-lg !important;  // Quarto's 1em is !important
   font-weight: 400;
   line-height: 1.39;
 }
@@ -217,23 +204,14 @@ div.callout .callout-icon-container { display: none !important; }
 // colour; the same selectors move it to the terracotta text step. The hover
 // rule beside it is left alone.
 .sidebar nav[role="doc-toc"] ul > li > a.active,
-.sidebar nav[role="doc-toc"] ul > li > ul > li > a.active { color: var(--terra-text) !important; }
-
-// ── Buttons ──────────────────────────────────────────────────
-// Bootstrap colours every link through its link colour, so the buttons'
-// own colours carry !important.
-.cta.cta--quiet {
-  color: var(--ink) !important;
-  &:hover { color: var(--paper) !important; }
-}
-.cta {
-  color: var(--paper) !important;
-  &:hover { color: var(--paper) !important; }
+.sidebar nav[role="doc-toc"] ul > li > ul > li > a.active {
+  color: var(--terra-text) !important;  // Quarto's is !important
 }
 
 // ── Cards ────────────────────────────────────────────────────
-// Quarto sets a listing thumbnail's height inline.
-.quarto-listing .thumbnail-image { height: 100% !important; }
+.quarto-listing .thumbnail-image {
+  height: 100% !important;  // Quarto sets the thumbnail's height inline
+}
 // Quarto's own rule for the card chips is (0,3,0): it sets them at .65em and
 // capitalises them, so the size and case above never applied (nor the rest of
 // the rule: the chips keep Quarto's grey, corners and padding). The same
@@ -242,8 +220,6 @@ div.callout .callout-icon-container { display: none !important; }
   font-size: $label-xs;
   text-transform: lowercase;
 }
-// Filtered-out cards: Quarto's grid columns set their own display.
-.project-card-filtered { display: none !important; }
 
 // The end of the site's own rules, for tools/check.
 :root { --site-rules: end; }

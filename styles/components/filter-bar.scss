@@ -24,6 +24,7 @@
     color: var(--paper);
   }
 }
+.project-card-filtered { display: none; }
 // The bar sets [hidden] when there is nothing worth filtering. This rule is
 // required, not defensive: .project-filter-bar's display:flex is a class
 // selector and beats the user-agent [hidden] rule on specificity.
