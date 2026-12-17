@@ -1,105 +1,3 @@
-/*-- scss:defaults --*/
-
-// ─────────────────────────────────────────────────────────────
-// Atelier, de-templated
-// Three semantic colors (espresso / terracotta / sage) + two neutrals.
-// ─────────────────────────────────────────────────────────────
-
-$greige:   #F5F2EC;
-$paper:    #FFFFFF;
-$espresso: #2B2723;
-$bodyink:  #57504A;
-$sage:     #6E8168;
-$terra:    #C4623C;
-$line:     #E5DFD5;
-$mut:      #8C837A;
-$sagetint: #EDEFE8;
-
-// Text steps. --mut, --sage and --terra are for rules and borders; small type
-// takes these darker steps of the same hues. Measured on the greige page:
-$mut-text:   #736B63;   // 4.7:1
-$sage-text:  #55684F;   // 5.4:1
-$terra-text: #8A3A1B;   // 7.0:1
-
-// Type: three voices.
-//   - Headings: Spectral 600.
-//   - Body: Source Serif 4, 400 / 600 and italic 400, on its optical-size
-//     axis, so small text gets the sturdier cut.
-//   - Labels: Spectral SC 400, all small caps (see the label mixin, below).
-// Code is the one monospace, from the system.
-//
-// The body is 18.5px, matched to the old Figtree 17px by x-height: measured,
-// 8.88px against 8.63. The smaller body texts take the same 18.5/17 step, to
-// the nearest quarter pixel. Line-heights keep the same air relative to the
-// x-height as before (×0.945): 1.72 → 1.63 for the text, 1.65 → 1.56 for the
-// home hero's paragraphs.
-$font-family-body:       "Source Serif 4", Georgia, "Times New Roman", serif;
-// Bootstrap and Quarto call the text face "sans-serif"; here it is the serif.
-$font-family-sans-serif: $font-family-body;
-$font-family-monospace:  SFMono-Regular, Menlo, Consolas, monospace;
-$headings-font-family:   "Spectral", Georgia, "Times New Roman", serif;
-$label-font-family:      "Spectral SC", Georgia, "Times New Roman", serif;
-
-$font-size-root:    17px;
-// Bootstrap derives the navbar's brand padding and the menu button's size
-// from these two, so they stay at 17px and 1.72; the body's own 18.5px / 1.63
-// is set through its custom properties, in :root below.
-$font-size-base:    1rem;
-$line-height-base:  1.72;
-$headings-font-weight: 600;
-$headings-color:    $espresso;
-$headings-line-height: 1.2;
-
-// Bootstrap's semantic colors, confined to the palette.
-// Without this, $primary stays Bootstrap blue and leaks through focus rings.
-$primary:   $terra;
-$secondary: $mut;
-$success:   $sage;
-$info:      $sage;
-$warning:   $terra;
-$danger:    $terra;
-$light:     $greige;
-$dark:      $espresso;
-
-// Core
-$body-bg:    $greige;
-$body-color: $bodyink;
-$link-color: $terra;
-$link-hover-color: $espresso;
-$link-decoration: none;
-$link-hover-decoration: none;
-
-// Shape — a radius *scale*, not one value everywhere
-$border-radius:    6px;   // buttons
-$border-radius-sm: 4px;   // figures
-$border-radius-lg: 10px;  // cards
-$border-color:     $line;
-
-// Tables: typographic rules only
-$table-border-color:  $line;
-$table-striped-bg:    transparent;
-$table-hover-bg:      transparent;
-$table-cell-padding-y: .625rem;
-$table-cell-padding-x: .75rem;
-
-// Navbar: light, hairline underline, no panel
-$navbar-bg: $greige;
-$navbar-fg: $bodyink;
-$navbar-hl: $espresso;
-
-// Quarto grid — the specimen's .narrow is a 700px reading column.
-// Quarto renders this as calc($grid-body-width - 3em), and the em is the
-// body's: 3em of the 18.5px text is 55.5px, so 754.5px here keeps every
-// column at the width it had with the 17px text (749px on the articles). The
-// grid's 1.5em gutters do grow with the text, 2.25px a side.
-$grid-body-width:    754.5px;
-$grid-sidebar-width: 250px;
-$grid-margin-width:  250px;
-
-// Code
-$code-color: $terra-text;
-$code-bg:    rgba(196, 98, 60, .07);
-
 /*-- scss:rules --*/
 
 // tools/check finds the site's own rules in Quarto's compiled stylesheet
@@ -132,7 +30,7 @@ $code-bg:    rgba(196, 98, 60, .07);
 }
 
 :root {
-  --bs-body-font-size: 18.5px;
+  --bs-body-font-size: #{$text-body};
   --bs-body-line-height: 1.63;
   --bg: #{$greige};
   --paper: #{$paper};
@@ -150,18 +48,18 @@ $code-bg:    rgba(196, 98, 60, .07);
      $link-color, which Quarto also compiles into the TOC's and the sidebar's
      hover colours. Those stay as they are. */
   --bs-link-color: #{$terra-text};
-  --bs-link-color-rgb: 138, 58, 27;
+  --bs-link-color-rgb: #{to-rgb($terra-text)};
 
   /* Elevation: three directional steps (y-offset > half the blur) */
-  --lift-0: 0 1px 2px rgba(43, 39, 35, .05);
-  --lift-1: 0 6px 14px -6px rgba(43, 39, 35, .14), 0 2px 4px rgba(43, 39, 35, .05);
-  --lift-2: 0 22px 44px -18px rgba(43, 39, 35, .24);
+  --lift-0: #{$lift-0};
+  --lift-1: #{$lift-1};
+  --lift-2: #{$lift-2};
 
   /* Radius scale */
-  --r-pill: 999px;
-  --r-card: 10px;
-  --r-btn: 6px;
-  --r-fig: 4px;
+  --r-pill: #{$radius-pill};
+  --r-card: #{$radius-card};
+  --r-btn: #{$radius-btn};
+  --r-fig: #{$radius-fig};
 }
 
 // ── Light only ───────────────────────────────────────────────
@@ -207,7 +105,7 @@ body {
   --bs-secondary-color: #{$mut};
   --bs-border-color: #{$line};
   --bs-link-color: #{$terra-text};
-  --bs-link-color-rgb: 138, 58, 27;
+  --bs-link-color-rgb: #{to-rgb($terra-text)};
   --bs-link-hover-color: #{$espresso};
   color-scheme: only light;
 }
@@ -217,11 +115,11 @@ body {
   background: var(--bg) !important;
   padding: 0;
 }
-.navbar .navbar-container { max-width: 1120px; padding: 20px 40px; }
+.navbar .navbar-container { max-width: $wrap-width; padding: $space-20 $space-40; }
 // Quarto pads the bar with 1em, which followed the body text from 17px to
 // 18.5px and took 3px from the phone row. It keeps its 17px; the footer
 // matches it (below), so the copyright still lines up with the wordmark.
-#quarto-header > nav.navbar { padding-left: 17px; padding-right: 17px; }
+#quarto-header > nav.navbar { padding-left: $space-17; padding-right: $space-17; }
 // The brand row: the wordmark, then the four marks, on one line at every width
 // and never inside the collapsed menu. The marks are injected by
 // assets/html/design-system.html, because Quarto's navbar template takes no
@@ -230,17 +128,17 @@ body {
 .navbar-brand-container {
   margin-left: 0 !important;
   margin-right: auto !important;
-  gap: 12px;
+  gap: $space-12;
   flex-wrap: nowrap;
 }
 // Quarto clips the wordmark's link (overflow: hidden, for its ellipsis), and
 // the link now ends where the text does: 2px inside, given back outside, keep
 // the last letter's anti-aliased edge from being cut off.
-.navbar-brand { display: flex; align-items: center; margin-right: -2px; padding-right: 2px; }
+.navbar-brand { display: flex; align-items: center; margin-right: -$space-2; padding-right: $space-2; }
 .navbar-title {
   font-family: $headings-font-family;
   font-weight: 600;
-  font-size: 20.5px;
+  font-size: $text-wordmark;
   line-height: 1.51;           // the bar's old 31px line, from the 18px Sora at 1.72
   letter-spacing: -.01em;
   color: var(--ink);
@@ -258,7 +156,7 @@ body {
 .brand-marks {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: $space-6;
   flex: none;
   margin-right: 1rem;      // the wordmark's old margin before the menu
 }
@@ -282,7 +180,7 @@ body {
     background-color: var(--lit);
     border-style: solid;
     border-color: var(--lit);
-    color: #FFFFFF;
+    color: $mark-drawing;
   }
   &:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
 }
@@ -295,14 +193,14 @@ body {
 // Lit colours, left to right. Each fill is at least 3:1 on the navbar's greige
 // and the white drawing at least 3:1 on its fill, measured; on hover the same
 // colours sit on the same greige.
-.brand-mark[data-mark="stats"]  { --lit: #EA580C; }   // orange
-.brand-mark[data-mark="camera"] { --lit: #059669; }   // green
-.brand-mark[data-mark="king"]   { --lit: #0284C7; }   // blue
-.brand-mark[data-mark="piano"]  { --lit: #7C3AED; }   // purple
+.brand-mark[data-mark="stats"]  { --lit: #{$mark-stats}; }   // orange
+.brand-mark[data-mark="camera"] { --lit: #{$mark-camera}; }   // green
+.brand-mark[data-mark="king"]   { --lit: #{$mark-king}; }   // blue
+.brand-mark[data-mark="piano"]  { --lit: #{$mark-piano}; }   // purple
 @media (prefers-reduced-motion: reduce) {
   .navbar .brand-mark { transition: none; }
 }
-@media (max-width: 991.98px) {
+@media (max-width: #{$bp-nav - .02px}) {
   // Collapsed, the row shares the bar with the toggle (34px and its .5em
   // margin) and the search button (40px), not the 115px Quarto allows for.
   .navbar .navbar-container > .navbar-brand-container { max-width: calc(100% - 85px); }
@@ -310,10 +208,10 @@ body {
 }
 .navbar .nav-link {
   color: var(--body) !important;
-  font-size: 16.25px;
+  font-size: $text-ui;
   line-height: 1.59;           // the menu's old 25.8px line, so the bar keeps its height
   font-weight: 400;
-  margin-left: 30px;
+  margin-left: $space-30;
   padding-left: 0; padding-right: 0;
   &:hover { color: var(--ink) !important; }
   &.active {
@@ -340,25 +238,25 @@ dialog.egg {
   color: var(--body);
   box-shadow: var(--lift-2);
   overflow: hidden;
-  &::backdrop { background: rgba(245, 242, 236, .9); }
+  &::backdrop { background: rgba($greige, .9); }
 }
 .egg__card {
   position: relative;
   box-sizing: border-box;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: 16px;
+  gap: $space-16;
   max-height: calc(100vh - 34px);    // 16px clear of each edge, and the border
   max-height: calc(100dvh - 34px);
-  padding: 26px 28px 28px;
+  padding: $space-26 $space-28 $space-28;
 }
 .egg__title {
   margin: 0;
-  padding: 0 40px 0 0;               // clear of the close button
+  padding: 0 $space-40 0 0;               // clear of the close button
   border-bottom: 0;                  // the article h2's section rule has no place here
   font-family: $headings-font-family;
   font-weight: 600;
-  font-size: 25.5px;
+  font-size: $text-egg-title;
   line-height: 1.25;
   letter-spacing: -.005em;
   color: var(--ink);
@@ -380,7 +278,7 @@ dialog.egg {
 .egg__text {
   margin: 0;
   font-family: $font-family-body;
-  font-size: 17.5px;
+  font-size: $text-aside;
   line-height: 1.51;
   color: var(--body);
   p { margin: 0; }
@@ -390,8 +288,8 @@ dialog.egg {
 }
 .egg__close {
   position: absolute;
-  top: 14px;
-  right: 14px;
+  top: $space-14;
+  right: $space-14;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -414,10 +312,10 @@ html.egg-open.egg-gutter { scrollbar-gutter: stable; }
 
 // ── Wide pages (home, listing): the specimen's 1120px .wrap ──
 .page-layout-full main.content {
-  max-width: 1120px;
+  max-width: $wrap-width;
   margin: 0 auto;
-  padding-left: 40px;
-  padding-right: 40px;
+  padding-left: $space-40;
+  padding-right: $space-40;
 }
 // A section head is a rule, not a linkable heading
 .sechead h2.anchored .anchorjs-link { display: none; }
@@ -431,11 +329,11 @@ html.egg-open.egg-gutter { scrollbar-gutter: stable; }
 // Spectral's letters are smaller than Sora's at the same size (x-height
 // 0.454em against 0.548, capitals 0.66 against 0.73), so every heading is
 // set 1.15 times its old size, to look as large as it did.
-h1, .h1 { font-size: 40px; letter-spacing: -.015em; font-weight: 600; }
-h2, .h2 { font-size: 27.5px; letter-spacing: -.01em;  font-weight: 600; margin-top: 2.2rem; }
-h3, .h3 { font-size: 23px; letter-spacing: -.008em; font-weight: 600; margin-top: 2rem; margin-bottom: .55rem; }
+h1, .h1 { font-size: $text-h1; letter-spacing: -.015em; font-weight: 600; }
+h2, .h2 { font-size: $text-h2; letter-spacing: -.01em;  font-weight: 600; margin-top: 2.2rem; }
+h3, .h3 { font-size: $text-h3; letter-spacing: -.008em; font-weight: 600; margin-top: 2rem; margin-bottom: .55rem; }
 h4, .h4 {
-  font-size: 20.5px;
+  font-size: $text-h4;
   letter-spacing: -.004em;
   font-weight: 600;
   color: var(--ink);
@@ -443,23 +341,23 @@ h4, .h4 {
   margin-bottom: .4rem;
 }
 
-#title-block-header .title { font-size: 40px; line-height: 1.2; letter-spacing: -.015em; }
+#title-block-header .title { font-size: $text-h1; line-height: 1.2; letter-spacing: -.015em; }
 #title-block-header .subtitle {
   color: var(--body);
-  font-size: 19.5px;
-  margin: 12px 0 0;
+  font-size: $text-lead;
+  margin: $space-12 0 0;
   font-weight: 400;
 }
 #title-block-header .description {
   color: var(--body);
-  font-size: 17.5px;
+  font-size: $text-aside;
   border-left: 2px solid var(--line);
-  padding-left: 14px;
-  margin-top: 20px;
+  padding-left: $space-14;
+  margin-top: $space-20;
 }
-#title-block-header .quarto-title-meta { border-top: 1px solid var(--line); padding-top: 14px; }
+#title-block-header .quarto-title-meta { border-top: 1px solid var(--line); padding-top: $space-14; }
 .quarto-title-meta-heading {
-  @include label(15.5px);
+  @include label($label-lg);
   letter-spacing: .05em;
   color: var(--mut-text);
 }
@@ -467,21 +365,21 @@ h4, .h4 {
 // with a (1,3,0) selector; the same selector puts them back.
 #title-block-header.quarto-title-block.default .quarto-title-meta-heading {
   opacity: 1;
-  font-size: 15.5px;
+  font-size: $label-lg;
   text-transform: lowercase;
 }
-.quarto-title-meta-contents p { color: var(--body); font-size: 15.75px; }
+.quarto-title-meta-contents p { color: var(--body); font-size: $text-meta; }
 
 // Categories on the article page → label pills
-.quarto-title .quarto-categories { gap: 7px; padding-bottom: 0; margin-top: 18px; }
+.quarto-title .quarto-categories { gap: $space-7; padding-bottom: 0; margin-top: $space-18; }
 .quarto-title .quarto-category {
-  @include label(13.75px);
+  @include label($label-xs);
   letter-spacing: .03em;
   color: var(--body);
   background: transparent;
   border: 1px solid var(--line);
   border-radius: var(--r-pill);
-  padding: 4px 11px;
+  padding: $space-4 $space-11;
   opacity: 1;
 }
 // Quarto's own pill rule is (0,3,0): it fades the pills to .6, sets them at
@@ -490,39 +388,39 @@ h4, .h4 {
 // colour it renders at now, the body ink at 60%.
 .quarto-title .quarto-categories .quarto-category {
   opacity: 1;
-  border-color: rgba(87, 80, 74, .6);
-  font-size: 13.75px;
+  border-color: rgba($bodyink, .6);
+  font-size: $label-xs;
   text-transform: lowercase;
 }
 
 .abstract {
   border-top: 1px solid var(--line);
-  padding-top: 20px;
+  padding-top: $space-20;
   .block-title {
-    @include label(15.5px);
+    @include label($label-lg);
     letter-spacing: .06em;
     color: var(--sage-text);
-    margin-bottom: 12px;
+    margin-bottom: $space-12;
   }
-  p { font-size: 16.75px; color: var(--body); }
+  p { font-size: $text-body-sm; color: var(--body); }
 }
 // Quarto fades this heading to .8 too, sizes it and capitalises it, from the
 // same (1,4,0) family as the title-meta labels.
 #title-block-header.quarto-title-block.default .abstract .block-title {
   opacity: 1;
-  font-size: 15.5px;
+  font-size: $label-lg;
   text-transform: lowercase;
 }
 
-p { margin-bottom: 19px; }
+p { margin-bottom: $space-19; }
 p strong, li strong { color: var(--ink); font-weight: 600; }
-// Bootstrap greys quotations to #999087 (2.8:1); the warm grey text step
+// Bootstrap greys quotations to a 2.8:1 grey; the warm grey text step
 // keeps them quiet and legible.
 .blockquote { color: var(--mut-text); }
 
 // ── Card quota: only project cards are cards ──────────────────
 // Figures = hairline border + rule-anchored caption. No shadow, no panel.
-figure, .quarto-float-fig { margin: 36px 0; }
+figure, .quarto-float-fig { margin: $space-36 0; }
 // Figures are drawn on transparent grounds so the greige page shows through
 // the plot area — printed on the paper, not pasted on it.
 // A white background here would undo that.
@@ -536,11 +434,11 @@ figure img.figure-img {
 }
 figcaption,
 .quarto-float-caption {
-  font-size: 15.25px !important;
+  font-size: $text-caption !important;
   color: var(--mut-text);
-  margin-top: 11px;
+  margin-top: $space-11;
   line-height: 1.51;
-  padding-left: 14px;
+  padding-left: $space-14;
   border-left: 2px solid var(--line);
   text-align: left;
 }
@@ -572,7 +470,7 @@ figcaption,
 .glightbox-container .gslide-image img {
   box-sizing: border-box;
   background: var(--bg);
-  padding: clamp(8px, 2vw, 20px);
+  padding: clamp($space-8, 2vw, $space-20);
   border: 1px solid var(--line);
   border-radius: var(--r-fig);
   box-shadow: var(--lift-2);
@@ -611,7 +509,7 @@ body:not(.glightbox-mobile) .glightbox-container .gslide-description {
   border-left: 1px solid var(--line);
 }
 body:not(.glightbox-mobile) .glightbox-container .gslide-desc {
-  font-size: 15.75px;
+  font-size: $text-meta;
   line-height: 1.51;
 }
 
@@ -639,7 +537,7 @@ body:not(.glightbox-mobile) .glightbox-container .gslide-desc {
   max-height: calc(100vh - 112px);
   max-height: calc(100dvh - 112px);
 }
-@media (max-width: 1279.98px) {
+@media (max-width: #{$bp-lightbox - .02px}) {
   .glightbox-container .gslide-description {
     display: none !important;
   }
@@ -659,14 +557,14 @@ body:not(.glightbox-mobile) .glightbox-container .gslide-desc {
 .quarto-float-caption-top,
 figure.quarto-float-tbl figcaption.quarto-float-caption-top {
   margin-top: 0;
-  margin-bottom: 11px;
+  margin-bottom: $space-11;
   text-align: left;
 }
-.quarto-float-tbl { margin: 32px 0; }
+.quarto-float-tbl { margin: $space-32 0; }
 
 // FIG. N — set by JS into a span so only the number carries terracotta
 .fignum {
-  @include label(15.5px);
+  @include label($label-lg);
   color: var(--terra-text);
   letter-spacing: .03em;
 }
@@ -675,8 +573,8 @@ figure.quarto-float-tbl figcaption.quarto-float-caption-top {
 table, .table {
   width: 100%;
   border-collapse: collapse;
-  margin: 32px 0;
-  font-size: 16.25px;
+  margin: $space-32 0;
+  font-size: $text-ui;
   background: transparent;
   --bs-table-bg: transparent;
   --bs-table-striped-bg: transparent;
@@ -688,9 +586,9 @@ table caption, caption {
   text-align: left;
   font-family: $font-family-body;
   font-weight: 600;
-  font-size: 16.25px;
+  font-size: $text-ui;
   color: var(--ink);
-  margin-bottom: 11px;
+  margin-bottom: $space-11;
   padding: 0;
 }
 // Quarto wraps a table float in .quarto-figure-center, and that text-align
@@ -702,18 +600,18 @@ table th, table td,
 .table th, .table td { text-align: left; }
 
 table thead th, .table thead th {
-  @include label(15px);
+  @include label($label-md);
   letter-spacing: .04em;
   color: var(--mut-text);
   border-bottom: 1px solid var(--ink);
   border-top: 0;
-  padding: 8px 12px 8px 0;
+  padding: $space-8 $space-12 $space-8 0;
   vertical-align: bottom;
 }
 table tbody td, .table tbody td {
   border-bottom: 1px solid var(--line);
   border-top: 0;
-  padding: 10px 12px 10px 0;
+  padding: $space-10 $space-12 $space-10 0;
   font-variant-numeric: tabular-nums;
   color: var(--body);
 }
@@ -729,10 +627,10 @@ table tbody tr:hover td { background: transparent; }
 figure.quarto-float-tbl > div[aria-describedby] {
   overflow-x: auto;
   background-image:
-    linear-gradient(to right, var(--bg), rgba(245, 242, 236, 0)),
-    linear-gradient(to left,  var(--bg), rgba(245, 242, 236, 0)),
-    linear-gradient(to right, rgba(43, 39, 35, .10), rgba(43, 39, 35, 0)),
-    linear-gradient(to left,  rgba(43, 39, 35, .10), rgba(43, 39, 35, 0));
+    linear-gradient(to right, var(--bg), rgba($greige, 0)),
+    linear-gradient(to left,  var(--bg), rgba($greige, 0)),
+    linear-gradient(to right, rgba($espresso, .10), rgba($espresso, 0)),
+    linear-gradient(to left,  rgba($espresso, .10), rgba($espresso, 0));
   background-position: left center, right center, left center, right center;
   background-repeat: no-repeat;
   background-size: 26px 100%, 26px 100%, 11px 100%, 11px 100%;
@@ -746,7 +644,7 @@ figure.quarto-float-tbl > div[aria-describedby] {
     background: var(--line);
     border-radius: var(--r-pill);
   }
-  &:hover::-webkit-scrollbar-thumb { background: #D8D0C4; }
+  &:hover::-webkit-scrollbar-thumb { background: $line-strong; }
 }
 // The table must keep its natural width inside the scroller
 figure.quarto-float-tbl > div[aria-describedby] > table { min-width: 100%; width: auto; }
@@ -761,7 +659,7 @@ mjx-container[display="true"] {
   max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
-  padding-bottom: 2px;
+  padding-bottom: $space-2;
 
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
@@ -771,50 +669,53 @@ mjx-container[display="true"] {
 }
 
 // ── Callouts: sage tint, no border, no shadow, circular ? badge ─
+// The "?" badge's size; the body text is set clear of it.
+$callout-badge: 19px;
 div.callout {
   border: 0 !important;
   border-radius: var(--r-card) !important;
   background: $sagetint;
   box-shadow: none !important;
-  margin: 30px 0;
+  margin: $space-30 0;
   overflow: hidden;
 }
 div.callout.callout-style-default > .callout-header {
   background: transparent !important;
   border-bottom: 0 !important;
-  padding: 18px 24px;
+  padding: $space-18 $space-24;
   opacity: 1;
   align-items: baseline !important;
 }
 // The header is a label, like the badge beside it.
 div.callout .callout-title-container {
-  @include label(15.5px);
+  @include label($label-lg);
   letter-spacing: .04em;
-  color: #41503D;
+  color: $sage-ink-strong;
 }
 // Replace Quarto's note icon with the spec's circular "?" badge
 div.callout .callout-icon-container { display: none !important; }
 div.callout.callout-style-default > .callout-header::before {
   content: "?";
-  @include label(15px);
+  @include label($label-md);
   line-height: 1;
   color: var(--paper);
   background: var(--sage-text);   // white on it: 6.0:1 (4.2:1 on --sage)
-  width: 19px; height: 19px;
+  width: $callout-badge; height: $callout-badge;
   border-radius: var(--r-pill);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  margin-right: 10px;
+  margin-right: $space-10;
   align-self: center;
 }
+// The body text is set clear of the badge, level with the title.
 div.callout .callout-body-container {
-  padding: 0 24px 18px 53px;
-  p { font-size: 16.75px; color: #4A5844; margin-bottom: 13px; }
-  p:last-child { margin-bottom: 2px; }
+  padding: 0 $space-24 $space-18 ($space-24 + $callout-badge + $space-10);
+  p { font-size: $text-body-sm; color: $sage-ink; margin-bottom: $space-13; }
+  p:last-child { margin-bottom: $space-2; }
 }
-div.callout .callout-toggle::before { color: #41503D; }
+div.callout .callout-toggle::before { color: $sage-ink-strong; }
 
 // ── Footnotes / hover cards: sage side-rule, no box ───────────
 .footnote-ref, a.footnote-ref {
@@ -824,9 +725,9 @@ div.callout .callout-toggle::before { color: #41503D; }
 }
 #footnotes {
   border-top: 1px solid var(--line);
-  margin-top: 48px;
+  margin-top: $space-48;
   h2 {
-    @include label(15.5px);
+    @include label($label-lg);
     letter-spacing: .06em;
     color: var(--sage-text);
     border: 0;
@@ -835,16 +736,16 @@ div.callout .callout-toggle::before { color: #41503D; }
   li {
     counter-increment: fn;
     border-left: 2px solid var(--sage);
-    padding: 2px 0 2px 16px;
-    margin-bottom: 16px;
+    padding: $space-2 0 $space-2 $space-16;
+    margin-bottom: $space-16;
     max-width: 540px;
-    font-size: 15.75px;
+    font-size: $text-meta;
     color: var(--body);
     &::before {
       content: counter(fn);
-      @include label(15px);
+      @include label($label-md);
       color: var(--sage-text);
-      margin-right: 8px;
+      margin-right: $space-8;
     }
     p { display: inline; }
   }
@@ -855,11 +756,11 @@ div.callout .callout-toggle::before { color: #41503D; }
 #quarto-appendix.default .quarto-appendix-heading,
 #quarto-appendix.default section *[role=doc-endnotes],
 #quarto-appendix.default section > *:not(a) { opacity: 1; }
-#quarto-appendix.default #footnotes li { border-left-color: rgba(110, 129, 104, .9); }
+#quarto-appendix.default #footnotes li { border-left-color: rgba($sage, .9); }
 // Quarto sets the appendix headings at 1em !important and weight 600 with a
 // (1,2,0) selector, which drew this label at 17px in a synthesised bold.
 #quarto-appendix.default #footnotes h2.quarto-appendix-heading {
-  font-size: 15.5px !important;
+  font-size: $label-lg !important;
   font-weight: 400;
   line-height: 1.39;
 }
@@ -871,15 +772,15 @@ div.callout .callout-toggle::before { color: #41503D; }
 .tippy-box,
 .tippy-box[data-theme~="quarto"] {
   background-color: $sagetint;
-  color: #4A5844;
+  color: $sage-ink;
   border: 0;
   border-radius: var(--r-card);
   box-shadow: var(--lift-2);
-  font-size: 16.25px;
+  font-size: $text-ui;
   line-height: 1.51;
-  .tippy-content { padding: 16px 20px; }
-  p { margin: 0; color: #4A5844; }
-  p + p { margin-top: 11px; }
+  .tippy-content { padding: $space-16 $space-20; }
+  p { margin: 0; color: $sage-ink; }
+  p + p { margin-top: $space-11; }
   a { color: var(--terra-text); }
   // Quarto appends the popup inside the article, so the footnote's
   // return arrow rides along; it is meaningless in a hover card.
@@ -898,11 +799,11 @@ div.callout .callout-toggle::before { color: #41503D; }
   text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
   cursor: help;
-  border-radius: 3px;
+  border-radius: $radius-term;
   transition: background-color .15s, text-decoration-color .15s;
 }
 // Pointing at a term firms the rule from dotted to solid. There is no tint
-// behind it: the callout sage #EDEFE8 against the page #F5F2EC is 1.04:1,
+// behind it: the callout's $sagetint against the page's $greige is 1.04:1,
 // which is not a faint signal, it is no signal.
 //
 // Keyboard focus is NOT carried by this rule. <strong> is not focusable, so
@@ -949,7 +850,7 @@ a.footnote-ref {
 .sidebar nav[role="doc-toc"] > h2,
 .sidebar nav[role="doc-toc"] > .h2,
 #toc-title {
-  @include label(15.5px);
+  @include label($label-lg);
   line-height: 1;              // its old 15px line
   letter-spacing: .06em;
   color: var(--sage-text);
@@ -957,31 +858,31 @@ a.footnote-ref {
 
 #TOC, .sidebar-toc {
   .h2, h2, .toc-title {
-    @include label(15.5px);
+    @include label($label-lg);
     line-height: 1;
     letter-spacing: .06em;
     color: var(--sage-text);
   }
   a {
     color: var(--mut-text);
-    font-size: 15.25px;
+    font-size: $text-caption;
     border-left: 1px solid var(--line);
-    padding-left: 12px;
+    padding-left: $space-12;
     &:hover { color: var(--ink); }
     &.active { color: var(--terra-text); border-left: 2px solid var(--terra); font-weight: 600; }
   }
 }
 .sidebar nav[role="doc-toc"] > ul a.active { border-left-color: var(--terra); }
-// Quarto colours the active entry `#c4623c !important` through its link
+// Quarto colours the active entry $terra `!important` through its link
 // colour; the same selectors move it to the terracotta text step. The hover
 // rule beside it is left alone.
 .sidebar nav[role="doc-toc"] ul > li > a.active,
 .sidebar nav[role="doc-toc"] ul > li > ul > li > a.active { color: var(--terra-text) !important; }
 
 // Margin sidebar (the article's other-links)
-.margin-sidebar a { color: var(--terra-text); font-size: 15.25px; }
+.margin-sidebar a { color: var(--terra-text); font-size: $text-caption; }
 .quarto-other-links-text-target, .margin-sidebar .quarto-other-links h2 {
-  @include label(15.5px);
+  @include label($label-lg);
   letter-spacing: .06em;
   color: var(--sage-text);
 }
@@ -992,8 +893,8 @@ a.footnote-ref {
   border-color: var(--ink);
   color: var(--paper);
   font-weight: 600;
-  font-size: 16.25px;
-  padding: 12px 24px;
+  font-size: $text-ui;
+  padding: $space-12 $space-24;
   border-radius: var(--r-btn);
   box-shadow: var(--lift-0);
   transition: .18s;
@@ -1013,13 +914,13 @@ a.footnote-ref {
 // with (0,2,0) and stacks the slots below 576px, so these rules match it.
 footer.footer {
   border-top: 1px solid var(--line);
-  margin-top: 48px;
-  padding: 0 17px;             // the navbar's outer padding
+  margin-top: $space-48;
+  padding: 0 $space-17;             // the navbar's outer padding
 }
 footer.footer .nav-footer {
-  max-width: 1120px;
+  max-width: $wrap-width;
   margin: 0 auto;
-  padding: 18px 40px 22px;
+  padding: $space-18 $space-40 $space-22;
   min-height: 0;
   flex-wrap: nowrap;
   background: transparent;
@@ -1028,16 +929,16 @@ footer.footer .nav-footer {
 }
 .nav-footer .nav-footer-left,
 .nav-footer .nav-footer-right { flex: 1 1 auto; margin-bottom: 0; }
-.nav-footer .nav-footer-left { font-size: 14.75px; text-align: left; }
+.nav-footer .nav-footer-left { font-size: $text-fine; text-align: left; }
 .nav-footer .nav-footer-center { display: none; }   // no centre slot is used
 // The date is set like the gallery's dates: a label, the warm grey step.
 .nav-footer .nav-footer-right {
-  @include label(14.25px);
+  @include label($label-sm);
   letter-spacing: .03em;
   text-align: right;
 }
-@media (max-width: 860px) {
-  footer.footer .nav-footer { padding-left: 20px; padding-right: 20px; }
+@media (max-width: #{$bp-tablet-padding}) {
+  footer.footer .nav-footer { padding-left: $space-20; padding-right: $space-20; }
 }
 
 // ── Home hero: the fog photograph ─────────────────────────────
@@ -1051,7 +952,7 @@ footer.footer .nav-footer {
 //     fades out before it reaches the green.
 .home-hero {
   position: relative;
-  margin: 8px 0 64px;
+  margin: $space-8 0 $space-64;
   border: 1px solid var(--line);
   border-radius: var(--r-fig);
   overflow: hidden;
@@ -1064,21 +965,21 @@ footer.footer .nav-footer {
     //    follow the column's right edge: the lines end at 53% of the hero's
     //    width, at the .80 stop, as they did at 48% before the column widened.
     linear-gradient(96deg,
-      rgba(245, 242, 236, .97) 0%,
-      rgba(245, 242, 236, .95) 38%,
-      rgba(245, 242, 236, .80) 52%,
-      rgba(245, 242, 236, .42) 64%,
-      rgba(245, 242, 236, .12) 76%,
-      rgba(245, 242, 236, 0) 88%),
+      rgba($greige, .97) 0%,
+      rgba($greige, .95) 38%,
+      rgba($greige, .80) 52%,
+      rgba($greige, .42) 64%,
+      rgba($greige, .12) 76%,
+      rgba($greige, 0) 88%),
     // 2. a lift in the top-left corner, where the fog already is
     radial-gradient(90% 80% at 2% 4%,
-      rgba(245, 242, 236, .70) 0%,
-      rgba(245, 242, 236, .28) 45%,
-      rgba(245, 242, 236, 0) 78%),
+      rgba($greige, .70) 0%,
+      rgba($greige, .28) 45%,
+      rgba($greige, 0) 78%),
     // 3. the picture settling into the page at its lower edge
     linear-gradient(to bottom,
-      rgba(245, 242, 236, 0) 70%,
-      rgba(245, 242, 236, .34) 87%,
+      rgba($greige, 0) 70%,
+      rgba($greige, .34) 87%,
       var(--bg) 100%),
     url("assets/img/hero-forest.jpg");
   background-repeat: no-repeat;
@@ -1103,14 +1004,14 @@ footer.footer .nav-footer {
   // photograph's 3:2 (673 at its 1009.5px width). Re-measure when the words
   // change.
   max-width: min(34rem, 58%);
-  padding: 40px 48px 38px;
+  padding: $space-40 $space-48 $space-38;
 }
 
 .home-hero__name {
   order: 1;
   font-family: $headings-font-family;
   font-weight: 600;
-  font-size: 50px;
+  font-size: $text-display;
   // One line at every width, so the line box can sit inside the em: 48.5px,
   // the old 44px × 1.1, which keeps the hero's height where it was.
   line-height: .97;
@@ -1123,20 +1024,20 @@ footer.footer .nav-footer {
 // text-layer sage, which reads as the same colour and measures 5.4:1.
 .home-hero__kicker {
   order: 2;
-  @include label(15.5px);
+  @include label($label-lg);
   letter-spacing: .06em;
-  color: #55684F;
-  margin: 12px 0 0;
+  color: $sage-text;
+  margin: $space-12 0 0;
 }
 // The opening line. A plain paragraph in the text's own face, one step up and
 // in the deep terracotta: not a heading, not a link, so it has no hover.
 .home-hero__greeting {
   order: 3;
-  margin: 16px 0 0;
+  margin: $space-16 0 0;
   font-family: $font-family-body;
   font-weight: 600;
   font-style: normal;
-  font-size: 24px;
+  font-size: $text-greeting;
   line-height: 1.28;
   color: var(--terra-text);
   // Below about 400px it needs two lines; split them evenly rather than
@@ -1145,8 +1046,8 @@ footer.footer .nav-footer {
 }
 .home-hero__lede {
   order: 4;
-  margin: 18px 0 0;
-  font-size: 18.5px;
+  margin: $space-18 0 0;
+  font-size: $text-body;
   line-height: 1.56;
   color: var(--body);
 }
@@ -1154,9 +1055,9 @@ footer.footer .nav-footer {
   order: 5;
   display: flex;
   align-items: center;
-  gap: 22px;
-  margin: 28px 0 0;
-  .cta { margin-top: 0; padding: 10px 20px; font-size: 15.75px; }
+  gap: $space-22;
+  margin: $space-28 0 0;
+  .cta { margin-top: 0; padding: $space-10 $space-20; font-size: $text-meta; }
 }
 // Same reasoning: --terra measures 3.45:1 on the washed photo. The deep
 // terracotta from the luminance ladder is 7.0:1 and still reads terracotta.
@@ -1167,7 +1068,7 @@ footer.footer .nav-footer {
 .cta.cta--quiet {
   background: transparent;
   color: var(--ink) !important;
-  border: 1px solid #C9C1B4;
+  border: 1px solid $line-button;
   box-shadow: none;
   &:hover {
     background: var(--ink);
@@ -1184,7 +1085,7 @@ footer.footer .nav-footer {
 .about-portrait {
   float: right;
   width: 320px;
-  margin: 4px 0 28px 44px;
+  margin: $space-4 0 $space-28 $space-44;
   // Quarto tags this markup figure / figure-img, which brings the figures'
   // hairline with it; the second selector outranks `figure img.figure-img`.
   img, img.figure-img {
@@ -1198,11 +1099,11 @@ footer.footer .nav-footer {
 
 // Below this the text column is too narrow to wrap around 320px of
 // photograph, so the portrait stops floating and leads the page instead.
-@media (max-width: 767.98px) {
+@media (max-width: #{$bp-portrait - .02px}) {
   .about-portrait {
     float: none;
     width: min(320px, 68%);
-    margin: 0 0 30px;
+    margin: 0 0 $space-30;
   }
 }
 
@@ -1213,13 +1114,13 @@ footer.footer .nav-footer {
 // about.qmd and stay out of the page until they have entries.
 .about-list {
   clear: right;
-  ul { list-style: none; padding: 0; margin: 14px 0 0; }
+  ul { list-style: none; padding: 0; margin: $space-14 0 0; }
   li {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 4px 24px;
-    padding: 10px 0;
+    gap: $space-4 $space-24;
+    padding: $space-10 0;
     margin: 0;
     color: var(--body);
   }
@@ -1227,12 +1128,12 @@ footer.footer .nav-footer {
   .what { min-width: 0; }
   .when {
     flex: none;
-    @include label(15.5px);
+    @include label($label-lg);
     letter-spacing: .03em;
     color: var(--mut-text);
   }
 }
-@media (max-width: 575.98px) {
+@media (max-width: #{$bp-about-list - .02px}) {
   .about-list li { flex-direction: column; align-items: flex-start; }
 }
 
@@ -1244,12 +1145,12 @@ footer.footer .nav-footer {
 .about-pursuit {
   display: grid;
   grid-template-columns: 22px 1fr;
-  column-gap: 16px;
+  column-gap: $space-16;
   align-items: start;
-  margin-top: 18px;
+  margin-top: $space-18;
   > p { grid-column: 2; margin: 0; }
-  > p:first-child { grid-column: 1; grid-row: 1; line-height: 0; padding-top: 4px; }
-  p + p { margin-top: 8px; }
+  > p:first-child { grid-column: 1; grid-row: 1; line-height: 0; padding-top: $space-4; }
+  p + p { margin-top: $space-8; }
   strong:first-child { display: block; color: var(--ink); font-weight: 600; }
 }
 .about-mark { display: block; width: 22px; height: 22px; color: var(--ink); }
@@ -1264,23 +1165,23 @@ footer.footer .nav-footer {
 // type, so the captions use the warm grey text step ($mut-text, 4.7:1).
 
 .photo-count {
-  @include label(15.5px);
+  @include label($label-lg);
   letter-spacing: .06em;
-  color: #55684F;
-  margin: -6px 0 30px;
+  color: $sage-text;
+  margin: -$space-6 0 $space-30;
 }
 
 .photo-grid {
   display: flex;
   align-items: flex-start;
-  gap: 26px;                       // between columns
+  gap: $space-26;                       // between columns
 }
 .photo-col {
   flex: 1 1 0;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 58px;                       // between photographs, clearly larger, so a
+  gap: $space-58;                       // between photographs, clearly larger, so a
 }                                  // caption reads with the picture above it
 
 // Photographs are figures, not cards: no border, no shadow, no hover lift.
@@ -1289,7 +1190,7 @@ footer.footer .nav-footer {
 .photo-item {
   margin: 0;
   break-inside: avoid;
-  scroll-margin-top: 104px;
+  scroll-margin-top: $space-104;
 }
 .photo-item__link {
   display: block;
@@ -1312,37 +1213,37 @@ footer.footer .nav-footer {
 
 .photo-grid figcaption.photo-cap {
   display: block;
-  margin-top: 13px;
-  padding-left: 14px;
+  margin-top: $space-13;
+  padding-left: $space-14;
   border-left: 2px solid var(--line);
   line-height: 1.47;
   text-align: left;
-  font-size: 15.75px !important;   // the global figcaption rule carries !important
+  font-size: $text-meta !important;   // the global figcaption rule carries !important
 }
 .photo-grid .photo-cap__title {
   display: block;
   font-weight: 600;
-  font-size: 16.75px;
+  font-size: $text-body-sm;
   color: var(--ink);
 }
 .photo-grid .photo-cap__desc {
   display: block;
-  margin-top: 4px;
-  font-size: 15.75px;
+  margin-top: $space-4;
+  font-size: $text-meta;
   color: var(--body);
 }
 .photo-grid .photo-cap__meta {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 8px;
-  @include label(14.25px);
+  gap: $space-12;
+  margin-top: $space-8;
+  @include label($label-sm);
   letter-spacing: .03em;
   color: $mut-text;
 }
 
-@media (max-width: 999.98px) { .photo-grid { gap: 22px; } .photo-col { gap: 48px; } }
-@media (max-width: 619.98px) { .photo-col { gap: 40px; } }
+@media (max-width: #{$bp-gallery - .02px}) { .photo-grid { gap: $space-22; } .photo-col { gap: $space-48; } }
+@media (max-width: #{$bp-strip-scroll - .02px}) { .photo-col { gap: $space-40; } }
 
 // ── Lightbox, only on this page ──────────────────────────────
 // The global rules are tuned for the article's long figure captions: they hide
@@ -1356,7 +1257,7 @@ body.page-photos {
   .glightbox-container .gslide-desc,
   .glightbox-container .gslide-title {
     font-family: $font-family-body;
-    font-size: 15.75px;
+    font-size: $text-meta;
     line-height: 1.51;
     color: var(--body);
   }
@@ -1364,16 +1265,16 @@ body.page-photos {
   // picture in the grid.
   .glightbox-container .gslide-title {
     font-weight: 600;
-    font-size: 17.5px;
+    font-size: $text-aside;
     color: var(--ink);
-    margin-bottom: 6px;
+    margin-bottom: $space-6;
   }
 
   &.glightbox-mobile .glightbox-container .gslide-description {
     position: static;
     max-height: none;
     background: var(--bg);
-    padding: 14px 18px 20px;
+    padding: $space-14 $space-18 $space-20;
   }
   &.glightbox-mobile .glightbox-container .gslide-desc,
   &.glightbox-mobile .glightbox-container .gslide-title { color: var(--body); }
@@ -1397,8 +1298,8 @@ body.page-photos {
 
 .home-hero__second {
   font-weight: 600;
-  font-size: 15.75px;
-  color: #8A3A1B;
+  font-size: $text-meta;
+  color: $terra-text;
   text-underline-offset: 3px;
   &:hover { color: var(--ink); text-decoration: underline; }
 }
@@ -1411,18 +1312,18 @@ body.page-photos {
 // light type at about 4.6:1 in the worst case and better everywhere else.
 .home-hero__credit {
   position: absolute;
-  right: 18px;
-  bottom: 13px;
+  right: $space-18;
+  bottom: $space-13;
   z-index: 2;
   margin: 0;
-  @include label(14.25px);
+  @include label($label-sm);
   letter-spacing: .05em;
   // Same voice as the kicker in the opposite corner, a shade darker so it
   // holds on the fog: measured, that corner runs rgb(178) to rgb(222), where
   // this reads 5.4:1 to 8.3:1. The faint light halo is insurance for the
   // mid-tones, not a panel.
-  color: #3F3A34;
-  text-shadow: 0 1px 2px rgba(245, 242, 236, .55);
+  color: $ink-on-photo;
+  text-shadow: 0 1px 2px rgba($greige, .55);
 }
 
 // The stacked photo is for narrow screens only; on desktop the same picture
@@ -1431,7 +1332,7 @@ body.page-photos {
 // The credit's two-line copy is for narrow stacked cards only (below).
 .home-hero__credit .split__two { display: none; }
 
-@media (max-width: 1159.98px) {
+@media (max-width: #{$bp-hero - .02px}) {
   // Stack below 1160: words on the warm page colour, photograph underneath at
   // its own crop. The hero's height sets the number. Side by side, the hero is
   // as tall as its words (667px with the current text), and once it is taller
@@ -1445,12 +1346,12 @@ body.page-photos {
   // card's top and sides, the credit under it, then the words. The order is
   // visual only; the source keeps the words first.
   .home-hero {
-    --hero-pad: 24px;
+    --hero-pad: #{$space-24};
     display: flex;
     flex-direction: column;
     background-image: none;
     border-color: var(--line);
-    margin-bottom: 48px;
+    margin-bottom: $space-48;
     container: hero / inline-size;
   }
   .home-hero__photo { order: 1; }
@@ -1464,10 +1365,10 @@ body.page-photos {
   // One line from 320 up: "Miller Liao" is 4.97em wide in Spectral 600 at
   // this tracking, so the name comes down from 39px only where the column is
   // under 195px.
-  .home-hero__name { font-size: 36px; font-size: min(39px, calc(100cqi / 5)); }
+  .home-hero__name { font-size: $text-display-fallback; font-size: min($text-display-narrow, calc(100cqi / 5)); }
   .home-hero__actions {
     flex-wrap: wrap;
-    gap: 16px 20px;
+    gap: $space-16 $space-20;
   }
   // Stacked: the credit leaves the picture and sits under it, on the page
   // colour. Over the photo it would depend on whatever the phone crop happens
@@ -1475,7 +1376,7 @@ body.page-photos {
   // single colour survives both without a panel behind it.
   .home-hero__credit {
     position: static;
-    padding: 8px var(--hero-pad) 0;
+    padding: $space-8 var(--hero-pad) 0;
     text-align: right;
     color: var(--mut-text);
     text-shadow: none;
@@ -1510,20 +1411,27 @@ body.page-photos {
   // carry about 0.3% to spare.
   .split__half { white-space: nowrap; }
   .home-hero__kicker, .home-hero__credit { white-space: nowrap; }
+  // The widths where each one changes mode, and the smallest one-line sizes.
+  $kicker-full: 399px;      // 23.07 + 44 × .06, at 15.5px
+  $kicker-two-lines: 337px; // 13.5 × 24.9
+  $kicker-min-size: 13.5px;
+  $credit-full: 468px;      // 26.98 + 49 × .05, at 14.25px, plus 48px of padding
+  $credit-two-lines: 405px; // 12.5 × 28.5 + 48
+  $credit-min-size: 12.5px;
   // Kicker: 44 characters, advance 23.07: 398.5px at 15.5px/.06em.
-  @container hero-copy (width < 399px) {
+  @container hero-copy (width < #{$kicker-full}) {
     .home-hero__kicker {
       letter-spacing: .04em;
-      font-size: clamp(13.5px, calc(100cqi / 24.9), 15.5px);   // 23.07 + 44 × .04 = 24.83
+      font-size: clamp($kicker-min-size, calc(100cqi / 24.9), $label-lg);   // 23.07 + 44 × .04 = 24.83
     }
   }
   // Two lines, below 13.5 × 24.9 = 336px. The longer half, "University of
   // Chicago" (21 characters, advance 11.95), is 205px at 15.5px/.06em, more
   // than a 320px phone's 179px column, so it comes down to fit: 13.5px there.
-  @container hero-copy (width < 337px) {
+  @container hero-copy (width < #{$kicker-two-lines}) {
     .home-hero__kicker {
       letter-spacing: .06em;
-      font-size: min(15.5px, calc(100cqi / 13.25));             // 11.95 + 21 × .06 = 13.21
+      font-size: min($label-lg, calc(100cqi / 13.25));             // 11.95 + 21 × .06 = 13.21
       white-space: normal;
     }
     .home-hero__kicker .split__dot { display: none; }
@@ -1533,10 +1441,10 @@ body.page-photos {
   // the card's padding (24px a side wherever these queries can match: a
   // tablet's card is never narrower than 558px). Query conditions cannot read
   // --hero-pad.
-  @container hero (width < 468px) {
+  @container hero (width < #{$credit-full}) {
     .home-hero__credit {
       letter-spacing: .03em;
-      font-size: clamp(12.5px, calc((100cqi - 2 * var(--hero-pad)) / 28.5), 14.25px);   // 26.98 + 49 × .03 = 28.45
+      font-size: clamp($credit-min-size, calc((100cqi - 2 * var(--hero-pad)) / 28.5), $label-sm);   // 26.98 + 49 × .03 = 28.45
     }
   }
   // Two lines, below 12.5 × 28.5 + 48 = 405px. The longer half, "Siguniang
@@ -1544,21 +1452,21 @@ body.page-photos {
   // 14.25px/.05em, against 179px of room on a 320px phone. The line is set
   // flush right, so its left padding gives way to 12px and the size comes
   // down to fit: 12.2px at 320, the full 14.25px from about 355.
-  @container hero (width < 405px) {
+  @container hero (width < #{$credit-two-lines}) {
     .home-hero__credit {
-      padding-left: 12px;
+      padding-left: $space-12;
       letter-spacing: .02em;
-      font-size: min(14.25px, calc((100cqi - var(--hero-pad) - 12px) / 15.7));   // 15.11 + 26 × .02 = 15.63
+      font-size: min($label-sm, calc((100cqi - var(--hero-pad) - #{$space-12}) / 15.7));   // 15.11 + 26 × .02 = 15.63
       white-space: normal;
     }
     .home-hero__credit .split__one { display: none; }
     .home-hero__credit .split__two, .home-hero__credit .split__half { display: block; }
   }
 }
-@media (min-width: 600px) and (max-width: 1159.98px) {
-  .home-hero { --hero-pad: 32px; }
+@media (min-width: #{$bp-phone}) and (max-width: #{$bp-hero - .02px}) {
+  .home-hero { --hero-pad: #{$space-32}; }
 }
-@media (max-width: 599.98px) {
+@media (max-width: #{$bp-phone - .02px}) {
   // Phones: the photograph takes at most 30% of the screen, so the name, the
   // greeting and the first lines of the words are in view without scrolling.
   // svh: the screen less the browser's own bars, Instagram's included.
@@ -1571,7 +1479,7 @@ body.page-photos {
 // From 1000 to 1160 the stacked photograph is drawn up to 1010px wide, often
 // on a tablet held sideways at 2x. The 1000px phone copy goes soft there; the
 // full copy is what these windows loaded for the side-by-side hero before.
-@media (min-width: 1000px) and (max-width: 1159.98px) {
+@media (min-width: #{$bp-gallery}) and (max-width: #{$bp-hero - .02px}) {
   .home-hero__photo { background-image: url("assets/img/hero-forest.jpg"); }
 }
 
@@ -1607,12 +1515,12 @@ body.page-photos {
 }
 .cta {
   display: inline-block;
-  margin-top: 30px;
+  margin-top: $space-30;
   font-weight: 600;
-  font-size: 16.25px;
+  font-size: $text-ui;
   color: var(--paper) !important;
   background: var(--ink);
-  padding: 12px 24px;
+  padding: $space-12 $space-24;
   border-radius: var(--r-btn);
   box-shadow: var(--lift-0);
   transition: .18s;
@@ -1640,19 +1548,19 @@ body.page-photos {
 .sechead {
   display: flex;
   align-items: baseline;
-  gap: 14px;
-  margin-bottom: 26px;
+  gap: $space-14;
+  margin-bottom: $space-26;
   border-top: 1px solid var(--ink);
-  padding-top: 14px;
+  padding-top: $space-14;
   h2 {
     font-family: $headings-font-family;
     font-weight: 600;
-    font-size: 17.5px;
+    font-size: $text-sechead;
     letter-spacing: 0;
     margin: 0;
   }
   span {
-    @include label(15.5px);
+    @include label($label-lg);
     letter-spacing: .03em;
     color: var(--mut-text);
     margin-left: auto;
@@ -1667,8 +1575,8 @@ body.page-photos {
 // min-width: 0 because Quarto lays main.content out as a grid: as a grid item
 // the section would otherwise grow to the scrolling row's full width on phones
 // and push the whole page sideways.
-.photo-strip { margin-top: 72px; min-width: 0; }
-.photo-strip__rows { display: flex; align-items: flex-start; gap: 12px; }
+.photo-strip { margin-top: $space-72; min-width: 0; }
+.photo-strip__rows { display: flex; align-items: flex-start; gap: $space-12; }
 .photo-strip__row { display: contents; }           // 1000px and up: one row of six
 .photo-strip__item {
   flex: var(--ar) 1 0%;
@@ -1682,27 +1590,27 @@ body.page-photos {
   }
 }
 .photo-strip__more {
-  margin: 18px 0 0;
-  font-size: 15.75px;
+  margin: $space-18 0 0;
+  font-size: $text-meta;
   font-weight: 600;
 }
 // 620–999px: two rows of three, each justified on its own.
-@media (max-width: 999.98px) {
+@media (max-width: #{$bp-gallery - .02px}) {
   .photo-strip__rows { flex-direction: column; align-items: stretch; }
-  .photo-strip__row { display: flex; align-items: flex-start; gap: 12px; }
+  .photo-strip__row { display: flex; align-items: flex-start; gap: $space-12; }
 }
 // Below 620px: one row that scrolls sideways, every photograph 180px tall at
 // its own width.
-@media (max-width: 619.98px) {
+@media (max-width: #{$bp-strip-scroll - .02px}) {
   .photo-strip__rows {
     flex-direction: row;
     align-items: flex-start;
-    gap: 10px;
+    gap: $space-10;
     overflow-x: auto;
     contain: inline-size;          // its own width never counts toward the page's
     scroll-snap-type: x mandatory;
     overscroll-behavior-x: contain;
-    padding-bottom: 6px;
+    padding-bottom: $space-6;
     scrollbar-width: thin;
     scrollbar-color: var(--line) transparent;
   }
@@ -1717,7 +1625,7 @@ body.page-photos {
 .quarto-listing .list.grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 34px;
+  gap: $space-34;
   counter-reset: projnum;
 }
 .quarto-listing .list.grid > [data-index] {
@@ -1731,13 +1639,13 @@ body.page-photos {
 .quarto-listing .list.grid > [data-index]::before {
   content: counter(projnum, decimal-leading-zero);
   position: absolute;
-  top: 14px; left: 16px;
+  top: $space-14; left: $space-16;
   z-index: 3;
-  @include label(15px);
+  @include label($label-md);
   letter-spacing: .05em;
   color: var(--paper);
-  background: rgba(43, 39, 35, .72);
-  padding: 3px 8px;
+  background: rgba($espresso, .72);
+  padding: $space-3 $space-8;
   border-radius: var(--r-btn);
   pointer-events: none;
 }
@@ -1757,7 +1665,7 @@ body.page-photos {
 .quarto-listing .quarto-grid-link:hover .quarto-grid-item {
   box-shadow: var(--lift-1);
   transform: translateY(-2px);
-  border-color: #D8D0C4;
+  border-color: $line-strong;
 }
 .quarto-listing .card-img-top {
   margin: 0;
@@ -1783,14 +1691,14 @@ body.page-photos {
   border-radius: 0;
 }
 .quarto-listing .card-body {
-  padding: 24px 26px 26px;
+  padding: $space-24 $space-26 $space-26;
   display: flex;
   flex-direction: column;
 }
 .quarto-listing .card-title {
   font-family: $headings-font-family;
   font-weight: 600;
-  font-size: 29px;
+  font-size: $text-card-title;
   line-height: 1.28;
   letter-spacing: -.01em;
   color: var(--ink);
@@ -1799,12 +1707,12 @@ body.page-photos {
 }
 .quarto-listing .listing-subtitle {
   color: var(--body);
-  font-size: 16.75px;
-  margin: 9px 0 12px;
+  font-size: $text-body-sm;
+  margin: $space-9 0 $space-12;
   order: 2;
 }
 .quarto-listing .listing-description {
-  font-size: 16.25px;
+  font-size: $text-ui;
   color: var(--body);
   order: 3;
   p { margin: 0; }
@@ -1812,17 +1720,17 @@ body.page-photos {
 // Chips last, per the specimen
 .quarto-listing .listing-categories {
   order: 4;
-  margin-top: 18px;
+  margin-top: $space-18;
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: $space-7;
 }
 .quarto-listing .listing-category {
-  @include label(13.75px);
+  @include label($label-xs);
   letter-spacing: .03em;
   color: var(--body);
   border: 1px solid var(--line);
-  padding: 4px 11px;
+  padding: $space-4 $space-11;
   border-radius: var(--r-pill);
   background: transparent;
   opacity: 1;
@@ -1833,7 +1741,7 @@ body.page-photos {
 // the rule: the chips keep Quarto's grey, corners and padding). The same
 // selector undoes only the size and the case.
 .quarto-grid-item .listing-categories .listing-category {
-  font-size: 13.75px;
+  font-size: $label-xs;
   text-transform: lowercase;
 }
 
@@ -1841,17 +1749,17 @@ body.page-photos {
 .project-filter-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 0 0 26px;
+  gap: $space-8;
+  margin: 0 0 $space-26;
 }
 .project-filter-button {
-  @include label(13.75px);
+  @include label($label-xs);
   letter-spacing: .03em;
   color: var(--body);
   background: transparent;
   border: 1px solid var(--line);
   border-radius: var(--r-pill);
-  padding: 5px 13px;
+  padding: $space-5 $space-13;
   cursor: pointer;
   transition: .15s;
   &:hover { border-color: var(--terra); color: var(--ink); }
@@ -1880,16 +1788,16 @@ body.page-photos {
 // 1000px, 6% at 1024 and 2% at 1100. The lichess board sits flush to the
 // left edge, so any side crop shows. From 1140 up the cut is under 0.2%.
 // At the old 860, the boxes went portrait between 861 and 999.
-@media (max-width: 1139.98px) {
+@media (max-width: #{$bp-cards - .02px}) {
   .quarto-listing .quarto-grid-item { grid-template-columns: 1fr; }
   .quarto-listing .card-img-top {
     border-right: 0;
     border-bottom: 1px solid var(--line);
   }
-  .quarto-listing .card-title { font-size: 24px; }
+  .quarto-listing .card-title { font-size: $text-card-title-narrow; }
 }
 
-@media (max-width: 860px) {
+@media (max-width: #{$bp-tablet-padding}) {
   .herogrid { grid-template-columns: 1fr; }
   .heroside {
     border-left: 0;
@@ -1899,8 +1807,8 @@ body.page-photos {
   .hero { padding: 56px 0 48px; }
   .hero h1 { font-size: 39px; }
 
-  .navbar .navbar-container { padding: 16px 20px; }
-  .page-layout-full main.content { padding-left: 20px; padding-right: 20px; }
+  .navbar .navbar-container { padding: $space-16 $space-20; }
+  .page-layout-full main.content { padding-left: $space-20; padding-right: $space-20; }
 }
 // Phones: the menu button, the wordmark and all four boxes keep one line; the
 // row's own spacing never changes. The row is 250px: the 102px wordmark, 12px,
@@ -1912,20 +1820,22 @@ body.page-photos {
 //   - Below 372 the bar also gives up its own 20px sides, half of Quarto's
 //     1em, and some of the toggle's margin. Measured, the row then fits down
 //     to a 303px bar: a 320px window less a 17px scrollbar.
+$navbar-search-min: 410px;   // below this bar width the search button goes
+$navbar-tight-max: 372px;    // below this the bar gives up its side padding
 #quarto-header { container: navbar / inline-size; }
-@container navbar (width < 410px) {
+@container navbar (width < #{$navbar-search-min}) {
   .navbar #quarto-search { display: none; }
   // The search button's auto margin was what kept the row against the toggle;
   // without it the bar's space-between would centre the row.
   .navbar .navbar-container > .navbar-brand-container { max-width: calc(100% - 45px); margin-right: auto !important; }
 }
-@container navbar (width < 372px) {
-  #quarto-header > nav.navbar { padding-left: 8px; padding-right: 8px; }
+@container navbar (width < #{$navbar-tight-max}) {
+  #quarto-header > nav.navbar { padding-left: $space-8; padding-right: $space-8; }
   .navbar .navbar-container { padding-left: 0; padding-right: 0; }
-  .navbar .navbar-toggler { margin-right: 6px; }
+  .navbar .navbar-toggler { margin-right: $space-6; }
   .navbar .navbar-container > .navbar-brand-container { max-width: calc(100% - 40px); }
 }
-@media (max-width: 860px) {
+@media (max-width: #{$bp-tablet-padding}) {
   // Wide tables scroll rather than break the page
   .table-responsive-wrap, .cell-output-display > table { overflow-x: auto; }
 }

@@ -76,7 +76,11 @@ lightbox:
 
 format:
   html:
-    theme: custom.scss
+    # The theme, in cascade order: the tokens first (every colour, font, size,
+    # spacing step, radius and breakpoint), then the rules.
+    theme:
+      - styles/tokens.scss
+      - custom.scss
     toc: true
     code-fold: true
     include-in-header: assets/html/fonts.html

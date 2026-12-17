@@ -34,7 +34,7 @@ const STORE = path.join(ROOT, '_check');
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const VIEWPORTS = [[1440, 900], [1280, 800], [1160, 800], [1024, 768], [860, 900], [600, 900], [390, 844], [320, 568]];
 const MIN_CONTRAST = 4.5;
-const TOKENS_FILE = 'styles/_tokens.scss';
+const TOKENS_FILE = 'styles/tokens.scss';
 
 // ── arguments ──────────────────────────────────────────────────
 const argv = process.argv.slice(2);

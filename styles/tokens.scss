@@ -1,0 +1,223 @@
+/*-- scss:defaults --*/
+
+// ─────────────────────────────────────────────────────────────
+// Tokens: every colour, font, type size, spacing step, radius and
+// breakpoint the site uses. No other stylesheet writes a colour or one of
+// these values directly.
+// ─────────────────────────────────────────────────────────────
+
+// ── Colour ───────────────────────────────────────────────────
+// Atelier: three semantic colours (espresso, terracotta, sage) and two
+// neutrals. Terracotta means "this takes you somewhere"; sage means "this
+// explains in place".
+$greige:   #F5F2EC;   // the page
+$paper:    #FFFFFF;   // cards, the egg
+$espresso: #2B2723;   // headings, ink
+$bodyink:  #57504A;   // body text
+$sage:     #6E8168;
+$terra:    #C4623C;
+$line:     #E5DFD5;   // hairlines
+$mut:      #8C837A;
+$sagetint: #EDEFE8;   // callouts, hover notes
+
+// Text steps. $mut, $sage and $terra are for rules and borders; small type
+// takes these darker steps of the same hues. Measured on the greige page:
+$mut-text:   #736B63;   // 4.7:1
+$sage-text:  #55684F;   // 5.4:1
+$terra-text: #8A3A1B;   // 7.0:1
+
+// Text on the sage tint. $sage-text holds only 5.2:1 there, so the callouts'
+// and hover notes' body text takes a darker sage (6.5:1), and their titles
+// and the callout's toggle a darker one still (7.4:1).
+$sage-ink:        #4A5844;
+$sage-ink-strong: #41503D;
+
+// Two hairlines darker than $line, where a line has to read as an edge:
+$line-strong: #D8D0C4;   // a card's border on hover; a table scrollbar on hover
+$line-button: #C9C1B4;   // the outline of the home hero's quieter button
+
+// The photograph's credit on the desktop hero, over fog: darker than
+// $bodyink, lighter than $espresso; measured 5.4–8.3:1 across that corner.
+$ink-on-photo: #3F3A34;
+
+// The four navbar marks when lit, left to right. Each fill is at least 3:1
+// on the navbar's greige and the white drawing at least 3:1 on its fill.
+$mark-stats:  #EA580C;   // orange
+$mark-camera: #059669;   // green
+$mark-king:   #0284C7;   // blue
+$mark-piano:  #7C3AED;   // purple
+$mark-drawing: #FFFFFF;  // the drawing on a lit mark, white whatever the paper
+
+// Elevation: three directional steps (y-offset more than half the blur).
+$lift-0: 0 1px 2px rgba($espresso, .05);
+$lift-1: 0 6px 14px -6px rgba($espresso, .14), 0 2px 4px rgba($espresso, .05);
+$lift-2: 0 22px 44px -18px rgba($espresso, .24);
+
+// ── Type ─────────────────────────────────────────────────────
+// Three voices.
+//   - Headings: Spectral 600.
+//   - Body: Source Serif 4, 400 / 600 and italic 400, on its optical-size
+//     axis, so small text gets the sturdier cut.
+//   - Labels: Spectral SC 400, all small caps (see the label mixin).
+// Code is the one monospace, from the system.
+$font-family-body:       "Source Serif 4", Georgia, "Times New Roman", serif;
+// Bootstrap and Quarto call the text face "sans-serif"; here it is the serif.
+$font-family-sans-serif: $font-family-body;
+$font-family-monospace:  SFMono-Regular, Menlo, Consolas, monospace;
+$headings-font-family:   "Spectral", Georgia, "Times New Roman", serif;
+$label-font-family:      "Spectral SC", Georgia, "Times New Roman", serif;
+
+// Sizes, by role.
+// Headings (Spectral 600): set about 1.15 times the sizes they had in Sora,
+// whose letters are larger at the same size, so they look as large.
+$text-display:        50px;     // the home hero's name
+$text-display-narrow: 39px;     // the name in the stacked hero, at most
+$text-display-fallback: 36px;   // the same where container units are missing
+$text-h1:             40px;
+$text-h2:             27.5px;
+$text-h3:             23px;
+$text-h4:             20.5px;
+$text-wordmark:       20.5px;
+$text-card-title:     29px;
+$text-card-title-narrow: 24px;  // cards stacked, image on top
+$text-egg-title:      25.5px;
+$text-sechead:        17.5px;   // the home page's section heads
+
+// Body (Source Serif 4): 18.5px, matched to the old Figtree 17px by x-height
+// (8.88px against 8.63); the smaller steps are the old sizes × 18.5/17, to
+// the nearest quarter pixel.
+$text-greeting: 24px;      // the home hero's opening line
+$text-lead:     19.5px;    // an article's subtitle
+$text-body:     18.5px;
+$text-aside:    17.5px;    // the egg's text, an article's description, a photo's title in the lightbox
+$text-body-sm:  16.75px;   // abstract, callouts, card subtitles, a photo's title under it
+$text-ui:       16.25px;   // menu, buttons, tables, hover notes, card descriptions
+$text-meta:     15.75px;   // title-block details, footnotes, photo captions, the hero's buttons
+$text-caption:  15.25px;   // figure captions, the contents
+$text-fine:     14.75px;   // the footer
+
+// Labels (Spectral SC): 1.24 times the old Plex Mono capitals, so a small
+// cap stands as tall as a capital did.
+$label-lg: 15.5px;
+$label-md: 15px;
+$label-sm: 14.25px;
+$label-xs: 13.75px;   // chips and pills
+
+// ── Spacing ──────────────────────────────────────────────────
+// The steps in use, named by size. Most sit on a 2px grid; the odd ones are
+// optical corrections inside small components.
+$space-2:   2px;
+$space-3:   3px;
+$space-4:   4px;
+$space-5:   5px;
+$space-6:   6px;
+$space-7:   7px;
+$space-8:   8px;
+$space-9:   9px;
+$space-10:  10px;
+$space-11:  11px;
+$space-12:  12px;
+$space-13:  13px;
+$space-14:  14px;
+$space-16:  16px;
+$space-17:  17px;
+$space-18:  18px;
+$space-19:  19px;
+$space-20:  20px;
+$space-22:  22px;
+$space-24:  24px;
+$space-26:  26px;
+$space-28:  28px;
+$space-30:  30px;
+$space-32:  32px;
+$space-34:  34px;
+$space-36:  36px;
+$space-38:  38px;
+$space-40:  40px;
+$space-44:  44px;
+$space-48:  48px;
+$space-58:  58px;
+$space-64:  64px;
+$space-72:  72px;
+$space-104: 104px;
+
+// ── Radius ───────────────────────────────────────────────────
+// A scale, not one value everywhere.
+$radius-fig:  4px;     // figures, photographs, the hero
+$radius-btn:  6px;     // buttons, the marks' boxes
+$radius-card: 10px;    // cards, callouts, the egg
+$radius-pill: 999px;   // pills, the callout badge
+$radius-term: 3px;     // a glossary term's hover tint
+
+// ── Layout ───────────────────────────────────────────────────
+$wrap-width: 1120px;   // the navbar, the footer and the wide pages
+// Quarto's grid. The specimen's .narrow is a 700px reading column. Quarto
+// renders it as calc($grid-body-width - 3em), and the em is the body's: 3em
+// of the 18.5px text is 55.5px, so 754.5px keeps every column at the width it
+// had with the 17px text (749px on the articles). The grid's 1.5em gutters
+// do grow with the text, 2.25px a side.
+$grid-body-width:    754.5px;
+$grid-sidebar-width: 250px;
+$grid-margin-width:  250px;
+
+// ── Breakpoints ──────────────────────────────────────────────
+$bp-about-list:     576px;
+$bp-phone:          600px;
+$bp-strip-scroll:   620px;
+$bp-portrait:       768px;
+$bp-tablet-padding: 860px;
+$bp-nav:            992px;    // Bootstrap's lg: the navbar collapses below it
+$bp-gallery:        1000px;
+$bp-cards:          1140px;
+$bp-hero:           1160px;
+$bp-lightbox:       1280px;
+
+// ── Bootstrap and Quarto, mapped onto the tokens ─────────────
+$font-size-root:    17px;
+// Bootstrap derives the navbar's brand padding and the menu button's size
+// from these two, so they stay at 17px and 1.72; the body's own 18.5px / 1.63
+// is set through its custom properties (base.scss).
+$font-size-base:    1rem;
+$line-height-base:  1.72;
+$headings-font-weight: 600;
+$headings-color:    $espresso;
+$headings-line-height: 1.2;
+
+// Bootstrap's semantic colours, confined to the palette.
+// Without this, $primary stays Bootstrap blue and leaks through focus rings.
+$primary:   $terra;
+$secondary: $mut;
+$success:   $sage;
+$info:      $sage;
+$warning:   $terra;
+$danger:    $terra;
+$light:     $greige;
+$dark:      $espresso;
+
+$body-bg:    $greige;
+$body-color: $bodyink;
+$link-color: $terra;
+$link-hover-color: $espresso;
+$link-decoration: none;
+$link-hover-decoration: none;
+
+$border-radius:    $radius-btn;
+$border-radius-sm: $radius-fig;
+$border-radius-lg: $radius-card;
+$border-color:     $line;
+
+// Tables: typographic rules only
+$table-border-color:  $line;
+$table-striped-bg:    transparent;
+$table-hover-bg:      transparent;
+$table-cell-padding-y: .625rem;
+$table-cell-padding-x: .75rem;
+
+// Navbar: light, hairline underline, no panel
+$navbar-bg: $greige;
+$navbar-fg: $bodyink;
+$navbar-hl: $espresso;
+
+// Code
+$code-color: $terra-text;
+$code-bg:    rgba($terra, .07);
