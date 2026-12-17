@@ -5,9 +5,13 @@
 // ridge, pale almost-white cloud in the upper left, the ridge running
 // diagonally from the lower left up to the top right corner, deepest green
 // on the right and lower right. Two rules follow from that:
-//   - the crop anchors top-left, so the fog the text sits on is never the
-//     part that gets cut, and the ridge still crosses the frame;
-//   - the wash is a radial centred on the text, not a flat overlay, so it
+//   - the hero is as tall as its words, and the photograph covers it
+//     whatever its shape. While the hero is wider than the photograph's 3:2,
+//     the photograph fills the width and loses a strip at the bottom. Once
+//     longer words make it taller, the photograph fills the height and loses
+//     some of its sides, taken 30% from the left: enough of the fog stays
+//     behind the words and the ridge still crosses the frame;
+//   - the wash is held on the column the words sit in, not laid flat, so it
 //     fades out before it reaches the green.
 .home-hero {
   position: relative;
@@ -39,7 +43,7 @@
       var(--bg) 100%),
     url("assets/img/hero-forest.jpg");
   background-repeat: no-repeat;
-  background-position: left top;
+  background-position: 30% top;
   background-size: cover;
 }
 
@@ -52,9 +56,9 @@
   // Both limits matter. The rem cap sets a comfortable measure on a wide
   // screen; the percentage keeps the column inside the fog when the hero
   // narrows, which a fixed width does not.
-  // 34rem is chosen for the hero's height: it sets the two paragraphs in
-  // 8 + 4 lines, and with the padding below the hero stays inside the
-  // photograph's 3:2. Re-measure when the words change.
+  // 34rem is about 60 characters a line, and with today's words it keeps the
+  // hero inside the photograph's 3:2. Longer words make the hero taller; the
+  // photograph's crop takes up the difference (above).
   max-width: min(34rem, 58%);
   padding: $space-40 $space-48 $space-38;
 }
@@ -136,12 +140,9 @@
 
 @include below($bp-hero) {
   // Stack below 1160: words on the warm page colour, photograph underneath at
-  // its own crop. The hero's height sets the number. Side by side, the hero is
-  // as tall as its words, and once it is taller than the photograph's 3:2,
-  // `cover` scales to height and cuts the forest off the right. From 1160 the
-  // hero is at its full width, a classic scrollbar included, and its words
-  // fit inside 3:2. The number moves with the text: re-measure when the words
-  // change.
+  // its own crop. Side by side, the words need the hero's full width (from
+  // 1160, a classic scrollbar included) to leave the photograph room beside
+  // them.
   //
   // Stacked, the hero is one card, the desktop hero's frame (1px --line,
   // --r-fig corners) on the page colour: the photograph first, flush with the
