@@ -44,6 +44,14 @@
   margin-right: auto !important;  // mx-auto's margins are !important
 }
 
+// The wide pages (home, projects, photography) below 861: Quarto's page grid
+// sets main in its page columns, a 1.5em gutter inside each screen edge, and
+// main's own 20px padding came on top: 48px a side on a phone. Main takes the
+// screen columns there, so its padding is the margin.
+@include below($bp-narrow) {
+  .page-layout-full > main.content.column-page { grid-column: screen-start / screen-end; }
+}
+
 @include below($bp-nav) {
   // Collapsed, the row shares the bar with the toggle (34px and its .5em
   // margin) and the search button (40px), not the 115px Quarto allows for.

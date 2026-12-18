@@ -7,10 +7,10 @@
 --   - The kicker comes before the name in source order. When an h1 is the
 --     first block of a document, Quarto lifts it out into its own title block
 --     above the hero; CSS puts the name back on top visually.
---   - The credit is right-aligned on desktop, so its one-line form stays one
---     unbroken run of text (split into pieces it measures a 64th of a pixel
---     wider and shifts). The two-line form, used only on narrow cards, is a
---     second copy; only one of the two is ever displayed.
+--   - The credit's one-line form, used where the hero sits side by side, is
+--     one unbroken run of text (split into pieces it measures a 64th of a
+--     pixel wider and shifts). The two-line form, used on the postcard below
+--     861px, is a second copy; only one of the two is ever displayed.
 
 -- A front-matter value as inline HTML.
 local function html(value)

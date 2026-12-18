@@ -119,6 +119,20 @@ $lift-2: 0 22px 44px -18px rgba($shadow, scheme(.24, .6));
 // layer of black over it (the same as brightness(.86)). Light has no layer.
 $hero-dim: linear-gradient(rgba($shadow, .14), rgba($shadow, .14));
 
+// The home hero's postcard (below 861): the name, the kicker and the credit
+// sit on the photograph itself, so their colours are the photograph's, the
+// same in both schemes. A lift of the fog's own pale keeps the top-left
+// corner light under the name and the kicker, a shade keeps the bottom-right
+// corner dark under the credit; in dark both go over the 14% dim. Contrast
+// measured on the rendered postcard, lowest across the phone and tablet
+// widths, light; dark:
+$photo-lift:   #F0F3F2;   // the lift, in both schemes
+$photo-shade:  #000000;   // the shade, in both schemes
+$photo-name:   #2B2723;   // the name, on the lifted fog: 12.2:1; 9.5:1
+$photo-kicker: #3D4A37;   // the kicker, on the lifted fog: 5.9:1; 4.6:1 ($sage-text falls short of 4.5:1 there in dark)
+$photo-credit: #F2E6CC;   // the credit, on the shaded trees: 4.9:1; 5.8:1, with a dark halo:
+$photo-credit-halo: 0 1px 2px rgba($photo-shade, .65);
+
 // ── Type ─────────────────────────────────────────────────────
 // Three voices.
 //   - Headings: Spectral 600.
@@ -137,7 +151,9 @@ $label-font-family:      "Spectral SC", Georgia, "Times New Roman", serif;
 // Headings (Spectral 600). Spectral is small on its body, so these run larger
 // than a sans heading would.
 $text-display:        50px;     // the home hero's name
-$text-display-narrow: 39px;     // the name in the stacked hero, at most
+$text-display-narrow: 44px;     // the same on a narrow desktop
+$text-display-tablet: 46px;     // on a tablet's postcard
+$text-display-phone:  39px;     // on a phone's postcard, at most
 $text-display-fallback: 36px;   // the same where container units are missing
 $text-h1:             40px;
 $text-h2:             27.5px;
@@ -152,6 +168,9 @@ $text-sechead:        17.5px;   // the home page's section heads
 // Body (Source Serif 4): 18.5px. The smaller steps keep their proportion to
 // it.
 $text-greeting: 24px;      // the home hero's opening line
+$text-greeting-sm: 21px;   // the same below the desktop tier
+$text-hero-body: 17px;     // the home hero's words below the desktop tier
+$text-hero-body-tablet: 17.5px;   // the same on a tablet
 $text-lead:     19.5px;    // an article's subtitle
 $text-body:     18.5px;
 $text-aside:    17.5px;    // the egg's text, an article's description, a photo's title in the lightbox
@@ -225,19 +244,29 @@ $grid-margin-width:  250px;
 // ── Breakpoints ──────────────────────────────────────────────
 // Widths where the layout changes, used through the mixins at the end of
 // this file: `below($bp)` is up to the breakpoint, `from($bp)` is the
-// breakpoint and up. Four are the site's general steps; the other five are
-// special widths, kept because merging any of them into its neighbour would
-// change what shows between the two.
-$bp-phone:  600px;    // phones below: the stacked hero's tighter padding and shorter photo
-$bp-tablet: 768px;    // Bootstrap's md: the About portrait stops floating below it
-$bp-narrow: 861px;    // 860 and below: the navbar, footer and wide pages halve their side padding
-$bp-nav:    992px;    // Bootstrap's lg: the navbar collapses below it
-// Special widths:
-$bp-strip:    620px;   // below it the home strip scrolls in one row instead of two rows of three
-$bp-gallery:  1000px;  // from it the home strip is one row of six and the gallery's gaps widen
-$bp-cards:    1140px;  // from it project cards sit image beside copy (their own number: the covers' crop)
-$bp-hero:     1160px;  // from it the home hero sits words beside the photograph
+// breakpoint and up, `between($a, $b)` from one up to the other.
+//
+// The layout has four tiers, switched at three widths. Each breakpoint is
+// the first width of the tier above it.
+//   - phone, below 600: phones held upright (iPhones are 375–430 wide);
+//   - tablet, 600–860: an iPad held upright (744–834), a Mac window at half
+//     the screen (about 700–760), most phones held sideways;
+//   - narrow desktop, 861–1159: an iPad held sideways (1024–1194), a small
+//     or narrowed browser window;
+//   - desktop, 1160 and up: laptops and desktops (1280–1512 and wider).
+// Below 861 the home hero is a postcard; from 861 it sits words beside the
+// photograph.
+$bp-phone:   600px;    // the tablet tier starts here
+$bp-narrow:  861px;    // the narrow desktop tier; below it the navbar, footer and wide pages halve their side padding
+$bp-desktop: 1160px;   // the desktop tier
+// Three more, set by what the site is built on rather than by the tiers:
+$bp-md:       768px;   // Bootstrap's md: Quarto hides the margin contents below it, and the About portrait stops floating
+$bp-nav:      992px;   // Bootstrap's lg: the navbar collapses below it
 $bp-lightbox: 1280px;  // from it an article's lightbox shows the caption beside the figure
+// Still on their own numbers, until those pages move to the tiers:
+$bp-strip:    620px;   // the gallery: two columns from here
+$bp-gallery:  1000px;  // the gallery: three columns and wider gaps from here
+$bp-cards:    1140px;  // project cards sit image beside copy from here
 
 // ── Bootstrap and Quarto, mapped onto the tokens ─────────────
 $font-size-root:    17px;

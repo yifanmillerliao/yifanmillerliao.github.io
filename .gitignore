@@ -25,3 +25,5 @@ assets/img/source/chicken.jpeg
 
 # Written by tools/write_updated.py before every render: the footer's date.
 /_variables.yml
+
+/.luarc.json

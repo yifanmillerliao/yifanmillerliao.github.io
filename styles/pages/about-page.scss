@@ -22,7 +22,7 @@
 
 // Below this the text column is too narrow to wrap around 320px of
 // photograph, so the portrait stops floating and leads the page instead.
-@include below($bp-tablet) {
+@include below($bp-md) {
   .about-portrait {
     float: none;
     width: min(320px, 68%);
