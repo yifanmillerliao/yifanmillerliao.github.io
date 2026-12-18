@@ -58,6 +58,14 @@
 // nav-link and menu-button rings are turned off in quarto-overrides.scss.
 :focus-visible { @include focus-ring; }
 
+// ── Selection, in dark ───────────────────────────────────────
+// The browser's own selection blue sits badly on the dark page; in dark a
+// selection is a deep terracotta under the ink (7.4:1). Light keeps the
+// browser's.
+@if $scheme == dark {
+  ::selection { background-color: mix($terra, $greige, 45%); color: var(--ink); }
+}
+
 // ── Paper: the greige with its grain (tokens.scss) ───────────
 body {
   font-optical-sizing: auto;
