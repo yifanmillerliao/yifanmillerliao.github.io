@@ -13,6 +13,30 @@
 //     behind the words and the ridge still crosses the frame;
 //   - the wash is held on the column the words sit in, not laid flat, so it
 //     fades out before it reaches the green.
+// The wash over the photograph, three layers, shared by the light rule and
+// the dark one at the end of this section.
+$hero-wash: (
+  // 1. the column the words sit in, held at full legibility for its whole
+  //    height. Tilted a few degrees off vertical so the edge follows the
+  //    ridge rather than cutting across it. The lines end at the .80 stop.
+  linear-gradient(96deg,
+    rgba($panel, .97) 0%,
+    rgba($panel, .95) 38%,
+    rgba($panel, .80) 52%,
+    rgba($panel, .42) 64%,
+    rgba($panel, .12) 76%,
+    rgba($panel, 0) 88%),
+  // 2. a lift in the top-left corner, where the fog already is
+  radial-gradient(90% 80% at 2% 4%,
+    rgba($panel, .70) 0%,
+    rgba($panel, .28) 45%,
+    rgba($panel, 0) 78%),
+  // 3. the picture settling into the page at its lower edge
+  linear-gradient(to bottom,
+    rgba($panel, 0) 70%,
+    rgba($panel, .34) 87%,
+    $panel 100%)
+);
 .home-hero {
   position: relative;
   margin: $space-8 0 $space-64;
@@ -20,28 +44,7 @@
   border-radius: var(--r-fig);
   overflow: hidden;
   background-color: $panel;   // holds the text legible before the photo loads
-  background-image:
-    // 1. the column the words sit in, held at full legibility for its whole
-    //    height. Tilted a few degrees off vertical so the edge follows the
-    //    ridge rather than cutting across it. The lines end at the .80 stop.
-    linear-gradient(96deg,
-      rgba($panel, .97) 0%,
-      rgba($panel, .95) 38%,
-      rgba($panel, .80) 52%,
-      rgba($panel, .42) 64%,
-      rgba($panel, .12) 76%,
-      rgba($panel, 0) 88%),
-    // 2. a lift in the top-left corner, where the fog already is
-    radial-gradient(90% 80% at 2% 4%,
-      rgba($panel, .70) 0%,
-      rgba($panel, .28) 45%,
-      rgba($panel, 0) 78%),
-    // 3. the picture settling into the page at its lower edge
-    linear-gradient(to bottom,
-      rgba($panel, 0) 70%,
-      rgba($panel, .34) 87%,
-      $panel 100%),
-    url("assets/img/hero-forest.jpg");
+  background-image: $hero-wash, url("assets/img/hero-forest.jpg");
   background-repeat: no-repeat;
   background-position: 30% top;
   background-size: cover;
@@ -283,6 +286,22 @@
 // on a tablet held sideways at 2x. The 1000px phone copy goes soft there.
 @include between($bp-gallery, $bp-hero) {
   .home-hero__photo { background-image: url("assets/img/hero-forest.jpg"); }
+}
+
+// In dark the photograph is dimmed 14% (tokens.scss): one more layer between
+// the wash and the picture, at every width. Light has none.
+@if $scheme == dark {
+  // Only where the photograph is the box's background; stacked, the box has
+  // none and the photograph is its own element.
+  @include from($bp-hero) {
+    .home-hero { background-image: $hero-wash, $hero-dim, url("assets/img/hero-forest.jpg"); }
+  }
+  @include below($bp-hero) {
+    .home-hero__photo { background-image: $hero-dim, url("assets/img/hero-forest-mobile.jpg"); }
+  }
+  @include between($bp-gallery, $bp-hero) {
+    .home-hero__photo { background-image: $hero-dim, url("assets/img/hero-forest.jpg"); }
+  }
 }
 
 

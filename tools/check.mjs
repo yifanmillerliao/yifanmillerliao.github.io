@@ -491,6 +491,8 @@ const PROBES = [
   { page: 'chr7-crispr-screen-reanalysis', name: 'figure white', sel: 'main figure img', at: [6, 6] },
   { page: 'projects', name: 'card cover', sel: '.quarto-grid-item .thumbnail-image', at: [-8, -8], tol: 12 },
   { page: 'index', name: 'hero photo', sel: '.home-hero', at: ['96%', '8%'], tol: 12 },
+  // Stacked (below 1160) the photograph is its own element; the fog, top left.
+  { page: 'index', name: 'hero photo, stacked', sel: '.home-hero__photo', at: ['12%', '12%'], tol: 12 },
   { page: 'index', name: 'hero ground', sel: '.home-hero', at: [8, -8] },
   { page: 'index', name: 'strip photo', sel: '.photo-strip img', at: ['50%', '50%'], tol: 12 },
   { page: 'about', name: 'portrait', sel: '.about-portrait img', at: ['50%', '30%'], tol: 12 },
@@ -754,8 +756,10 @@ async function main() {
     res.probeChanges = []; res.probeNew = 0;
     for (const pt of info.probes || []) {
       const v = res.probes[pt.name], def = PROBES.find((p) => p.name === pt.name && p.page === (key === 'egg' ? 'index' : key.split('~')[0]));
-      if (pt.missing || !v) { res.probeChanges.push(`${pt.name}: not found`); continue; }
       const was = base && base.probes ? base.probes[pt.name] : null;
+      // A part that is not at this width (the stacked photograph on a wide
+      // screen) is a change only if the baseline found it here.
+      if (pt.missing || !v) { if (was) res.probeChanges.push(`${pt.name}: not found`); continue; }
       if (!was) { res.probeNew++; continue; }
       if (was.some((c, i) => Math.abs(c - v[i]) > ((def && def.tol) || 2))) res.probeChanges.push(`${pt.name} ${hex(...was)} → ${hex(...v)}`);
     }
