@@ -82,6 +82,14 @@ $terra-fill: $terra-text;
 //   sheet.
 $panel: scheme($greige, $paper);
 
+// Figures in dark (components/figures.scss, lightbox.scss). A figure keeps a
+// light ground there, so its dark ink stays legible, dimmed so it does not
+// glare on the dark page:
+// - transparent figures are printed on a plate of the light page colour,
+$figure-plate: #F5F2EC;
+// - and everything figure-like (figures, plates, project covers) is dimmed 14%.
+$figure-dim: .86;
+
 // The paper's grain: a 2.2% fractal-noise overlay on the greige. This is the
 // line between "paper" and "a CSS colour".
 $paper-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url%28%23n%29' opacity='.022'/%3E%3C/svg%3E");

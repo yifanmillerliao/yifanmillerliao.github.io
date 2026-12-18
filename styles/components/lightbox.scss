@@ -60,6 +60,17 @@ body:not(.glightbox-mobile) .glightbox-container .gslide-desc {
   line-height: 1.51;
 }
 
+// In dark an article's figure keeps its plate and its dim in the lightbox, as
+// on the page (figures.scss). Only a figure: assets/html/figure-lightbox.html
+// marks the body while the lightbox shows one, so a photograph opened in a
+// lightbox anywhere keeps the panel's paper and its own light.
+@if $scheme == dark {
+  body.lightbox-figure .glightbox-container .gslide-image img {
+    background: $figure-plate;
+    filter: brightness($figure-dim);
+  }
+}
+
 // The close button sits in the top-right 50px. On a short phone the two
 // portrait figures grew into it, so keep the image clear of that band above
 // and below (it stays vertically centred). dvh tracks the collapsing URL bar

@@ -1,0 +1,13 @@
+<script>
+/*
+ * Marks the page while the lightbox shows an article's figure (body class
+ * lightbox-figure), so dark mode can give the figure its light plate there
+ * (styles/components/lightbox.scss) and leave any photograph opened in a
+ * lightbox as it is. Set on the click that opens it, which glightbox also
+ * answers; a keyboard Enter on the link is a click too.
+ */
+document.addEventListener("click", function (e) {
+  var link = e.target.closest && e.target.closest("a.lightbox");
+  if (link) document.body.classList.toggle("lightbox-figure", Boolean(link.closest(".quarto-float-fig")));
+}, true);
+</script>

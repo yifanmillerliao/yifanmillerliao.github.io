@@ -155,6 +155,7 @@ format:
       - assets/html/marks-egg.html
       - assets/html/scheme-toggle.html
       - assets/html/figure-labels.html
+      - assets/html/figure-lightbox.html
       - assets/html/glossary-hover.html
     # Scoped to html deliberately: the caption LaTeX package rejects an em-dash
     # title-delim, so a top-level crossref block makes every PDF build emit a

@@ -14,6 +14,17 @@ figure img.figure-img {
   background: transparent;
   box-shadow: none;
 }
+// In dark an article's figures keep a light ground: the plate under the
+// transparent ones, everything dimmed 14% (tokens.scss), so their dark ink
+// reads and their light does not glare. Only an article's figures: the About
+// portrait and the gallery also carry figure-img, and are photographs.
+// (0,2,1), to outrank the transparent ground above.
+@if $scheme == dark {
+  .quarto-float-fig img.figure-img {
+    background-color: $figure-plate;
+    filter: brightness($figure-dim);
+  }
+}
 figcaption,
 .quarto-float-caption {
   font-size: $text-caption;
