@@ -73,9 +73,10 @@ $mark-drawing: #FFFFFF;  // the drawing on a lit mark, white whatever the paper
 //   the badges): the paper in light; in dark the fills are light, so the
 //   page colour (13:1 on the ink);
 $on-fill: scheme($paper, $greige);
-// - the primary button's hover fill: terracotta; in dark its text step, under
-//   the dark label (7.7:1);
-$terra-fill: scheme($terra, $terra-text);
+// - the primary button's hover fill: the terracotta text step, in both
+//   schemes: the white label on it 7.8:1 in light (on $terra it was 4.1:1),
+//   the dark label 7.7:1 in dark;
+$terra-fill: $terra-text;
 // - the home hero's box and the wash over its photograph: the page in light,
 //   raised in dark.
 $hero-ground: scheme($greige, $paper);
