@@ -27,6 +27,10 @@
 // photo credit over the home hero is watched text: its lowest contrast is
 // reported at every width, pass or fail.
 //
+// On the home page it also checks the browser's side of the schemes: what
+// the page declares (color-scheme, theme-color), that Chrome's automatic
+// darkening changes nothing, and that printing is light.
+//
 // The three web fonts, which the site loads from Google Fonts, are served
 // from a saved copy in the store (fonts/; the first run saves them), so every
 // run draws the same glyphs whatever the network or Google's servers hand out.
@@ -928,6 +932,49 @@ async function main() {
     expect('device turns dark: followed', await b.evaluate(look), { dark: true, stored: null, label: 'Light mode' });
     await b.evaluate('localStorage.clear()');
   }
+  // The browser's side of the schemes, on the home page at 1280, in the four
+  // cases: the device light or dark, with nothing saved or the other scheme
+  // chosen. What the page declares (the color-scheme meta and :root) is the
+  // scheme it shows; theme-color is that scheme's ground; Chrome's automatic
+  // darkening changes nothing on top; and printing takes the light colours.
+  const surfaces = [];
+  if (statePages('index')) {
+    current = 'browser surfaces';
+    const page = `${BASE}/${statePages('index')}`, full = { x: 0, y: 0, width: 1280, height: 800 };
+    await b.s('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+    const look = `({ dark: document.body.classList.contains('quarto-dark'), meta: (document.querySelector('meta[name="color-scheme"]') || {}).content || null,
+      root: getComputedStyle(document.documentElement).colorScheme, theme: (document.querySelector('meta[name="theme-color"]') || {}).content || null,
+      bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim().toUpperCase(), text: getComputedStyle(document.body).color })`;
+    let lightRef = null;
+    for (const device of ['light', 'dark']) for (const chosen of [null, device === 'light' ? 'dark' : 'light']) {
+      const name = `device ${device}${chosen ? `, ${chosen} chosen` : ''}`;
+      await b.setScheme(device);
+      await b.navigate(page);
+      await b.evaluate(chosen ? `localStorage.setItem('quarto-color-scheme', '${chosen === 'dark' ? 'alternate' : 'default'}')` : 'localStorage.clear()');
+      await b.navigate(page); await b.evaluate(PREP);
+      const l = await b.evaluate(look), shows = l.dark ? 'dark' : 'light', want = l.dark ? 'only dark' : 'only light';
+      const same = (x, y) => (x || '').split(/\s+/).sort().join(' ') === y.split(' ').sort().join(' ');   // "only light" is computed "light only"
+      if (shows !== (chosen || device)) surfaces.push(`${name}: shows ${shows}`);
+      if (!same(l.meta, want) || !same(l.root, want)) surfaces.push(`${name}: shows ${shows}, declares meta "${l.meta}", :root "${l.root}"`);
+      if (!l.theme || l.theme.toUpperCase() !== l.bg) surfaces.push(`${name}: theme-color ${l.theme} for a ${l.bg} page`);
+      if (!l.dark && !lightRef) lightRef = l;
+      // Chrome's auto-dark, on and off: the screen must not change.
+      const A = await b.shot(full);
+      await b.s('Emulation.setAutoDarkModeOverride', { enabled: true }); await b.evaluate(settle(200));
+      const B = await b.shot(full);
+      await b.s('Emulation.setAutoDarkModeOverride', {}); await b.evaluate(settle(100));
+      let n = 0;
+      for (let i = 0; i < A.data.length; i += 4) if (Math.max(Math.abs(A.data[i] - B.data[i]), Math.abs(A.data[i + 1] - B.data[i + 1]), Math.abs(A.data[i + 2] - B.data[i + 2])) > 8) n++;
+      if (n > A.w * A.h * 0.002) surfaces.push(`${name}: Chrome's auto-dark changes ${n}px`);
+      // Printing: the light colours, whatever shows.
+      await b.s('Emulation.setEmulatedMedia', { media: 'print', features: [{ name: 'prefers-color-scheme', value: device }] });
+      await b.evaluate(settle(100));
+      const pr = await b.evaluate(look);
+      await b.setScheme(device);
+      if (lightRef && (pr.bg !== lightRef.bg || pr.text !== lightRef.text)) surfaces.push(`${name}: prints with ground ${pr.bg} and text ${pr.text}, not light's`);
+    }
+    await b.evaluate('localStorage.clear()');
+  }
   await b.close(); server.close();
 
   // CSS: each scheme's own rules against the baseline's
@@ -1052,6 +1099,10 @@ async function main() {
     say(''); say(switchTest.length ? 'the light/dark switch' : 'the light/dark switch: flips, remembers, forgets a choice that matches the device, then follows the device');
     for (const f of switchTest) say(`  ${f}`);
   }
+  if (statePages('index')) {
+    say(''); say(surfaces.length ? 'browser surfaces' : 'browser surfaces: in all four cases (device light or dark, nothing saved or the other chosen) the page declares the scheme it shows, theme-color is its ground, auto-dark changes nothing, and printing is light');
+    for (const f of surfaces) say(`  ${f}`);
+  }
   say(''); say(errors.length ? 'script errors' : 'script errors: none');
   for (const e of [...new Set(errors)].slice(0, 20)) say(`  ${e}`);
   say(''); say('figures');
@@ -1069,7 +1120,7 @@ async function main() {
   fs.writeFileSync(path.join(RUN_DIR, 'report.txt'), report + '\n');
   fs.rmSync(FINAL_DIR, { recursive: true, force: true }); fs.renameSync(RUN_DIR, FINAL_DIR);
   console.log(report);
-  const failed = (!SAVE && (results.some((r) => r.diff) || newPages.length || gonePages.length || probeRows.length)) || clashCount || over.length || (!SAVE && (fresh.length || freshG.length)) || errors.length || fontWarnings.size || b.fonts.errors.length || !themeLists().ok || switchTest.length;
+  const failed = (!SAVE && (results.some((r) => r.diff) || newPages.length || gonePages.length || probeRows.length)) || clashCount || over.length || (!SAVE && (fresh.length || freshG.length)) || errors.length || fontWarnings.size || b.fonts.errors.length || !themeLists().ok || switchTest.length || surfaces.length;
   process.exit(failed ? 1 : 0);
 }
 
