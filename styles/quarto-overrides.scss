@@ -13,9 +13,9 @@
 // Quarto hardcodes data-bs-theme="dark" on <nav> (nav-before-body.ejs), so
 // Bootstrap's dark-theme variables apply inside the navbar subtree no matter
 // what $navbar-bg says. Re-assert the light palette for descendants that read
-// the generic variables (the search box, chiefly). The scheme has to be
-// `only light`, like the root's: a plain `light` here lets forced darkening
-// back in for the navbar alone (see Light only, in base.scss).
+// the generic variables (the search box, chiefly). The scheme is the root's
+// ($color-scheme): a plain `light` here would let forced darkening back in
+// for the navbar alone (see The scheme, declared, in base.scss).
 .navbar[data-bs-theme="dark"] {
   --bs-body-color: #{$bodyink};
   --bs-body-bg: #{$greige};
@@ -25,7 +25,7 @@
   --bs-link-color: #{$terra-text};
   --bs-link-color-rgb: #{to-rgb($terra-text)};
   --bs-link-hover-color: #{$espresso};
-  color-scheme: only light;
+  color-scheme: $color-scheme;
 }
 
 // Quarto's own light/dark toggle, which it adds beside search when the theme

@@ -40,8 +40,16 @@
     }
   }
 
+  // What the page declares to the browser follows what it shows
+  // (assets/html/scheme-head.html set it before the page was drawn).
+  function declare() {
+    var meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.content = isDark() ? "dark" : "only light";
+  }
+
   var buttons = [];
   function show() {
+    declare();
     var dark = isDark(), label = dark ? "Light mode" : "Dark mode";
     buttons.forEach(function (b) {
       b.innerHTML = icon(dark ? "sun" : "moon") + (b.dataset.text ? '<span class="menu-text">' + label + "</span>" : "");
@@ -51,6 +59,8 @@
   }
 
   function add() {
+    declare();
+    new MutationObserver(declare).observe(document.body, { attributes: true, attributeFilter: ["class"] });
     var tools = document.querySelector(".navbar .quarto-navbar-tools");
     var menu = document.querySelector(".navbar .navbar-nav");
     if (!tools || typeof window.quartoToggleColorScheme !== "function" || document.querySelector(".scheme-toggle")) return;

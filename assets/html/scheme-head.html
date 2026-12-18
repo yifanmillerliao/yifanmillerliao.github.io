@@ -1,0 +1,17 @@
+<!-- The colour scheme the page shows, declared to the browser before the page
+     is drawn: "only light" while light shows, so a browser that darkens pages
+     itself leaves it alone; "dark" while dark shows. It follows the visitor's
+     saved choice, else the device, as Quarto's switch does, and the
+     stylesheet's :root says the same (tokens.scss, $color-scheme).
+     assets/html/scheme-toggle.html keeps it in step afterwards. -->
+<meta name="color-scheme" content="only light">
+<script>
+(function () {
+  var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  try {
+    var saved = window.localStorage.getItem("quarto-color-scheme");
+    if (saved) dark = saved === "alternate";
+  } catch (e) {}
+  document.querySelector('meta[name="color-scheme"]').content = dark ? "dark" : "only light";
+})();
+</script>

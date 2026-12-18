@@ -147,7 +147,10 @@ format:
     respect-user-color-scheme: true
     toc: true
     code-fold: true
-    include-in-header: assets/html/fonts.html
+    include-in-header:
+      - assets/html/fonts.html
+      # The scheme declared to the browser, before the page is drawn.
+      - assets/html/scheme-head.html
     # The four marks, once, for the navbar and the About page to use by reference.
     include-before-body: assets/html/marks.html
     # One script per feature, each removable on its own.

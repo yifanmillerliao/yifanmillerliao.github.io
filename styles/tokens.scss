@@ -18,6 +18,16 @@
 
 // The scheme being compiled: light, unless tokens-dark.scss says dark.
 $scheme: light !default;
+// What the page declares to the browser (color-scheme): "only light" in
+// light, so a browser that darkens pages itself (Chrome's auto-dark) leaves
+// it alone, "dark" in dark, so its own scrollbars and form controls go dark.
+// The color-scheme meta (assets/html/scheme-head.html) says the same.
+$color-scheme: scheme(unquote("only light"), dark);
+// What the page declares to the browser (color-scheme): "only light" in
+// light, so a browser that darkens pages itself (Chrome's auto-dark) leaves
+// it alone, "dark" in dark, so its own scrollbars and form controls go dark.
+// The color-scheme meta (assets/html/scheme-head.html) says the same.
+$color-scheme: scheme(unquote("only light"), dark);
 
 // ── Colour ───────────────────────────────────────────────────
 // Atelier: three semantic colours (espresso, terracotta, sage) and two
