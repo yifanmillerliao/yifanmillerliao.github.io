@@ -50,6 +50,12 @@
 // Dark Reader.
 :root { color-scheme: only light; }
 
+// ── Focus ────────────────────────────────────────────────────
+// One ring for keyboard focus everywhere (the focus-ring mixin): links, the
+// menu, the contents, buttons, the marks, chips, the switch. Bootstrap's own
+// nav-link and menu-button rings are turned off in quarto-overrides.scss.
+:focus-visible { @include focus-ring; }
+
 // ── Paper: the greige with its grain (tokens.scss) ───────────
 body {
   font-optical-sizing: auto;

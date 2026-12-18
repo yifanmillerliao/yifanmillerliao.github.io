@@ -81,7 +81,6 @@ dialog.egg {
   color: var(--body);
   svg { width: 20px; height: 20px; display: block; }
   &:hover { color: var(--ink); background: var(--bg); }
-  &:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
 }
 // While it is open the page behind stays put. Where a scrollbar takes room (a
 // classic one), its gutter is kept, so its going does not shift the page

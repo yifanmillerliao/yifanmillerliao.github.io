@@ -76,9 +76,10 @@
 // which is not a faint signal, it is no signal.
 //
 // Keyboard focus is NOT carried by this rule. <strong> is not focusable, so
-// tabbing lands on the footnote superscript next to the term, and the browser's
-// own focus ring on that link is the indicator. Nothing here or elsewhere in
-// this file suppresses it; do not add outline:none to a.footnote-ref. The
+// tabbing lands on the footnote superscript next to the term, and the site's
+// focus ring on that link (base.scss) is the indicator. Nothing here or
+// elsewhere in this file suppresses it; do not add outline:none to
+// a.footnote-ref. The
 // :has() selector below firms the term's rule at the same time, as a second
 // cue rather than the only one.
 .term-hover:hover,

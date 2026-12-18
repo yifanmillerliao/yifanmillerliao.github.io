@@ -70,6 +70,14 @@
   .navbar .navbar-container > .navbar-brand-container { max-width: calc(100% - 40px); }
 }
 
+// ── Focus ────────────────────────────────────────────────────
+// Bootstrap draws a nav link's keyboard focus (the menu, the contents) as a
+// faint terracotta shadow with no outline, and the menu button's as a shadow
+// on any focus, a tap included. Both take the site's one ring (base.scss).
+.nav-link:focus-visible { @include focus-ring; box-shadow: none; }
+.navbar-toggler:focus { box-shadow: none; }
+.navbar-toggler:focus-visible { @include focus-ring; }
+
 // ── Section heads ────────────────────────────────────────────
 // Quarto gives every h2 an anchor link; a section head is a rule, not a
 // linkable heading.

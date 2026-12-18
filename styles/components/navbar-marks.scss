@@ -36,7 +36,7 @@
 //     the drawing take the mark's colour, still with no fill;
 //   - lit: the box fills with the mark's colour, the border goes solid in the
 //     same colour, and the drawing turns white;
-//   - keyboard focus: a solid 2px ring outside the box.
+//   - keyboard focus: the site's ring, outside the box (base.scss).
 // All four lit opens the egg (below).
 .brand-marks {
   display: inline-flex;
@@ -67,7 +67,6 @@
     border-color: var(--lit);
     color: $mark-drawing;
   }
-  &:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
 }
 // A lit mark is left alone on hover: its drawing is white on the fill, and the
 // mark's colour there would make it vanish. Touch screens report no hover, so

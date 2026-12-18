@@ -265,6 +265,11 @@ $code-bg:    rgba($terra, .07);
 
 /*-- scss:mixins --*/
 
+// The focus ring, one on everything that takes keyboard focus: a 2px outline
+// in the ink, 2px clear of the element (14:1 on the light page, 13:1 on the
+// dark one). base.scss puts it on every :focus-visible.
+@mixin focus-ring { outline: 2px solid var(--ink); outline-offset: 2px; }
+
 @mixin below($bp) { @media (max-width: #{$bp - .02px}) { @content; } }
 @mixin from($bp) { @media (min-width: #{$bp}) { @content; } }
 @mixin between($from, $below) { @media (min-width: #{$from}) and (max-width: #{$below - .02px}) { @content; } }
