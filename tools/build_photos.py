@@ -173,7 +173,7 @@ f'''<figure class="photo-item" id="{esc(it["id"])}">
   <a class="lightbox photo-item__link" href="{esc(it["full"])}" data-gallery="photos"
      data-desc-position="{pos}" data-glightbox="{esc("; ".join(gl))}">
     <img src="{esc(it["image"])}" srcset="{esc(it["image"])} {GRID_W}w, {esc(it["full"])} {FULL_W}w"
-         sizes="(min-width: 1000px) 32vw, (min-width: 620px) 48vw, 92vw"
+         sizes="(min-width: 861px) 32vw, 48vw"
          width="{w}" height="{h}" style="aspect-ratio: {ratio}" loading="lazy" decoding="async"
          alt="{esc(it.get("alt",""))}">
   </a>
@@ -217,10 +217,11 @@ def write_strip(items):
         # The width this photograph is drawn at, per layout, so srcset can pick
         # the smaller copy wherever that is sharp enough.
         # The row widths are the home page's content column, measured in the
-        # built page: 1005px at its widest, 868px at 999px.
+        # built page: 1005px at its widest (one row, from 861), 820px at 860
+        # (two rows, from 600).
         row = rows[0] if i < half else rows[1]
         w_one = (1005 - gap * (len(first) - 1)) * ar[i] / sum(ar)
-        w_two = (868 - gap * (len(row) - 1)) * ar[i] / sum(ar[j] for j in row)
+        w_two = (820 - gap * (len(row) - 1)) * ar[i] / sum(ar[j] for j in row)
         w_strip = 180 * ar[i]
         name = str(it.get("place") or it.get("date") or "").strip()
         label = f"Photograph, {name} — open in gallery" if name else "Photograph — open in gallery"
@@ -228,7 +229,7 @@ def write_strip(items):
                 f' style="--ar: {ar[i]:.5f}; aspect-ratio: {w} / {h}" aria-label="{esc(label)}">'
                 f'<img src="{esc(it["image"])}"'
                 f' srcset="{esc(it["image"])} {w}w, {esc(it["full"])} {full_w}w"'
-                f' sizes="(min-width: 1000px) {w_one:.0f}px, (min-width: 620px) {w_two:.0f}px, {w_strip:.0f}px"'
+                f' sizes="(min-width: 861px) {w_one:.0f}px, (min-width: 600px) {w_two:.0f}px, {w_strip:.0f}px"'
                 f' width="{w}" height="{h}" loading="lazy" decoding="async" alt=""></a>')
     body = "\n".join('  <div class="photo-strip__row">\n' + "\n".join(item(i) for i in r) + "\n  </div>"
                      for r in rows if r)

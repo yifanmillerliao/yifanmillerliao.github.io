@@ -1,0 +1,144 @@
+/*-- scss:rules --*/
+
+// ── Contents on a phone ──────────────────────────────────────
+// Below 768px Quarto hides the margin column with the article's contents.
+// assets/html/contents-sheet.html then adds, on pages with contents, a pill
+// at the bottom right that opens them as a sheet from the foot of the screen.
+//
+// The pill is filled like the primary button (the ink under the page colour,
+// the terracotta step on hover), at least 44px tall, and clear of the
+// screen's rounded corners and home bar (the safe-area insets).
+.contents-pill { display: none; }
+@include below($bp-md) {
+  .contents-pill {
+    position: fixed;
+    right: calc(#{$space-16} + env(safe-area-inset-right, 0px));
+    bottom: calc(#{$space-16} + env(safe-area-inset-bottom, 0px));
+    z-index: 1020;
+    display: inline-flex;
+    align-items: center;
+    gap: $space-8;
+    min-height: 44px;
+    padding: $space-10 $space-20 $space-10 $space-16;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: var(--ink);
+    color: var(--on-fill);
+    font-family: $font-family-body;
+    font-weight: 600;
+    font-size: $text-ui;
+    line-height: 1.2;
+    box-shadow: var(--lift-1);
+    svg { width: 18px; height: 18px; flex: none; display: block; }
+    &:hover { background: var(--terra-fill); color: var(--on-fill); }
+  }
+  // The page ends far enough below its footer that the pill never covers
+  // the last line.
+  body.has-contents-pill {
+    padding-bottom: calc(44px + 2 * #{$space-16} + env(safe-area-inset-bottom, 0px));
+  }
+}
+// Not over a lightbox, and not on paper.
+html.glightbox-open .contents-pill { display: none; }
+@media print {
+  .contents-pill, .contents-sheet { display: none; }
+  body.has-contents-pill { padding-bottom: 0; }
+}
+
+// The sheet: a dialog at the foot of the screen, the raised paper, its top
+// corners rounded like a card, over the page dimmed. It slides up as it
+// opens, unless the reader has asked for less motion.
+.contents-sheet {
+  width: 100%;
+  max-width: 40rem;
+  max-height: 85vh;
+  max-height: 85svh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-card) var(--r-card) 0 0;
+  background: var(--paper);
+  color: var(--body);
+  box-shadow: var(--lift-2);
+  overflow: hidden;
+  &::backdrop { background: $scrim; }
+  &[open] { animation: contents-sheet-up .24s ease-out; }
+  &[open]::backdrop { animation: contents-sheet-dim .24s ease-out; }
+}
+@keyframes contents-sheet-up { from { transform: translateY(100%); } }
+@keyframes contents-sheet-dim { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .contents-sheet[open], .contents-sheet[open]::backdrop { animation: none; }
+}
+.contents-sheet__inner {
+  display: flex;
+  flex-direction: column;
+  max-height: 85vh;
+  max-height: 85svh;
+  padding: $space-10 $space-20 calc(#{$space-16} + env(safe-area-inset-bottom, 0px));
+  // A grip at the top, as sheets have.
+  &::before {
+    content: "";
+    flex: none;
+    width: 36px;
+    height: 4px;
+    margin: 0 auto $space-6;
+    border-radius: var(--r-pill);
+    background: var(--line);
+  }
+}
+.contents-sheet__head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $space-4;
+}
+// The title in the contents' own voice (components/toc.scss).
+.contents-sheet__title {
+  @include label($label-lg);
+  letter-spacing: .06em;
+  color: var(--sage-text);
+}
+// The close button, as the egg's (components/egg.scss), at the 44px a
+// finger needs.
+.contents-sheet__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -$space-10;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-btn);
+  background: none;
+  color: var(--body);
+  svg { width: 20px; height: 20px; display: block; }
+}
+// The entries, marked as the margin contents mark them: a hairline at the
+// left, the current one in the terracotta text step on a terracotta rule.
+// Larger than in the margin, and each a finger's height (44px).
+.contents-sheet__list {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  ul { list-style: none; margin: 0; padding: 0; }
+  ul ul { padding-left: $space-16; }
+  a {
+    display: block;
+    padding: $space-9 0 $space-9 $space-12;
+    border-left: 1px solid var(--line);
+    color: var(--body);
+    font-size: $text-ui;
+    line-height: 1.6;
+    text-decoration: none;
+    &:hover { color: var(--ink); }
+    &.active {
+      color: var(--terra-text);
+      border-left: 2px solid var(--terra);
+      padding-left: $space-11;
+      font-weight: 600;
+    }
+  }
+}

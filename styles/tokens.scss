@@ -138,6 +138,11 @@ $photo-credit-halo: 0 1px 2px rgba($photo-shade, .65);
 // schemes.
 $mask-opaque: #000000;
 
+// The dimmed page behind a sheet (the contents on a phone): in light the
+// ink at 40%, as Quarto dims behind the search; in dark black at 60%, as the
+// dark search does.
+$scrim: rgba($shadow, scheme(.4, .6));
+
 // ── Type ─────────────────────────────────────────────────────
 // Three voices.
 //   - Headings: Spectral 600.
@@ -164,6 +169,13 @@ $text-h1:             40px;
 $text-h2:             27.5px;
 $text-h3:             23px;
 $text-h4:             20.5px;
+// On a phone the reading pages (articles, About) set their text at 18px and
+// the headings come down with it, each still a step above the next: h4 the
+// same step above the text as on a desktop (1.11), h3 the same above h4.
+$text-h1-phone:       30px;
+$text-h2-phone:       25px;
+$text-h3-phone:       22px;
+$text-h4-phone:       20px;
 $text-wordmark:       20.5px;
 $text-card-title:     29px;
 $text-card-title-narrow: 24px;  // cards stacked, image on top
@@ -178,6 +190,7 @@ $text-hero-body: 17px;     // the home hero's words below the desktop tier
 $text-hero-body-tablet: 17.5px;   // the same on a tablet
 $text-lead:     19.5px;    // an article's subtitle
 $text-body:     18.5px;
+$text-body-phone: 18px;    // the reading pages' text on a phone
 $text-aside:    17.5px;    // the egg's text, an article's description, a photo's title in the lightbox
 $text-body-sm:  16.75px;   // abstract, callouts, card subtitles, a photo's title under it
 $text-ui:       16.25px;   // menu, buttons, tables, hover notes, card descriptions
@@ -259,18 +272,27 @@ $grid-margin-width:  250px;
 //   - narrow desktop, 861–1159: an iPad held sideways (1024–1194), a small
 //     or narrowed browser window;
 //   - desktop, 1160 and up: laptops and desktops (1280–1512 and wider).
-// Below 861 the home hero is a postcard; from 861 it sits words beside the
-// photograph.
+// What changes at each:
+//   - 600: phones get the postcard's photograph at a third of the screen and
+//     stacked buttons, the home strip as one scrolling row, one column of
+//     compact project cards, the Projects filter as one scrolling row, and an
+//     article's text and headings a step smaller; from 600, tablets get the
+//     postcard in one centred column and two columns of compact cards;
+//   - 861: the home hero sits words beside the photograph, the strip is one
+//     row of six, the cards show their descriptions, the gallery has three
+//     columns; below it the navbar, footer and wide pages halve their side
+//     padding (and the wide pages lose Quarto's own gutter);
+//   - 1160: the hero takes its full size, and each project card sits beside
+//     its cover.
+// The gallery's columns are dealt by assets/html/photo-grid.html, which uses
+// the same widths.
 $bp-phone:   600px;    // the tablet tier starts here
-$bp-narrow:  861px;    // the narrow desktop tier; below it the navbar, footer and wide pages halve their side padding
+$bp-narrow:  861px;    // the narrow desktop tier
 $bp-desktop: 1160px;   // the desktop tier
 // Three more, set by what the site is built on rather than by the tiers:
-$bp-md:       768px;   // Bootstrap's md: Quarto hides the margin contents below it, and the About portrait stops floating
+$bp-md:       768px;   // Bootstrap's md: Quarto hides the margin contents below it (the Contents button takes over), and the About portrait stops floating
 $bp-nav:      992px;   // Bootstrap's lg: the navbar collapses below it
 $bp-lightbox: 1280px;  // from it an article's lightbox shows the caption beside the figure
-// Still on their own numbers, until the gallery moves to the tiers:
-$bp-strip:    620px;   // the gallery: two columns from here
-$bp-gallery:  1000px;  // the gallery: three columns and wider gaps from here
 
 // ── Bootstrap and Quarto, mapped onto the tokens ─────────────
 $font-size-root:    17px;

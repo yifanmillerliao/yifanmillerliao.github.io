@@ -8,12 +8,17 @@
   margin: $space-12 0 0;
   font-weight: 400;
 }
+// The description box. Quarto sets it flush under the tags (its own
+// margin-top: 0 wins); on a phone, where the tags wrap to two or three rows,
+// quarto-overrides.scss puts 20px between them.
 #title-block-header .description {
   color: var(--body);
   font-size: $text-aside;
   border-left: 2px solid var(--line);
   padding-left: $space-14;
-  margin-top: $space-20;
+}
+@include below($bp-phone) {
+  #title-block-header .title { font-size: $text-h1-phone; }
 }
 #title-block-header .quarto-title-meta { border-top: 1px solid var(--line); padding-top: $space-14; }
 .quarto-title-meta-heading {

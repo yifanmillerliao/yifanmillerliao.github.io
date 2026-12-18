@@ -114,6 +114,7 @@ format:
         - styles/components/callouts.scss
         - styles/components/footnotes.scss
         - styles/components/toc.scss
+        - styles/components/contents-sheet.scss
         - styles/components/action-buttons.scss
         - styles/components/footer.scss
         - styles/components/cards.scss
@@ -135,6 +136,7 @@ format:
         - styles/components/callouts.scss
         - styles/components/footnotes.scss
         - styles/components/toc.scss
+        - styles/components/contents-sheet.scss
         - styles/components/action-buttons.scss
         - styles/components/footer.scss
         - styles/components/cards.scss
@@ -160,6 +162,7 @@ format:
       - assets/html/figure-labels.html
       - assets/html/figure-lightbox.html
       - assets/html/glossary-hover.html
+      - assets/html/contents-sheet.html
     # Scoped to html deliberately: the caption LaTeX package rejects an em-dash
     # title-delim, so a top-level crossref block makes every PDF build emit a
     # warning. Kept here so that stays true whenever PDF output is added.

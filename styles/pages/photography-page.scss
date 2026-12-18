@@ -77,18 +77,24 @@
   font-size: $text-meta;
   color: var(--body);
 }
+// Place on the left, date on the right. The date is never broken (it has
+// hyphens to break at): where the two do not fit on one line, the line
+// breaks before the date, which keeps to the right.
 .photo-grid .photo-cap__meta {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: $space-12;
+  gap: 0 $space-12;
   margin-top: $space-8;
   @include label($label-sm);
   letter-spacing: .03em;
   color: $mut-text;
+  > :last-child { margin-left: auto; white-space: nowrap; }
 }
 
-@include below($bp-gallery) { .photo-grid { gap: $space-22; } .photo-col { gap: $space-48; } }
-@include below($bp-strip) { .photo-col { gap: $space-40; } }
+// Three columns from 861, two below (photo-grid.html deals them).
+@include below($bp-narrow) { .photo-grid { gap: $space-22; } .photo-col { gap: $space-48; } }
+@include below($bp-phone) { .photo-col { gap: $space-40; } }
 
 // ── Lightbox, only on this page ──────────────────────────────
 // The global rules are tuned for the article's long figure captions: they hide

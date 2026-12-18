@@ -110,6 +110,19 @@ h4, .h4 {
   margin-bottom: .4rem;
 }
 
+// The reading pages on a phone (articles and About; Quarto marks them
+// page-layout-article): the text at 18px, the headings rescaled with it
+// (tokens.scss). The title block's h1 is in article-header.scss.
+@include below($bp-phone) {
+  .page-layout-article { font-size: $text-body-phone; }
+  .page-layout-article {
+    h1, .h1 { font-size: $text-h1-phone; }
+    h2, .h2 { font-size: $text-h2-phone; }
+    h3, .h3 { font-size: $text-h3-phone; }
+    h4, .h4 { font-size: $text-h4-phone; }
+  }
+}
+
 p { margin-bottom: $space-19; }
 p strong, li strong { color: var(--ink); font-weight: 600; }
 // Bootstrap greys quotations to a 2.8:1 grey; the warm grey text step

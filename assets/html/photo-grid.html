@@ -9,15 +9,13 @@
  * this shape and the wrong one: it fills each column top to bottom, which
  * reorders the collection.
  *
- * Column count follows the same breakpoints as the rest of the site. The
- * figures are re-dealt on resize only when the count actually changes.
+ * Column count follows the site's tiers (styles/tokens.scss): three from
+ * 861, two below, phones included. The figures are re-dealt on resize only
+ * when the count actually changes.
  */
 (function () {
   function columnCount() {
-    var w = window.innerWidth;
-    if (w >= 1000) return 3;
-    if (w >= 620) return 2;
-    return 1;
+    return window.innerWidth >= 861 ? 3 : 2;
   }
 
   function layout(grid, items) {
