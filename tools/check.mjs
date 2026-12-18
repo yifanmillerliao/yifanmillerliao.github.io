@@ -39,7 +39,10 @@
 // Captures are taken with transitions off, the paper texture off wherever it
 // is drawn (it is noise, and it is what makes screenshots large), the navbar unpinned so it scrolls
 // with the page, and the footer's "Updated" date blanked, so that two runs of
-// the same site give the same pixels.
+// the same site give the same pixels. An article's Contents button (fixed at
+// the bottom right on phones) would sit over different text in every screen
+// of a page capture, so it is hidden there, and captured as a part instead,
+// with its sheet as an overlay.
 
 import { spawn, execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -56,7 +59,9 @@ const SITE = path.join(ROOT, '_site');
 // the main folder's, so a build in a worktree is compared with the same baseline).
 const STORE = process.env.CHECK_STORE ? path.resolve(process.env.CHECK_STORE) : path.join(ROOT, '_check');
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const VIEWPORTS = [[1440, 900], [1280, 800], [1160, 800], [1024, 768], [860, 900], [600, 900], [390, 844], [320, 568]];
+// The layout's tiers switch at 600, 861 and 1160 (styles/tokens.scss): each
+// is checked on both sides, with the widths people use between them.
+const VIEWPORTS = [[1440, 900], [1280, 800], [1160, 800], [1159, 800], [1024, 768], [861, 800], [860, 900], [600, 900], [599, 900], [390, 844], [320, 568]];
 const MIN_CONTRAST = 4.5;
 const TOKENS_FILE = 'styles/tokens.scss';
 
@@ -255,6 +260,8 @@ const PREP = `(async () => {
     + 'html{scroll-behavior:auto!important}#quarto-header{position:absolute!important;transform:none!important}'
     + ':root{--paper-texture:none!important}body{background-image:none!important}';
   document.head.appendChild(st);
+  const pill = document.createElement('style'); pill.id = '__pill'; pill.textContent = '.contents-pill{display:none!important}';
+  document.head.appendChild(pill);
   for (const p of document.querySelectorAll('.nav-footer-right p')) p.textContent = p.textContent.replace(/\\d{4}-\\d{2}-\\d{2}/, '0000-00-00');
   document.querySelectorAll('img[loading="lazy"]').forEach((i) => { i.loading = 'eager'; });
   await document.fonts.ready;
@@ -489,15 +496,19 @@ const ARTICLE = 'lichess-evaluation-selection';   // the flagship article, used 
 // right/bottom), a string a percentage. `on` is where it is read: the page
 // (default), the open egg, or an overlay (OVERLAYS' name). `tol` is how many
 // levels a channel may move: flat colours 2; photographs, resampled afresh
-// each session, 12 (a 14% dim moves a mid-tone some 30).
+// each session, 12 (a 14% dim moves a mid-tone some 30). `from` reads it only
+// from that width up.
 const PROBES = [
   { page: ARTICLE, name: 'figure plate', sel: 'main figure img', at: [6, 6] },
   { page: 'chr7-crispr-screen-reanalysis', name: 'figure white', sel: 'main figure img', at: [6, 6] },
   { page: 'projects', name: 'card cover', sel: '.quarto-grid-item .thumbnail-image', at: [-8, -8], tol: 12 },
   { page: 'index', name: 'hero photo', sel: '.home-hero', at: ['96%', '8%'], tol: 12 },
-  // Stacked (below 1160) the photograph is its own element; the fog, top left.
-  { page: 'index', name: 'hero photo, stacked', sel: '.home-hero__photo', at: ['12%', '12%'], tol: 12 },
-  { page: 'index', name: 'hero ground', sel: '.home-hero', at: [8, -8] },
+  // Below 861 (the postcard) the photograph is its own element; a point
+  // between the kicker and the credit, clear of both.
+  { page: 'index', name: 'hero photo, stacked', sel: '.home-hero__photo', at: ['50%', '58%'], tol: 12 },
+  // The wash settling into the page, bottom left, where the hero has a
+  // ground of its own: side by side, from 861.
+  { page: 'index', name: 'hero ground', sel: '.home-hero', at: [8, -8], from: 861 },
   { page: 'index', name: 'strip photo', sel: '.photo-strip img', at: ['50%', '50%'], tol: 12 },
   { page: 'about', name: 'portrait', sel: '.about-portrait img', at: ['50%', '30%'], tol: 12 },
   { page: 'photography', name: 'gallery photo', sel: '.photo-grid img', at: ['50%', '50%'], tol: 12 },
@@ -516,6 +527,7 @@ function probePoints(list) {
   const shows = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 4 && r.height > 4 && s.visibility !== 'hidden' && s.display !== 'none'; };
   const pos = (v, size) => typeof v === 'string' ? size * parseFloat(v) / 100 : v < 0 ? size + v : v;
   return list.map((p) => {
+    if (p.from && innerWidth < p.from) return { name: p.name, missing: true };
     const e = [...document.querySelectorAll(p.sel)].find(shows);
     if (!e) return { name: p.name, missing: true };
     const r = e.getBoundingClientRect();
@@ -577,6 +589,8 @@ const STATES = [
   { page: ARTICLE, name: 'note-number', sel: 'a.footnote-ref', states: ['hover', 'focus'], popup: true },
   // A callout opened (they start closed).
   { page: ARTICLE, name: 'callout', sel: 'div.callout', states: ['open'] },
+  // The Contents button, below 768 (hidden in the page captures, above).
+  { page: ARTICLE, name: 'contents-pill', sel: '.contents-pill', states: ['base', 'hover', 'focus'], pill: true, graphics: [ICON('svg')] },
 ];
 // Overlays, captured as the screen; `root` is what their text is read from.
 const OVERLAYS = [
@@ -587,6 +601,9 @@ const OVERLAYS = [
   // An article whose figures carry their own white ground (figures-on-white).
   { page: 'chr7-crispr-screen-reanalysis', name: 'lightbox', open: 'lightbox', sel: 'a.lightbox', root: '.glightbox-container' },
   { page: 'photography', name: 'lightbox', open: 'lightbox', sel: '.photo-grid a.lightbox', root: '.glightbox-container', graphics: [ICON('.gclose svg')] },
+  // An article's contents as a sheet, opened from the Contents button.
+  { page: ARTICLE, name: 'contents', widths: [390], open: 'contents', root: 'dialog.contents-sheet',
+    graphics: [ICON('.contents-sheet__close svg'), ['current rule', '.contents-sheet__list a.active', 'border-left-color: transparent']] },
 ];
 
 // In the page: find the part (the first one showing), mark it, bring it into
@@ -622,7 +639,12 @@ const RESET = `(async () => {
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 })()`;
 const settle = (ms) => `new Promise((r) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(r)), ${ms}))`;
+const SHOW_PILL = `(() => { const s = document.getElementById('__pill'); if (s) s.remove(); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); })()`;
 const OPEN = {
+  contents: `(async () => { const s = document.getElementById('__pill'); if (s) s.remove();
+    const p = document.querySelector('.contents-pill'); if (!p || !p.offsetWidth) return false; p.click();
+    for (let i = 0; i < 40 && !document.querySelector('dialog.contents-sheet[open]'); i++) await new Promise((r) => setTimeout(r, 50));
+    await ${settle(150)}; return Boolean(document.querySelector('dialog.contents-sheet[open]')); })()`,
   menu: `(async () => { const t = document.querySelector('.navbar-toggler'); if (!t || !t.offsetWidth) return false;
     if (!document.querySelector('#navbarCollapse.show')) t.click();
     for (let i = 0; i < 40 && !document.querySelector('#navbarCollapse.show'); i++) await new Promise((r) => setTimeout(r, 50));
@@ -699,6 +721,7 @@ async function main() {
     const tops = []; if (scroll) { for (let y = 0; y < info.height; y += vh) tops.push(Math.min(y, Math.max(0, info.height - vh))); } else tops.push(region ? region.y : 0);
     const uniq = [...new Set(tops)], res = { id, key, w, scheme, height: info.height, overflow: info.overflow, offenders: info.offenders, diff: 0, noise: 0, changed: [], contrast: [], lowest: null, chunks: uniq.length };
     const done = new Set(), base = compared.includes(scheme) && baseMeta.shots[id];
+    res.unbased = compared.includes(scheme) && !base;
     let lastN = null, lastG = null;
     res.probes = {}; res.watch = {};
     for (let ci = 0; ci < uniq.length; ci++) {
@@ -849,12 +872,13 @@ async function main() {
         for (const t of STATES.filter((x) => x.page === page)) {
           for (const state of t.states) {
             const key = `${page}~${t.name}~${state}`; current = `${key} @${w}${tag}`;
-            // A fresh page for the egg and the menu, and after them.
-            const needs = t.egg ? 'egg' : t.menu ? 'menu' : null;
+            // A fresh page for the egg, the menu and the Contents button, and after them.
+            const needs = t.egg ? 'egg' : t.menu ? 'menu' : t.pill ? 'pill' : null;
             if (!loaded || (extra && needs !== extra)) { await b.navigate(`${BASE}/${rel}`); await b.evaluate(PREP); loaded = true; extra = null; }
             await b.s('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 0, y: 0 });
             await b.evaluate(RESET);
             if (needs === 'egg' && extra !== 'egg') { await b.evaluate(OPEN.egg); extra = 'egg'; }
+            if (needs === 'pill' && extra !== 'pill') { await b.evaluate(SHOW_PILL); extra = 'pill'; }
             let found = await b.evaluate(`(${markTarget})(${JSON.stringify(t.sel)})`);
             if (!found && needs === 'menu' && extra !== 'menu' && await b.evaluate(OPEN.menu)) { extra = 'menu'; found = await b.evaluate(`(${markTarget})(${JSON.stringify(t.sel)})`); }
             if (!found) { missing.set(t.name, (missing.get(t.name) || []).concat(`@${w}`)); continue; }
@@ -1022,7 +1046,9 @@ async function main() {
     for (const scheme of compared) {
       say(''); say(`pixels that differ from the baseline, ${scheme}`);
       say('  ' + ''.padEnd(32) + ws.map((w) => String(w).padStart(8)).join(''));
-      for (const k of order) { const row = ws.map((w) => { const r = results.find((x) => x.key === k && x.w === w && x.scheme === scheme); return r ? String(r.diff).padStart(8) : ''.padStart(8); }); if (row.join('').trim()) say('  ' + k.padEnd(32) + row.join('')); }
+      for (const k of order) { const row = ws.map((w) => { const r = results.find((x) => x.key === k && x.w === w && x.scheme === scheme); return r ? (r.unbased ? 'new' : String(r.diff)).padStart(8) : ''.padStart(8); }); if (row.join('').trim()) say('  ' + k.padEnd(32) + row.join('')); }
+      const newPagesShots = results.filter((x) => x.scheme === scheme && !x.key.includes('~') && x.unbased);
+      if (newPagesShots.length) say(`  new: ${newPagesShots.length} captures the baseline does not have (a new width or page), so not compared`);
       // States and overlays: a row only where something differs.
       const st = results.filter((x) => x.scheme === scheme && x.key.includes('~')), stKeys = [...new Set(st.map((x) => x.key))];
       for (const k of stKeys) { const rs = st.filter((x) => x.key === k); if (!rs.some((x) => x.diff)) continue; say('  ' + k.slice(0, 31).padEnd(32) + ws.map((w) => { const r = rs.find((x) => x.w === w); return r ? String(r.diff).padStart(8) : ''.padStart(8); }).join('')); }
