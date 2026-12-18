@@ -155,6 +155,12 @@
   text-transform: lowercase;
 }
 
+// ── Quotations ───────────────────────────────────────────────
+// Quarto rules a quotation's left edge in Bootstrap's fixed light grey
+// (#e9ecef): a hairline on the light page, a glare (14:1) on the dark one.
+// In dark it takes the hairline colour.
+@if $scheme == dark { blockquote { border-left-color: var(--line); } }
+
 // ── Figures and tables ───────────────────────────────────────
 // Wide figures overhang the reading column, but must not reach the TOC.
 // Quarto puts page-start and page-start-inset on the SAME grid line for pages
