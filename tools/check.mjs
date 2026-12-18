@@ -20,6 +20,13 @@
 // figures: stylesheet lines, breakpoints, !important, colour literals outside
 // the tokens file, and script lines.
 //
+// Fixed probes (PROBES) read the colour at points on the figure plates, the
+// lightbox sheets, the hero and the photographs, and compare it with the
+// baseline's: inside an image's box the pixel comparison forgives up to 32
+// levels (resampling), which would let a dimmed plate or sheet through. The
+// photo credit over the home hero is watched text: its lowest contrast is
+// reported at every width, pass or fail.
+//
 // The three web fonts, which the site loads from Google Fonts, are served
 // from a saved copy in the store (fonts/; the first run saves them), so every
 // run draws the same glyphs whatever the network or Google's servers hand out.
@@ -269,7 +276,7 @@ const SHOW_TEXT = `(() => { document.getElementById('__hide').remove(); return n
 // Everything the run needs from one state of a page: size and overflow, every
 // visible line of text (and generated label, and formula) under `rootSel`, and
 // which of the site's selectors match anything.
-function collect(rootSel, selectorParts) {
+function collect(rootSel, selectorParts, watch = []) {
   const d = document, W = window, sx = W.scrollX, sy = W.scrollY;
   const memo = (fn) => { const m = new Map(); const g = (e) => { if (!e || e.nodeType !== 1) return fn.base; if (!m.has(e)) m.set(e, fn(e, g)); return m.get(e); }; return g; };
   const hidden = memo(Object.assign((e, up) => {
@@ -304,7 +311,7 @@ function collect(rootSel, selectorParts) {
       for (const q of rg.getClientRects()) {
         const cx = q.left + q.width / 2, cy = q.top + q.height / 2;
         if (q.width < 1 || q.height < 3 || cx < cb[0] || cx > cb[2] || cy < cb[1] || cy > cb[3]) continue;
-        runs.push({ x: q.left + sx, y: q.top + sy, w: q.width, h: q.height, fg, key: keyOf(el), text: n.nodeValue.trim().slice(0, 40) });
+        runs.push({ x: q.left + sx, y: q.top + sy, w: q.width, h: q.height, fg, key: keyOf(el), text: n.nodeValue.trim().slice(0, 40), watch: watch.findIndex((s) => el.closest(s)) });
       }
     }
     for (const m of root.querySelectorAll('mjx-container')) {
@@ -471,6 +478,53 @@ function stats(rules) {
   return { files, markupColours, js, widths: [...widths].sort((a, b) => a - b), containers: [...containers].sort((a, b) => a - b), compiledImportant };
 }
 
+// ── probes ─────────────────────────────────────────────────────
+const ARTICLE = 'lichess-evaluation-selection';   // the flagship article, used by the probes and the states
+// A point on a part, read as the mean of a 5×5 patch. `at` is x, y inside the
+// part's box: a number is pixels from the left/top (negative: from the
+// right/bottom), a string a percentage. `on` is where it is read: the page
+// (default), the open egg, or an overlay (OVERLAYS' name). `tol` is how many
+// levels a channel may move: flat colours 2; photographs, resampled afresh
+// each session, 12 (a 14% dim moves a mid-tone some 30).
+const PROBES = [
+  { page: ARTICLE, name: 'figure plate', sel: 'main figure img', at: [6, 6] },
+  { page: 'chr7-crispr-screen-reanalysis', name: 'figure white', sel: 'main figure img', at: [6, 6] },
+  { page: 'projects', name: 'card cover', sel: '.quarto-grid-item .thumbnail-image', at: [-8, -8], tol: 12 },
+  { page: 'index', name: 'hero photo', sel: '.home-hero', at: ['96%', '8%'], tol: 12 },
+  { page: 'index', name: 'hero ground', sel: '.home-hero', at: [8, -8] },
+  { page: 'index', name: 'strip photo', sel: '.photo-strip img', at: ['50%', '50%'], tol: 12 },
+  { page: 'about', name: 'portrait', sel: '.about-portrait img', at: ['50%', '30%'], tol: 12 },
+  { page: 'photography', name: 'gallery photo', sel: '.photo-grid img', at: ['50%', '50%'], tol: 12 },
+  { page: 'index', on: 'egg', name: 'egg picture', sel: 'dialog.egg img', at: ['50%', '50%'], tol: 12 },
+  { page: ARTICLE, on: 'lightbox', name: 'lightbox sheet', sel: '.ginner-container', at: [-12, -12] },
+  { page: ARTICLE, on: 'lightbox', name: 'lightbox plate', sel: '.gslide-image img', at: [6, 6] },
+  { page: 'photography', on: 'lightbox', name: 'lightbox sheet', sel: '.ginner-container', at: [-12, -12] },
+  { page: 'photography', on: 'lightbox', name: 'lightbox photo', sel: '.gslide-image img', at: ['50%', '50%'], tol: 12 },
+];
+// Text whose lowest contrast is reported at every width: a label and the
+// element the text sits in.
+const WATCH = [['the hero\'s photo credit', '.home-hero__credit']];
+// In the page: where each probe's point is, in page coordinates.
+function probePoints(list) {
+  const shows = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 4 && r.height > 4 && s.visibility !== 'hidden' && s.display !== 'none'; };
+  const pos = (v, size) => typeof v === 'string' ? size * parseFloat(v) / 100 : v < 0 ? size + v : v;
+  return list.map((p) => {
+    const e = [...document.querySelectorAll(p.sel)].find(shows);
+    if (!e) return { name: p.name, missing: true };
+    const r = e.getBoundingClientRect();
+    return { name: p.name, x: Math.round(r.left + scrollX + pos(p.at[0], r.width)), y: Math.round(r.top + scrollY + pos(p.at[1], r.height)) };
+  });
+}
+const probesFor = (page, on) => PROBES.filter((p) => p.page === page && (p.on || 'page') === on);
+// The mean of the 5×5 patch at a probe's point, if this capture holds it.
+function readProbe(pt, N, top, left) {
+  const x = pt.x - left, y = pt.y - top;
+  if (x < 2 || y < 2 || x > N.w - 3 || y > N.h - 3) return null;
+  const sum = [0, 0, 0];
+  for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const k = ((y + j) * N.w + x + i) * 4; sum[0] += N.data[k]; sum[1] += N.data[k + 1]; sum[2] += N.data[k + 2]; }
+  return sum.map((v) => Math.round(v / 25));
+}
+
 // ── states ─────────────────────────────────────────────────────
 // The interactive parts in their other states, and the overlays, at two
 // widths in each scheme. A part is captured clipped to itself (and the popup
@@ -487,7 +541,6 @@ function stats(rules) {
 // are listed, since the light baseline is the approval there.
 const STATE_WIDTHS = [1280, 390];
 const MIN_GRAPHIC = 3;
-const ARTICLE = 'lichess-evaluation-selection';
 // A graphic: [what, the part's own descendant that draws it (null: the part),
 // the CSS that hides it, and the states it is measured in (all if absent)].
 // A focus state measures the focus ring as well: an outline, or Bootstrap's
@@ -638,6 +691,7 @@ async function main() {
     const uniq = [...new Set(tops)], res = { id, key, w, scheme, height: info.height, overflow: info.overflow, offenders: info.offenders, diff: 0, noise: 0, changed: [], contrast: [], lowest: null, chunks: uniq.length };
     const done = new Set(), base = compared.includes(scheme) && baseMeta.shots[id];
     let lastN = null, lastG = null;
+    res.probes = {}; res.watch = {};
     for (let ci = 0; ci < uniq.length; ci++) {
       const top = uniq[ci];
       // The page's own scroll handlers (the contents' highlight, Quarto's margin
@@ -645,6 +699,7 @@ async function main() {
       if (scroll) await b.evaluate(`window.scrollTo(0, ${top}); new Promise((r) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(r)), 120))`);
       const clip = region || { x: 0, y: scroll ? top : 0, width: w, height: Math.min(vh, info.height - top) || vh };
       const N = await b.shot(clip);
+      for (const pt of info.probes || []) if (!pt.missing && !(pt.name in res.probes)) { const v = readProbe(pt, N, clip.y, clip.x); if (v) res.probes[pt.name] = v; }
       fs.writeFileSync(path.join(dir, String(ci).padStart(3, '0') + '.png'), encodePNG(N));
       if (base && ci < base.chunks) {
         const bf = path.join(BASE_DIR, 'shots', file, String(ci).padStart(3, '0') + '.png');
@@ -684,6 +739,7 @@ async function main() {
         done.add(ri);
         const m = measureRun(run, N, G, top, clip.x); if (!m) return;
         if (!res.lowest || m.ratio < res.lowest.ratio) res.lowest = { ...m, key: run.key, text: run.text };
+        if (run.watch >= 0) { const label = WATCH[run.watch][0]; if (!res.watch[label] || m.ratio < res.watch[label].ratio) res.watch[label] = { ratio: m.ratio, fg: m.fg, ground: m.ground }; }
         if (m.ratio < MIN_CONTRAST - 0.005) res.contrast.push({ ...m, key: run.key, text: run.text, y: Math.round(run.y) });
       });
     }
@@ -691,6 +747,16 @@ async function main() {
     if (base && base.chunks !== uniq.length) res.changed.push(`${base.chunks} screens → ${uniq.length}`);
     if (base && base.height !== info.height) res.changed.push(`height ${base.height} → ${info.height}px`);
     meta.shots[id] = { chunks: uniq.length, height: info.height };
+    // Probes against the baseline's readings.
+    res.probeChanges = []; res.probeNew = 0;
+    for (const pt of info.probes || []) {
+      const v = res.probes[pt.name], def = PROBES.find((p) => p.name === pt.name && p.page === (key === 'egg' ? 'index' : key.split('~')[0]));
+      if (pt.missing || !v) { res.probeChanges.push(`${pt.name}: not found`); continue; }
+      const was = base && base.probes ? base.probes[pt.name] : null;
+      if (!was) { res.probeNew++; continue; }
+      if (was.some((c, i) => Math.abs(c - v[i]) > ((def && def.tol) || 2))) res.probeChanges.push(`${pt.name} ${hex(...was)} → ${hex(...v)}`);
+    }
+    if (Object.keys(res.probes).length) meta.shots[id].probes = res.probes;
     for (const c of res.contrast) c.id = `${id} ${c.key} ${c.text}`;
     meta.contrast.push(...res.contrast.map((c) => c.id));
     return res;
@@ -715,8 +781,9 @@ async function main() {
         }
         const pairs = pairsBy[scheme];
         if (pairs.length) for (const i of await b.evaluate(`(${meets})(${JSON.stringify(pairs)})`)) clash(i, `${key} @${w}`);
-        const info = await b.evaluate(`(${collect})(null, ${JSON.stringify(parts.map((p) => p.test))})`);
+        const info = await b.evaluate(`(${collect})(null, ${JSON.stringify(parts.map((p) => p.test))}, ${JSON.stringify(WATCH.map((x) => x[1]))})`);
         info.matched.forEach((i) => used.add(i));
+        info.probes = await b.evaluate(`(${probePoints})(${JSON.stringify(probesFor(key, 'page'))})`);
         results.push(await capture(key, w, vh, info, true, scheme));
         if (rel === 'index.html') {
           current = `egg @${w}${tag}`;
@@ -726,6 +793,7 @@ async function main() {
             const img = document.querySelector('dialog.egg img'); if (img) { if (!img.complete) await new Promise((r) => { img.onload = img.onerror = r; }); if (img.decode) await img.decode().catch(() => {}); }
             await new Promise((r) => setTimeout(r, 300)); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); })()`);
           const egg = await b.evaluate(`(${collect})('dialog.egg', ${JSON.stringify(parts.map((p) => p.test))})`);
+          egg.probes = await b.evaluate(`(${probePoints})(${JSON.stringify(probesFor('index', 'egg'))})`);
           egg.matched.forEach((i) => used.add(i));
           if (pairs.length) for (const i of await b.evaluate(`(${meets})(${JSON.stringify(pairs)})`)) clash(i, `egg @${w}`);
           results.push(await capture('egg', w, vh, { ...egg, height: vh, images: egg.images }, false, scheme));
@@ -823,6 +891,7 @@ async function main() {
         const sy = await b.evaluate('scrollY');
         const info = await b.evaluate(`(${collect})(${JSON.stringify(o.root)}, ${JSON.stringify(parts.map((p) => p.test))})`);
         info.matched.forEach((i) => used.add(i));
+        info.probes = await b.evaluate(`(${probePoints})(${JSON.stringify(probesFor(o.page, o.name))})`);
         const res = await capture(key, w, vh, { ...info, height: vh, overflow: 0, offenders: [] }, { x: 0, y: sy, width: w, height: vh }, scheme);
         results.push(res);
         await b.evaluate(`document.querySelectorAll('[data-check]').forEach((e) => e.removeAttribute('data-check'))`);
@@ -912,6 +981,17 @@ async function main() {
     const noise = results.reduce((n, r) => n + r.noise, 0);
     if (noise) say(`  (not counted: ${noise}px of resampling noise inside photographs, each within 32 levels)`);
   }
+  // Probes and watched text
+  const probeRows = results.filter((r) => r.probeChanges && r.probeChanges.length), probeCount = results.reduce((n, r) => n + Object.keys(r.probes || {}).length, 0), probeNew = results.reduce((n, r) => n + (r.probeNew || 0), 0);
+  say('');
+  say(probeRows.length ? 'probes that changed (fixed points on plates, sheets, the hero and photographs)' : `probes: ${probeCount} read${SAVE ? ' and saved' : `, none changed${probeNew ? ` (${probeNew} the baseline has no reading for)` : ''}`}`);
+  for (const r of probeRows) say(`  ${where(r)}: ${r.probeChanges.join('; ')}`);
+  for (const [label] of WATCH) {
+    const rows = results.filter((r) => r.watch && r.watch[label]);
+    if (!rows.length) continue;
+    say(`watched: ${label}, lowest contrast`);
+    for (const scheme of SCHEMES) { const rs = rows.filter((r) => r.scheme === scheme); if (rs.length) say(`  ${scheme}: ${rs.map((r) => `${r.w} ${r.watch[label].ratio.toFixed(2)}:1`).join(', ')}`); }
+  }
   say(''); const over = results.filter((r) => r.overflow > 0);
   say(over.length ? 'sideways overflow' : 'sideways overflow: none');
   for (const r of over) say(`  ${where(r)}: +${r.overflow}px — ${r.offenders.join(' | ')}`);
@@ -982,7 +1062,7 @@ async function main() {
   fs.writeFileSync(path.join(RUN_DIR, 'report.txt'), report + '\n');
   fs.rmSync(FINAL_DIR, { recursive: true, force: true }); fs.renameSync(RUN_DIR, FINAL_DIR);
   console.log(report);
-  const failed = (!SAVE && (results.some((r) => r.diff) || newPages.length || gonePages.length)) || clashCount || over.length || (!SAVE && (fresh.length || freshG.length)) || errors.length || fontWarnings.size || b.fonts.errors.length || !themeLists().ok || switchTest.length;
+  const failed = (!SAVE && (results.some((r) => r.diff) || newPages.length || gonePages.length || probeRows.length)) || clashCount || over.length || (!SAVE && (fresh.length || freshG.length)) || errors.length || fontWarnings.size || b.fonts.errors.length || !themeLists().ok || switchTest.length;
   process.exit(failed ? 1 : 0);
 }
 
