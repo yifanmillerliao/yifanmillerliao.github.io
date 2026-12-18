@@ -214,6 +214,17 @@ body:not(.glightbox-mobile) .glightbox-container .ginner-container {
     display: none !important;  // glightbox's script sets the caption's display inline
   }
 }
+// Quarto's lightbox.css paints the caption column, its title and its text in
+// the body colour with a (0,3,3) selector. In light that is the sheet's
+// colour (and left alone, the sheet's corners keep their pixels); on the
+// raised dark sheet it left a page-coloured column, so in dark it goes.
+@if $scheme == dark {
+  body:not(.glightbox-mobile) .glightbox-container div.gslide div.gslide-description,
+  body:not(.glightbox-mobile) .glightbox-container div.gslide-description .gslide-title,
+  body:not(.glightbox-mobile) .glightbox-container div.gslide-description .gslide-desc {
+    background-color: transparent;
+  }
+}
 // The photography page keeps its captions: a photo caption is two lines.
 body.page-photos .glightbox-container .gslide-description {
   display: block !important;  // against the two rules above, and the script

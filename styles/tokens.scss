@@ -77,9 +77,10 @@ $on-fill: scheme($paper, $greige);
 //   schemes: the white label on it 7.8:1 in light (on $terra it was 4.1:1),
 //   the dark label 7.7:1 in dark;
 $terra-fill: $terra-text;
-// - the home hero's box and the wash over its photograph: the page in light,
-//   raised in dark.
-$hero-ground: scheme($greige, $paper);
+// - boxes that sit on the page colour in light and are raised in dark: the
+//   home hero (its box and the wash over its photograph) and the lightbox's
+//   sheet.
+$panel: scheme($greige, $paper);
 
 // The paper's grain: a 2.2% fractal-noise overlay on the greige. This is the
 // line between "paper" and "a CSS colour".

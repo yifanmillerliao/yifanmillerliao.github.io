@@ -117,14 +117,14 @@ body.page-photos {
   &.glightbox-mobile .glightbox-container .gslide-description {
     position: static;
     max-height: none;
-    background: var(--bg);
+    background: $panel;
     padding: $space-14 $space-18 $space-20;
   }
   &.glightbox-mobile .glightbox-container .gslide-desc,
   &.glightbox-mobile .glightbox-container .gslide-title { color: var(--body); }
   &.glightbox-mobile .glightbox-container .gslide-title { color: var(--ink); }
   &.glightbox-mobile .glightbox-container .ginner-container {
-    background: var(--bg);
+    background: $panel;
     border-radius: var(--r-fig);
     overflow: hidden;
     height: auto;

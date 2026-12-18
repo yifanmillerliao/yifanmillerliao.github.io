@@ -6,12 +6,13 @@
 // glightbox sets that class on phones and tablets, so there the transparent
 // figure composited straight onto a black scrim and its dark lines vanished.
 // Put the paper on the image itself, at every width: a card lifted off the
-// scrim, which is what --lift-2 exists for. Scoped to .glightbox-container so
-// in-page figures are untouched. border-box keeps glightbox's max-width /
+// scrim, which is what --lift-2 exists for. The paper is the panel colour:
+// the page's in light, raised in dark, like the sheet. Scoped to
+// .glightbox-container so in-page figures are untouched. border-box keeps glightbox's max-width /
 // max-height caps true with the padding included.
 .glightbox-container .gslide-image img {
   box-sizing: border-box;
-  background: var(--bg);
+  background: $panel;
   padding: clamp($space-8, 2vw, $space-20);
   border: 1px solid var(--line);
   border-radius: var(--r-fig);
@@ -26,7 +27,7 @@
 // the close button. The caption column already scrolls internally (glightbox's
 // .gdesc-inner), so a long caption never takes height from the image.
 body:not(.glightbox-mobile) .glightbox-container .ginner-container {
-  background: var(--bg);
+  background: $panel;
   border: 1px solid var(--line);
   border-radius: var(--r-fig);
   box-shadow: var(--lift-2);
@@ -45,6 +46,11 @@ body:not(.glightbox-mobile) .glightbox-container .gslide-image img {
   border-radius: 0;
   box-shadow: none;
 }
+// The caption column takes the sheet's ground. On the photography page this
+// rule does it, against glightbox's white; on an article, Quarto's
+// lightbox.css paints the column in the body colour with a heavier selector,
+// which is the sheet's colour in light and is cleared in dark
+// (quarto-overrides.scss).
 body:not(.glightbox-mobile) .glightbox-container .gslide-description {
   background: transparent;
   border-left: 1px solid var(--line);
