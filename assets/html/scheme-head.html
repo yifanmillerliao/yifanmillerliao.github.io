@@ -2,7 +2,8 @@
      is drawn: "only light" while light shows, so a browser that darkens pages
      itself leaves it alone; "dark" while dark shows. It follows the visitor's
      saved choice, else the device, as Quarto's switch does, and the
-     stylesheet's :root says the same (tokens.scss, $color-scheme).
+     stylesheet's :root says the same (tokens.scss, $color-scheme). Printing
+     always takes the light stylesheet.
      assets/html/scheme-toggle.html keeps it in step afterwards. -->
 <meta name="color-scheme" content="only light">
 <script>
@@ -13,5 +14,10 @@
     if (saved) dark = saved === "alternate";
   } catch (e) {}
   document.querySelector('meta[name="color-scheme"]').content = dark ? "dark" : "only light";
+  // Printing takes the light stylesheet, whatever shows on screen: the dark
+  // one (and Quarto's dark code colours) apply to the screen only, so a page
+  // printed while dark is not cream text on white paper.
+  var links = document.querySelectorAll("link.quarto-color-alternate");
+  for (var i = 0; i < links.length; i++) links[i].media = "screen";
 })();
 </script>
