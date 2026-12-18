@@ -1,6 +1,6 @@
 <!-- The colour scheme the page shows, declared to the browser before the page
      is drawn: "only light" while light shows, so a browser that darkens pages
-     itself leaves it alone; "dark" while dark shows. It follows the visitor's
+     itself leaves it alone; "only dark" while dark shows. It follows the visitor's
      saved choice, else the device, as Quarto's switch does, and the
      stylesheet's :root says the same (tokens.scss, $color-scheme). Printing
      always takes the light stylesheet.
@@ -13,7 +13,7 @@
     var saved = window.localStorage.getItem("quarto-color-scheme");
     if (saved) dark = saved === "alternate";
   } catch (e) {}
-  document.querySelector('meta[name="color-scheme"]').content = dark ? "dark" : "only light";
+  document.querySelector('meta[name="color-scheme"]').content = dark ? "only dark" : "only light";
   // Printing takes the light stylesheet, whatever shows on screen: the dark
   // one (and Quarto's dark code colours) apply to the screen only, so a page
   // printed while dark is not cream text on white paper.

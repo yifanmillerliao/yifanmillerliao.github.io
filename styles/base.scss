@@ -44,8 +44,9 @@
 // The page says which scheme it shows ($color-scheme): `only light` while
 // light shows, which keeps browsers that darken pages themselves (Chrome's
 // auto-dark, Android's "Darken websites") from putting the figures' dark ink
-// on a dark page; `dark` while dark shows, which gives the browser's own
-// scrollbars and form controls their dark look. It is declared per element:
+// on a dark page; `only dark` while dark shows, which gives the browser's
+// own scrollbars and form controls their dark look and keeps the same
+// browsers from darkening the dark page further. It is declared per element:
 // here, on the navbar (quarto-overrides.scss), whose own plain `light` would
 // let the darkening back in, and in the color-scheme meta
 // (assets/html/scheme-head.html). It cannot stop a browser its user has
