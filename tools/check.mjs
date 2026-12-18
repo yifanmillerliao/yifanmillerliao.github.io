@@ -1013,7 +1013,8 @@ async function main() {
   const where = (r) => `${r.key} @${r.w}${r.scheme === 'dark' ? ' dark' : ''}`;
   say(`tools/check ${SAVE ? `(saving the baseline${SCHEMES.length === 1 ? `, ${SCHEMES[0]} only` : ''})` : `against the baseline from ${baseMeta.commit}, ${baseMeta.when.slice(0, 16).replace('T', ' ')} UTC`} — ${meta.commit} — ${SCHEMES.join(' and ')}`);
   if (fontWarnings.size) say(`!! web fonts failed to load: ${[...fontWarnings].join(', ')}; the pixels are not comparable`);
-  say(`fonts: from the saved copy in ${path.relative(ROOT, path.join(STORE, 'fonts')) || 'fonts'}/ (${b.fonts.served} requests served${b.fonts.saved ? `, ${b.fonts.saved} files fetched and saved this run` : ''})`);
+  const fontDir = path.join(STORE, 'fonts'), fontShown = path.relative(ROOT, fontDir).startsWith('..') ? fontDir : path.relative(ROOT, fontDir);   // a worktree's store is elsewhere
+  say(`fonts: from the saved copy in ${fontShown}/ (${b.fonts.served} requests served${b.fonts.saved ? `, ${b.fonts.saved} files fetched and saved this run` : ''})`);
   for (const e of [...new Set(b.fonts.errors)].slice(0, 5)) say(`!! font not served from the copy: ${e}`);
   const ws = viewports.map(([w]) => w);
   if (!SAVE) {
