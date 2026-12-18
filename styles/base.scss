@@ -18,6 +18,8 @@
   --mut-text: #{$mut-text};
   --sage-text: #{$sage-text};
   --terra-text: #{$terra-text};
+  --on-fill: #{$on-fill};          /* text on a filled control */
+  --terra-fill: #{$terra-fill};    /* the primary button's hover fill */
   --paper-texture: #{$paper-texture};
 
   /* Link text takes the terracotta text step here rather than through

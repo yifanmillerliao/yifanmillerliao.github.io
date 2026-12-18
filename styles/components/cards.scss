@@ -25,7 +25,7 @@
   z-index: 3;
   @include label($label-md);
   letter-spacing: .05em;
-  color: var(--paper);
+  color: var(--on-fill);
   background: rgba($espresso, .72);
   padding: $space-3 $space-8;
   border-radius: var(--r-btn);

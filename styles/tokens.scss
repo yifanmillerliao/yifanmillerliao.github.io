@@ -68,14 +68,29 @@ $mark-king:   #0284C7;                    // blue: 3.9:1
 $mark-piano:  scheme(#7C3AED, #8648FA);   // purple: 3.3:1, its drawing 4.9:1
 $mark-drawing: #FFFFFF;  // the drawing on a lit mark, white whatever the paper
 
+// Three roles that one light colour played, which part in dark:
+// - text on a filled control (the primary button, the active filter chip,
+//   the badges): the paper in light; in dark the fills are light, so the
+//   page colour (13:1 on the ink);
+$on-fill: scheme($paper, $greige);
+// - the primary button's hover fill: terracotta; in dark its text step, under
+//   the dark label (7.7:1);
+$terra-fill: scheme($terra, $terra-text);
+// - the home hero's box and the wash over its photograph: the page in light,
+//   raised in dark.
+$hero-ground: scheme($greige, $paper);
+
 // The paper's grain: a 2.2% fractal-noise overlay on the greige. This is the
 // line between "paper" and "a CSS colour".
 $paper-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url%28%23n%29' opacity='.022'/%3E%3C/svg%3E");
 
 // Elevation: three directional steps (y-offset more than half the blur).
-$lift-0: 0 1px 2px rgba($espresso, .05);
-$lift-1: 0 6px 14px -6px rgba($espresso, .14), 0 2px 4px rgba($espresso, .05);
-$lift-2: 0 22px 44px -18px rgba($espresso, .24);
+// Cast in the ink in light. In dark the ink is light, so shadows are cast in
+// black, and stronger, to read on the dark page.
+$shadow: scheme($espresso, #000000);
+$lift-0: 0 1px 2px rgba($shadow, scheme(.05, .25));
+$lift-1: 0 6px 14px -6px rgba($shadow, scheme(.14, .45)), 0 2px 4px rgba($shadow, scheme(.05, .2));
+$lift-2: 0 22px 44px -18px rgba($shadow, scheme(.24, .6));
 
 // ── Type ─────────────────────────────────────────────────────
 // Three voices.

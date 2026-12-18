@@ -12,7 +12,7 @@
   &:hover {
     background: var(--ink);
     border-color: var(--ink);
-    color: var(--paper);
+    color: var(--on-fill);
   }
 }
 .cta {
@@ -20,15 +20,15 @@
   margin-top: $space-30;
   font-weight: 600;
   font-size: $text-ui;
-  color: var(--paper);
+  color: var(--on-fill);
   background: var(--ink);
   padding: $space-12 $space-24;
   border-radius: var(--r-btn);
   box-shadow: var(--lift-0);
   transition: .18s;
   &:hover {
-    background: var(--terra);
-    color: var(--paper);
+    background: var(--terra-fill);
+    color: var(--on-fill);
     transform: translateY(-1px);
     box-shadow: var(--lift-1);
   }

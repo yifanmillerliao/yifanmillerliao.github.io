@@ -28,8 +28,8 @@ div.callout.callout-style-default > .callout-header::before {
   content: "?";
   @include label($label-md);
   line-height: 1;
-  color: var(--paper);
-  background: var(--sage-text);   // white on it: 6.0:1 (4.2:1 on --sage)
+  color: var(--on-fill);
+  background: var(--sage-text);   // white on it: 6.0:1 (4.2:1 on --sage); dark on it in dark: 8.9:1
   width: $callout-badge; height: $callout-badge;
   border-radius: var(--r-pill);
   display: inline-flex;

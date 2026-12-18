@@ -19,28 +19,28 @@
   border: 1px solid var(--line);
   border-radius: var(--r-fig);
   overflow: hidden;
-  background-color: var(--bg);      // holds the text legible before the photo loads
+  background-color: $hero-ground;   // holds the text legible before the photo loads
   background-image:
     // 1. the column the words sit in, held at full legibility for its whole
     //    height. Tilted a few degrees off vertical so the edge follows the
     //    ridge rather than cutting across it. The lines end at the .80 stop.
     linear-gradient(96deg,
-      rgba($greige, .97) 0%,
-      rgba($greige, .95) 38%,
-      rgba($greige, .80) 52%,
-      rgba($greige, .42) 64%,
-      rgba($greige, .12) 76%,
-      rgba($greige, 0) 88%),
+      rgba($hero-ground, .97) 0%,
+      rgba($hero-ground, .95) 38%,
+      rgba($hero-ground, .80) 52%,
+      rgba($hero-ground, .42) 64%,
+      rgba($hero-ground, .12) 76%,
+      rgba($hero-ground, 0) 88%),
     // 2. a lift in the top-left corner, where the fog already is
     radial-gradient(90% 80% at 2% 4%,
-      rgba($greige, .70) 0%,
-      rgba($greige, .28) 45%,
-      rgba($greige, 0) 78%),
+      rgba($hero-ground, .70) 0%,
+      rgba($hero-ground, .28) 45%,
+      rgba($hero-ground, 0) 78%),
     // 3. the picture settling into the page at its lower edge
     linear-gradient(to bottom,
-      rgba($greige, 0) 70%,
-      rgba($greige, .34) 87%,
-      var(--bg) 100%),
+      rgba($hero-ground, 0) 70%,
+      rgba($hero-ground, .34) 87%,
+      $hero-ground 100%),
     url("assets/img/hero-forest.jpg");
   background-repeat: no-repeat;
   background-position: 30% top;
@@ -129,7 +129,7 @@
   // holds on the fog (5.4–8.3:1 across the corner). The faint light halo is
   // insurance for the mid-tones, not a panel.
   color: $ink-on-photo;
-  text-shadow: 0 1px 2px rgba($greige, .55);
+  text-shadow: 0 1px 2px rgba($hero-ground, .55);
 }
 
 // The stacked photo is for narrow screens only; on desktop the same picture
@@ -197,7 +197,7 @@
     width: 100%;
     height: min(100cqi / 1.5, 40vh);
     height: min(100cqi / 1.5, 40svh);
-    background-color: var(--bg);
+    background-color: $hero-ground;
     background-image: url("assets/img/hero-forest-mobile.jpg");
     background-repeat: no-repeat;
     background-size: cover;

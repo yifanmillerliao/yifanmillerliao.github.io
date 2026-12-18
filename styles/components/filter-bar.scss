@@ -21,7 +21,7 @@
   &.active {
     background: var(--ink);
     border-color: var(--ink);
-    color: var(--paper);
+    color: var(--on-fill);
   }
 }
 .project-card-filtered { display: none; }
