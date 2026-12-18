@@ -89,6 +89,12 @@ $panel: scheme($greige, $paper);
 $figure-plate: #F5F2EC;
 // - and everything figure-like (figures, plates, project covers) is dimmed 14%.
 $figure-dim: .86;
+// - figures drawn on their own white ground (an article whose folder sets the
+//   body class figures-on-white) are dimmed so their white lands at the
+//   dimmed plate's brightness: white at .82 is #D1D1D1, the plate at .86
+//   #D3D0CB, the same luminance; in the lightbox their frame is white too.
+$figure-white-dim: .82;
+$figure-white: #FFFFFF;
 
 // The paper's grain: a 2.2% fractal-noise overlay on the greige. This is the
 // line between "paper" and "a CSS colour".

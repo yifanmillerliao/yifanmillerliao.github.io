@@ -69,6 +69,10 @@ body:not(.glightbox-mobile) .glightbox-container .gslide-desc {
     background: $figure-plate;
     filter: brightness($figure-dim);
   }
+  body.figures-on-white.lightbox-figure .glightbox-container .gslide-image img {
+    background: $figure-white;
+    filter: brightness($figure-white-dim);
+  }
 }
 
 // The close button sits in the top-right 50px. On a short phone the two

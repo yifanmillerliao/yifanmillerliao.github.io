@@ -24,6 +24,7 @@ figure img.figure-img {
     background-color: $figure-plate;
     filter: brightness($figure-dim);
   }
+  .figures-on-white .quarto-float-fig img.figure-img { filter: brightness($figure-white-dim); }
 }
 figcaption,
 .quarto-float-caption {

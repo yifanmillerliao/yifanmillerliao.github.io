@@ -1,0 +1,4 @@
+# Plumbing, not content. This article's figures are drawn on their own white
+# ground, so in dark they are dimmed to the light plate's brightness rather
+# than printed on the plate (styles/components/figures.scss, lightbox.scss).
+body-classes: figures-on-white

@@ -498,6 +498,7 @@ const PROBES = [
   { page: 'index', on: 'egg', name: 'egg picture', sel: 'dialog.egg img', at: ['50%', '50%'], tol: 12 },
   { page: ARTICLE, on: 'lightbox', name: 'lightbox sheet', sel: '.ginner-container', at: [-12, -12] },
   { page: ARTICLE, on: 'lightbox', name: 'lightbox plate', sel: '.gslide-image img', at: [6, 6] },
+  { page: 'chr7-crispr-screen-reanalysis', on: 'lightbox', name: 'lightbox frame', sel: '.gslide-image img', at: [6, 6] },
   { page: 'photography', on: 'lightbox', name: 'lightbox sheet', sel: '.ginner-container', at: [-12, -12] },
   { page: 'photography', on: 'lightbox', name: 'lightbox photo', sel: '.gslide-image img', at: ['50%', '50%'], tol: 12 },
 ];
@@ -577,6 +578,8 @@ const OVERLAYS = [
   // Below a 410px bar the search button goes (navbar-marks.scss), so not at 390.
   { page: 'index', name: 'search', widths: [1280], open: 'search', root: '.aa-DetachedOverlay' },
   { page: ARTICLE, name: 'lightbox', open: 'lightbox', sel: 'a.lightbox', root: '.glightbox-container', graphics: [ICON('.gclose svg')] },
+  // An article whose figures carry their own white ground (figures-on-white).
+  { page: 'chr7-crispr-screen-reanalysis', name: 'lightbox', open: 'lightbox', sel: 'a.lightbox', root: '.glightbox-container' },
   { page: 'photography', name: 'lightbox', open: 'lightbox', sel: '.photo-grid a.lightbox', root: '.glightbox-container', graphics: [ICON('.gclose svg')] },
 ];
 
