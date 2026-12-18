@@ -28,6 +28,11 @@
   color-scheme: only light;
 }
 
+// Quarto's own light/dark toggle, which it adds beside search when the theme
+// has a dark half. The site's switch replaces it
+// (assets/html/scheme-toggle.html); Quarto's script still runs the schemes.
+.navbar .quarto-navbar-tools .quarto-color-scheme-toggle { display: none; }
+
 // Quarto pads the bar with 1em of the body text; the phone row was fitted to
 // 17px. The footer (components/footer.scss) matches it, so the copyright
 // lines up with the wordmark.

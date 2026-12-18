@@ -1,3 +1,13 @@
+/*-- scss:functions --*/
+
+// A colour token's two values, light and dark: scheme(light, dark). Quarto
+// compiles the theme twice (_quarto.yml); the dark list ends with
+// styles/tokens-dark.scss, which sets $scheme to dark.
+@function scheme($light, $dark) {
+  @if $scheme == dark { @return $dark; }
+  @return $light;
+}
+
 /*-- scss:defaults --*/
 
 // ─────────────────────────────────────────────────────────────
@@ -6,46 +16,56 @@
 // these values directly.
 // ─────────────────────────────────────────────────────────────
 
+// The scheme being compiled: light, unless tokens-dark.scss says dark.
+$scheme: light !default;
+
 // ── Colour ───────────────────────────────────────────────────
 // Atelier: three semantic colours (espresso, terracotta, sage) and two
 // neutrals. Terracotta means "this takes you somewhere"; sage means "this
 // explains in place".
-$greige:   #F5F2EC;   // the page
-$paper:    #FFFFFF;   // cards, the egg
-$espresso: #2B2723;   // headings, ink
-$bodyink:  #57504A;   // body text
-$sage:     #6E8168;
-$terra:    #C4623C;
-$line:     #E5DFD5;   // hairlines
-$mut:      #8C837A;
-$sagetint: #EDEFE8;   // callouts, hover notes
+// Every colour has a light value and a dark one, scheme(light, dark): the
+// site follows the device, and the navbar's switch lets a visitor choose.
+// The dark palette is Miller's, by role (2026-12-17). Contrast notes give the
+// light value on the greige page, then the dark value on the dark page.
+$greige:   scheme(#F5F2EC, #222120);   // the page
+$paper:    scheme(#FFFFFF, #2A2927);   // raised: cards, the egg; in dark the hero too
+$espresso: scheme(#2B2723, #F2E6CC);   // headings, ink
+$bodyink:  scheme(#57504A, #DCCFB3);   // body text
+$sage:     #6E8168;                    // 3.8:1 on the dark page, as a rule
+$terra:    #C4623C;                    // 4.0:1 on the dark page, as a rule
+$line:     scheme(#E5DFD5, #3E3B38);   // hairlines
+$mut:      #8C837A;                    // 4.3:1 on the dark page, as a rule
+$sagetint: scheme(#EDEFE8, #2C3229);   // callouts, hover notes
 
 // Text steps. $mut, $sage and $terra are for rules and borders; small type
-// takes these darker steps of the same hues. Measured on the greige page:
-$mut-text:   #736B63;   // 4.7:1
-$sage-text:  #55684F;   // 5.4:1
-$terra-text: #8A3A1B;   // 7.0:1
+// takes these steps of the same hues, darker in light and lighter in dark:
+$mut-text:   scheme(#736B63, #ACA08B);   // 4.7:1; 6.2:1
+$sage-text:  scheme(#55684F, #B3C7A3);   // 5.4:1; 8.9:1
+$terra-text: scheme(#8A3A1B, #EBA27F);   // 7.0:1; 7.7:1
 
-// Text on the sage tint, where $sage-text falls to 5.2:1: the callouts' and
-// hover notes' body text takes a darker sage (6.5:1), their titles and the
-// callout's toggle a darker one still (7.4:1).
-$sage-ink:        #4A5844;
-$sage-ink-strong: #41503D;
+// Text on the sage tint, where $sage-text falls to 5.2:1 in light: the
+// callouts' and hover notes' body text takes a darker sage (6.5:1), their
+// titles and the callout's toggle a darker one still (7.4:1). In dark, on
+// the tint: 7.3:1 and 8.8:1.
+$sage-ink:        scheme(#4A5844, #B3C7A3);
+$sage-ink-strong: scheme(#41503D, #C9D8BC);
 
-// Two hairlines darker than $line, where a line has to read as an edge:
-$line-strong: #D8D0C4;   // a card's border on hover; a table scrollbar on hover
-$line-button: #C9C1B4;   // the outline of the home hero's quieter button
+// Two hairlines stronger than $line, where a line has to read as an edge:
+$line-strong: scheme(#D8D0C4, #7A7266);   // a card's border on hover; a table scrollbar on hover
+$line-button: scheme(#C9C1B4, #7A7266);   // the outline of the home hero's quieter button (3.4:1 in dark)
 
 // The photograph's credit on the desktop hero, over fog: darker than
 // $bodyink, lighter than $espresso; measured 5.4–8.3:1 across that corner.
-$ink-on-photo: #3F3A34;
+// In dark, over the dark wash, the body text colour.
+$ink-on-photo: scheme(#3F3A34, #DCCFB3);
 
 // The four navbar marks when lit, left to right. Each fill is at least 3:1
-// on the navbar's greige and the white drawing at least 3:1 on its fill.
-$mark-stats:  #EA580C;   // orange
-$mark-camera: #059669;   // green
-$mark-king:   #0284C7;   // blue
-$mark-piano:  #7C3AED;   // purple
+// on the navbar's ground and the white drawing at least 3:1 on its fill. In
+// dark only the purple moves (2.8:1 on the dark page), lighter on its own hue.
+$mark-stats:  #EA580C;                    // orange: 4.5:1 on the dark page
+$mark-camera: #059669;                    // green: 4.3:1
+$mark-king:   #0284C7;                    // blue: 3.9:1
+$mark-piano:  scheme(#7C3AED, #8648FA);   // purple: 3.3:1, its drawing 4.9:1
 $mark-drawing: #FFFFFF;  // the drawing on a lit mark, white whatever the paper
 
 // The paper's grain: a 2.2% fractal-noise overlay on the greige. This is the

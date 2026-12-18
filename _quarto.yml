@@ -96,26 +96,53 @@ format:
     # (navbar, tables, buttons, title-block, about…): Quarto puts these
     # folders on Sass's load path, and Bootstrap's own `@import "navbar"` then
     # picks up ours instead of its own.
+    # Two stylesheets from one theme: the site follows the device's scheme,
+    # light or dark, and the navbar's switch lets a visitor choose the other.
+    # The dark list is the light list with styles/tokens-dark.scss at the
+    # end; keep the two lists the same otherwise.
     theme:
-      - styles/tokens.scss
-      - styles/base.scss
-      - styles/components/navbar-marks.scss
-      - styles/components/egg.scss
-      - styles/components/article-header.scss
-      - styles/components/figures.scss
-      - styles/components/lightbox.scss
-      - styles/components/article-tables.scss
-      - styles/components/callouts.scss
-      - styles/components/footnotes.scss
-      - styles/components/toc.scss
-      - styles/components/action-buttons.scss
-      - styles/components/footer.scss
-      - styles/components/cards.scss
-      - styles/components/filter-bar.scss
-      - styles/pages/home-page.scss
-      - styles/pages/about-page.scss
-      - styles/pages/photography-page.scss
-      - styles/quarto-overrides.scss
+      light:
+        - styles/tokens.scss
+        - styles/base.scss
+        - styles/components/navbar-marks.scss
+        - styles/components/egg.scss
+        - styles/components/article-header.scss
+        - styles/components/figures.scss
+        - styles/components/lightbox.scss
+        - styles/components/article-tables.scss
+        - styles/components/callouts.scss
+        - styles/components/footnotes.scss
+        - styles/components/toc.scss
+        - styles/components/action-buttons.scss
+        - styles/components/footer.scss
+        - styles/components/cards.scss
+        - styles/components/filter-bar.scss
+        - styles/pages/home-page.scss
+        - styles/pages/about-page.scss
+        - styles/pages/photography-page.scss
+        - styles/quarto-overrides.scss
+      dark:
+        - styles/tokens.scss
+        - styles/base.scss
+        - styles/components/navbar-marks.scss
+        - styles/components/egg.scss
+        - styles/components/article-header.scss
+        - styles/components/figures.scss
+        - styles/components/lightbox.scss
+        - styles/components/article-tables.scss
+        - styles/components/callouts.scss
+        - styles/components/footnotes.scss
+        - styles/components/toc.scss
+        - styles/components/action-buttons.scss
+        - styles/components/footer.scss
+        - styles/components/cards.scss
+        - styles/components/filter-bar.scss
+        - styles/pages/home-page.scss
+        - styles/pages/about-page.scss
+        - styles/pages/photography-page.scss
+        - styles/quarto-overrides.scss
+        - styles/tokens-dark.scss
+    respect-user-color-scheme: true
     toc: true
     code-fold: true
     include-in-header: assets/html/fonts.html

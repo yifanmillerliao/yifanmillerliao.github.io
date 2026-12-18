@@ -541,6 +541,17 @@ const OPEN = {
     if (!input) return false; input.focus(); return true; })()`,
 };
 
+// The theme's two lists in _quarto.yml: the dark one must be the light one
+// with styles/tokens-dark.scss at the end.
+function themeLists() {
+  const y = fs.readFileSync(path.join(ROOT, '_quarto.yml'), 'utf8');
+  const grab = (name) => { const m = y.match(new RegExp(`\\n {6}${name}:\\n((?: {8}- [^\\n]+\\n)+)`)); return m ? m[1].trim().split('\n').map((l) => l.replace(/^\s*-\s*/, '').trim()) : null; };
+  const light = grab('light'), dark = grab('dark');
+  if (!light || !dark) return { ok: true, desc: 'one theme (no light and dark lists)' };
+  const ok = dark.length === light.length + 1 && dark[dark.length - 1] === 'styles/tokens-dark.scss' && light.every((f, i) => f === dark[i]);
+  return { ok, desc: ok ? `dark = light + styles/tokens-dark.scss (${light.length} files)` : `the dark list is not the light list plus styles/tokens-dark.scss at the end: light ${light.join(' ')} | dark ${dark.join(' ')}` };
+}
+
 // ── run ────────────────────────────────────────────────────────
 const findPages =(dir, rel = '') => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
   const r = path.posix.join(rel, e.name);
@@ -895,12 +906,14 @@ async function main() {
   say(`  container-query widths: ${st.containers.length} — ${st.containers.join(', ')}`);
   if (st.markupColours.length) say(`  colour literals in markup and scripts: ${st.markupColours.map(([f, n]) => `${f} ${n}`).join(', ')}`);
   say(`  script lines (non-blank): ${st.js.reduce((n, [, c]) => n + c, 0)} — ${st.js.map(([f, n]) => `${f} ${n}`).join(', ')}`);
+  const tl = themeLists();
+  say(`  theme lists: ${tl.ok ? '' : '!! '}${tl.desc}`);
 
   const report = L.join('\n').replaceAll(path.relative(ROOT, RUN_DIR), path.relative(ROOT, FINAL_DIR));
   fs.writeFileSync(path.join(RUN_DIR, 'report.txt'), report + '\n');
   fs.rmSync(FINAL_DIR, { recursive: true, force: true }); fs.renameSync(RUN_DIR, FINAL_DIR);
   console.log(report);
-  const failed = (!SAVE && (results.some((r) => r.diff) || newPages.length || gonePages.length)) || clashCount || over.length || (!SAVE && (fresh.length || freshG.length)) || errors.length || fontWarnings.size;
+  const failed = (!SAVE && (results.some((r) => r.diff) || newPages.length || gonePages.length)) || clashCount || over.length || (!SAVE && (fresh.length || freshG.length)) || errors.length || fontWarnings.size || !themeLists().ok;
   process.exit(failed ? 1 : 0);
 }
 

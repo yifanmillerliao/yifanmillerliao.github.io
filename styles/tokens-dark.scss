@@ -1,0 +1,7 @@
+/*-- scss:defaults --*/
+
+// The dark stylesheet: the same theme as the light one, compiled with
+// $scheme set to dark, so every colour token in tokens.scss takes its dark
+// value. Only the dark list in _quarto.yml names this file, and it comes last
+// there: Quarto reads the later files' defaults first.
+$scheme: dark;
