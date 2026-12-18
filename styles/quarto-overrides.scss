@@ -183,6 +183,13 @@ div.callout {
 div.callout.callout-style-default > .callout-header {
   align-items: baseline !important;  // Quarto's (0,4,0) align-items: center
 }
+// The body, set clear of the badge and level with the title. The body's
+// element is both .callout-body-container and .callout-body, and Quarto pads
+// .callout-body half an em at each side with a (0,3,0) selector, which beat
+// the (0,2,1) one in callouts.scss: the body stood at the badge's left edge.
+div.callout.callout-style-default .callout-body-container {
+  padding: 0 $space-24 $space-18 ($space-24 + $callout-badge + $space-10);
+}
 
 // ── Footnotes ────────────────────────────────────────────────
 // Quarto fades the appendix headings and every child of its sections to .9,

@@ -446,7 +446,8 @@ function stats(rules) {
 // baseline like a page, text contrast included.
 //   - hover: a real pointer over the part;
 //   - focus: keyboard focus, forced, so it shows the :focus-visible look;
-//   - lit: all four marks pressed, without opening the egg.
+//   - lit: all four marks pressed, without opening the egg;
+//   - open: a closed callout opened by its header.
 // Graphics that carry meaning without words (a mark's box and drawing, an
 // icon, a quiet button's outline, a focus ring, the current page's rule) are
 // measured by what they add: each is hidden, captured again, and its pixels
@@ -482,6 +483,8 @@ const STATES = [
   // Hovering a term or a note's number opens its note.
   { page: ARTICLE, name: 'term', sel: '.term-hover', states: ['base', 'hover'], popup: true, graphics: [['dotted rule', null, 'text-decoration-color: transparent']] },
   { page: ARTICLE, name: 'note-number', sel: 'a.footnote-ref', states: ['hover', 'focus'], popup: true },
+  // A callout opened (they start closed).
+  { page: ARTICLE, name: 'callout', sel: 'div.callout', states: ['open'] },
 ];
 // Overlays, captured as the screen; `root` is what their text is read from.
 const OVERLAYS = [
@@ -755,6 +758,10 @@ async function main() {
               const { nodeId } = await b.s('DOM.querySelector', { nodeId: root.nodeId, selector: '[data-check]' });
               forced = nodeId; await b.s('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['focus', 'focus-visible'] });
               await b.evaluate(settle(60));
+            } else if (state === 'open') {
+              await b.evaluate(`(async () => { const h = document.querySelector('[data-check] .callout-header'); if (h) h.click();
+                for (let i = 0; i < 40 && !document.querySelector('[data-check] .callout-collapse.show'); i++) await new Promise((r) => setTimeout(r, 25));
+                await ${settle(60)}; })()`);
             } else if (state === 'lit') {
               await b.evaluate(`(() => { document.querySelectorAll('.brand-mark').forEach((m) => m.setAttribute('aria-pressed', 'true')); return ${settle(60)}; })()`);
             }

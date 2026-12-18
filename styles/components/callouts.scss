@@ -39,9 +39,9 @@ div.callout.callout-style-default > .callout-header::before {
   margin-right: $space-10;
   align-self: center;
 }
-// The body text is set clear of the badge, level with the title.
+// The body text is set clear of the badge, level with the title: its
+// padding is in quarto-overrides.scss, against Quarto's.
 div.callout .callout-body-container {
-  padding: 0 $space-24 $space-18 ($space-24 + $callout-badge + $space-10);
   p { font-size: $text-body-sm; color: $sage-ink; margin-bottom: $space-13; }
   p:last-child { margin-bottom: $space-2; }
 }
