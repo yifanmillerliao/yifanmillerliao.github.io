@@ -13,7 +13,8 @@
     font-size: $text-caption;
     border-left: 1px solid var(--line);
     padding-left: $space-12;
-    &:hover { color: var(--ink); }
+    // A hovered entry: the terracotta text step (quarto-overrides.scss,
+    // against Quarto's !important).
     &.active { color: var(--terra-text); border-left: 2px solid var(--terra); font-weight: 600; }
   }
 }

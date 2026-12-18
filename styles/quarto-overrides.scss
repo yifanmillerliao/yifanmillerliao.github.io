@@ -205,11 +205,13 @@ div.callout.callout-style-default > .callout-header {
 }
 
 .sidebar nav[role="doc-toc"] > ul a.active { border-left-color: var(--terra); }
-// Quarto colours the active entry $terra `!important` through its link
-// colour; the same selectors move it to the terracotta text step. The hover
-// rule beside it is left alone.
+// Quarto colours the active entry and a hovered one $terra `!important`
+// through its link colour (3.6:1 on the page); the same selectors move both
+// to the terracotta text step.
 .sidebar nav[role="doc-toc"] ul > li > a.active,
-.sidebar nav[role="doc-toc"] ul > li > ul > li > a.active {
+.sidebar nav[role="doc-toc"] ul > li > ul > li > a.active,
+.sidebar nav[role="doc-toc"] ul > li > a:hover,
+.sidebar nav[role="doc-toc"] ul > li > ul > li > a:hover {
   color: var(--terra-text) !important;  // Quarto's is !important
 }
 
