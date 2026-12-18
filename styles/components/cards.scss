@@ -58,6 +58,11 @@
   border-bottom: 0;
   height: 100%;
 }
+// In dark the covers, drawn on the light page colour, are dimmed like the
+// figures (tokens.scss).
+@if $scheme == dark {
+  .quarto-listing .thumbnail-image { filter: brightness($figure-dim); }
+}
 .quarto-listing .thumbnail-image {
   width: 100%;
   min-height: 200px;
