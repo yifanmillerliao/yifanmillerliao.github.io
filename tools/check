@@ -12,6 +12,9 @@
 #                              replaces that scheme's half of the baseline
 #   tools/check --pages index,about --widths 1280,390    a quicker, partial run
 #
+# The web fonts come from a saved copy in _check/fonts/, made on the first run, so
+# every run draws the same glyphs; delete it to fetch the fonts afresh.
+#
 # Baselines and the last run's captures and diff images live in _check/, which
 # is local-only (CHECK_STORE=<folder> keeps them elsewhere; tools/release.sh
 # uses it to compare a worktree's build with this folder's baseline). Needs Node 22 or later and Google Chrome (set CHROME to use

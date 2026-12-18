@@ -20,12 +20,18 @@
 // figures: stylesheet lines, breakpoints, !important, colour literals outside
 // the tokens file, and script lines.
 //
+// The three web fonts, which the site loads from Google Fonts, are served
+// from a saved copy in the store (fonts/; the first run saves them), so every
+// run draws the same glyphs whatever the network or Google's servers hand out.
+// Delete that folder to fetch them afresh, then look at what changed.
+//
 // Captures are taken with transitions off, the paper texture off wherever it
 // is drawn (it is noise, and it is what makes screenshots large), the navbar unpinned so it scrolls
 // with the page, and the footer's "Updated" date blanked, so that two runs of
 // the same site give the same pixels.
 
 import { spawn, execFileSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
@@ -194,6 +200,32 @@ async function launchChrome() {
   const setScheme = (scheme) => s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'no-preference' }] });
   await setScheme('light');
   const on = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
+  // Google Fonts, from the saved copy (see the top of this file).
+  const FONT_DIR = path.join(STORE, 'fonts'), fonts = { served: 0, saved: 0, errors: [] };
+  await s('Fetch.enable', { patterns: [{ urlPattern: 'https://fonts.googleapis.com/*' }, { urlPattern: 'https://fonts.gstatic.com/*' }] });
+  on(async (m) => {
+    if (m.method !== 'Fetch.requestPaused' || m.sessionId !== sessionId) return;
+    const { requestId, request } = m.params;
+    try {
+      const file = path.join(FONT_DIR, crypto.createHash('sha1').update(request.url).digest('hex'));
+      let body, type;
+      if (fs.existsSync(file)) {
+        body = fs.readFileSync(file); type = JSON.parse(fs.readFileSync(file + '.json', 'utf8')).type; fonts.served++;
+      } else {
+        // The stylesheet Google returns depends on the browser asking, so ask as it does.
+        const r = await fetch(request.url, { headers: { 'User-Agent': request.headers['User-Agent'] || '' } });
+        if (!r.ok) throw new Error(`${r.status} ${request.url}`);
+        body = Buffer.from(await r.arrayBuffer()); type = r.headers.get('content-type') || 'application/octet-stream';
+        fs.mkdirSync(FONT_DIR, { recursive: true });
+        fs.writeFileSync(file, body); fs.writeFileSync(file + '.json', JSON.stringify({ url: request.url, type, saved: new Date().toISOString() }));
+        fonts.saved++;
+      }
+      await s('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: type }, { name: 'Access-Control-Allow-Origin', value: '*' }], body: body.toString('base64') });
+    } catch (e) {
+      fonts.errors.push(e.message.slice(0, 160));
+      await s('Fetch.continueRequest', { requestId }).catch(() => {});
+    }
+  });
   const evaluate = async (expr) => { const r = await s('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error('page: ' + JSON.stringify(r.exceptionDetails).slice(0, 300)); return r.result.value; };
   const navigate = async (url) => {
     const loaded = new Promise((res, rej) => { const t = setTimeout(() => { off(); rej(new Error('load timeout: ' + url)); }, 60000); const off = on((m) => { if (m.method === 'Page.loadEventFired' && m.sessionId === sessionId) { clearTimeout(t); off(); res(); } }); });
@@ -201,7 +233,7 @@ async function launchChrome() {
   };
   const shot = async (clip) => decodePNG(Buffer.from((await s('Page.captureScreenshot', { format: 'png', fromSurface: true, captureBeyondViewport: false, clip: { ...clip, scale: 1 } })).data, 'base64'));
   const close = async () => { try { await Promise.race([send('Browser.close'), new Promise((r) => setTimeout(r, 3000))]); } catch {} try { proc.kill(); } catch {} try { fs.rmSync(dir, { recursive: true, force: true }); } catch {} };
-  return { s, on, evaluate, navigate, shot, close, sessionId, setScheme };
+  return { s, on, evaluate, navigate, shot, close, sessionId, setScheme, fonts };
 }
 
 // ── in the page ────────────────────────────────────────────────
@@ -858,6 +890,8 @@ async function main() {
   const where = (r) => `${r.key} @${r.w}${r.scheme === 'dark' ? ' dark' : ''}`;
   say(`tools/check ${SAVE ? `(saving the baseline${SCHEMES.length === 1 ? `, ${SCHEMES[0]} only` : ''})` : `against the baseline from ${baseMeta.commit}, ${baseMeta.when.slice(0, 16).replace('T', ' ')} UTC`} — ${meta.commit} — ${SCHEMES.join(' and ')}`);
   if (fontWarnings.size) say(`!! web fonts failed to load: ${[...fontWarnings].join(', ')}; the pixels are not comparable`);
+  say(`fonts: from the saved copy in ${path.relative(ROOT, path.join(STORE, 'fonts')) || 'fonts'}/ (${b.fonts.served} requests served${b.fonts.saved ? `, ${b.fonts.saved} files fetched and saved this run` : ''})`);
+  for (const e of [...new Set(b.fonts.errors)].slice(0, 5)) say(`!! font not served from the copy: ${e}`);
   const ws = viewports.map(([w]) => w);
   if (!SAVE) {
     for (const scheme of uncompared) { say(''); say(`${scheme}: the baseline has no ${scheme} captures, so ${scheme} pixels and CSS are not compared`); }
@@ -948,7 +982,7 @@ async function main() {
   fs.writeFileSync(path.join(RUN_DIR, 'report.txt'), report + '\n');
   fs.rmSync(FINAL_DIR, { recursive: true, force: true }); fs.renameSync(RUN_DIR, FINAL_DIR);
   console.log(report);
-  const failed = (!SAVE && (results.some((r) => r.diff) || newPages.length || gonePages.length)) || clashCount || over.length || (!SAVE && (fresh.length || freshG.length)) || errors.length || fontWarnings.size || !themeLists().ok || switchTest.length;
+  const failed = (!SAVE && (results.some((r) => r.diff) || newPages.length || gonePages.length)) || clashCount || over.length || (!SAVE && (fresh.length || freshG.length)) || errors.length || fontWarnings.size || b.fonts.errors.length || !themeLists().ok || switchTest.length;
   process.exit(failed ? 1 : 0);
 }
 

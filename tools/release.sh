@@ -17,7 +17,8 @@
 #      main contains origin/main, so the push is a fast-forward;
 #   2. Quarto is the pinned version, and _quarto.yml pins the same one;
 #   3. the worktree renders, and the build holds no originals or archives;
-#   4. tools/check passes against the baseline (about five minutes);
+#   4. tools/check passes against the baseline, both colour schemes, and the
+#      baseline has both (about fifteen minutes);
 #   5. the pre-release audit passes (tools/local/audit.py, kept out of the
 #      repository);
 #   6. it lists what will change on the live site, and asks.
@@ -116,7 +117,7 @@ originals=$(cd "$work/site/_site" && find . -type f \( -path './photos-source/*'
 
 # ── 4. tools/check ───────────────────────────────────────────────
 step "4. tools/check against this folder's baseline"
-echo "   running (about five minutes; progress in $logs/check.log)"
+echo "   running, light and dark (about fifteen minutes; progress in $logs/check.log)"
 if CHECK_STORE="$REPO/_check" "$work/site/tools/check" --no-render >"$logs/check.log" 2>&1; then
   check_ok=1
 else
@@ -130,6 +131,11 @@ else
   tail -20 "$logs/check.log" | sed 's/^/   /'
 fi
 (( check_ok )) || stop "tools/check found differences from the baseline (_check/last/report.txt; diff images in _check/last/diff/)"
+# A scheme the baseline lacks is reported, not failed, by tools/check; a
+# release needs both compared.
+if grep -q 'the baseline has no .* captures' "$logs/check.log"; then
+  stop "the baseline lacks a colour scheme, so the release build was not compared in it"
+fi
 
 # ── 5. audit ─────────────────────────────────────────────────────
 step "5. audit"
