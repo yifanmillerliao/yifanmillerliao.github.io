@@ -236,11 +236,14 @@ div.callout.callout-style-default .callout-body-container {
 }
 // Quarto's own rule for the card chips is (0,3,0): it sets them at .65em and
 // capitalises them, so the size and case above never applied (nor the rest of
-// the rule: the chips keep Quarto's grey, corners and padding). The same
-// selector undoes only the size and the case.
+// the rule: the chips keep Quarto's corners and padding, and in light its
+// grey). The same selector undoes the size and the case; in dark, where
+// Quarto's fixed grey (#6c757d) is 3.1:1 on the card, the chips take the
+// warm grey text step (5.6:1).
 .quarto-grid-item .listing-categories .listing-category {
   font-size: $label-xs;
   text-transform: lowercase;
+  @if $scheme == dark { color: var(--mut-text); }
 }
 
 // The end of the site's own rules, for tools/check.
