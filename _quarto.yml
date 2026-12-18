@@ -105,6 +105,7 @@ format:
         - styles/tokens.scss
         - styles/base.scss
         - styles/components/navbar-marks.scss
+        - styles/components/scheme-toggle.scss
         - styles/components/egg.scss
         - styles/components/article-header.scss
         - styles/components/figures.scss
@@ -125,6 +126,7 @@ format:
         - styles/tokens.scss
         - styles/base.scss
         - styles/components/navbar-marks.scss
+        - styles/components/scheme-toggle.scss
         - styles/components/egg.scss
         - styles/components/article-header.scss
         - styles/components/figures.scss
@@ -151,6 +153,7 @@ format:
     # One script per feature, each removable on its own.
     include-after-body:
       - assets/html/marks-egg.html
+      - assets/html/scheme-toggle.html
       - assets/html/figure-labels.html
       - assets/html/glossary-hover.html
     # Scoped to html deliberately: the caption LaTeX package rejects an em-dash

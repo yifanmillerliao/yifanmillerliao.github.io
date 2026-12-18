@@ -48,6 +48,11 @@
   // Collapsed, the row shares the bar with the toggle (34px and its .5em
   // margin) and the search button (40px), not the 115px Quarto allows for.
   .navbar .navbar-container > .navbar-brand-container { max-width: calc(100% - 85px); }
+  // Quarto gives the bar's free space to the search button's left margin,
+  // which would leave the light/dark switch (in the tools, just before
+  // search) against the marks. The space goes before the tools instead.
+  .navbar .quarto-navbar-tools { margin-left: auto; }
+  .navbar #quarto-search { margin-left: 0; }
 }
 
 // The phone tiers (components/navbar-marks.scss) tighten Quarto's widths

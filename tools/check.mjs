@@ -466,11 +466,13 @@ const STATES = [
   { page: 'index', name: 'marks', sel: '.brand-marks', states: ['lit'], graphics: [['lit box', '.brand-mark', 'background-color: transparent; border-color: transparent'], ['lit drawing', '.brand-mark svg', 'visibility: hidden']] },
   { page: 'index', name: 'search', sel: '#quarto-search .aa-DetachedSearchButton', states: ['base', 'hover', 'focus'], graphics: [ICON('svg')] },
   { page: 'index', name: 'menu-button', sel: '.navbar-toggler', states: ['base', 'focus'], graphics: [ICON('.navbar-toggler-icon')] },
+  { page: 'index', name: 'switch', sel: '.quarto-navbar-tools .scheme-toggle', states: ['base', 'hover', 'focus'], graphics: [ICON('svg')] },
   { page: 'index', name: 'button', sel: '.cta:not(.cta--quiet)', states: ['base', 'hover', 'focus'] },
   { page: 'index', name: 'button-quiet', sel: '.cta--quiet', states: ['base', 'hover', 'focus'], graphics: [['outline', null, 'border-color: transparent', ['base']]] },
   // In the opened menu below the navbar's breakpoint.
   { page: 'index', name: 'nav-link', sel: '.navbar .nav-link:not(.active)', states: ['hover', 'focus'], menu: true },
   { page: 'index', name: 'nav-current', sel: '.navbar .nav-link.active', states: ['base'], menu: true, graphics: [['current rule', null, 'box-shadow: none']] },
+  { page: 'index', name: 'switch-in-menu', sel: '.scheme-item .scheme-toggle', states: ['base', 'hover', 'focus'], menu: true, graphics: [ICON('svg')] },
   { page: 'index', name: 'egg-close', sel: 'dialog.egg .egg__close', states: ['base', 'hover', 'focus'], egg: true, graphics: [ICON('svg')] },
   { page: 'projects', name: 'card', sel: '.quarto-grid-link', states: ['hover', 'focus'] },
   { page: 'projects', name: 'chip', sel: '.project-filter-button:not(.active)', states: ['base', 'hover', 'focus'] },
@@ -789,6 +791,28 @@ async function main() {
       }
     }
   }
+  // The light/dark switch (assets/html/scheme-toggle.html), which works
+  // Quarto's own: it flips the scheme, remembers a choice against the device,
+  // forgets one that matches it, and the site then follows the device again.
+  const switchTest = [];
+  if (statePages('index')) {
+    current = 'the light/dark switch';
+    await b.s('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+    await b.setScheme('light');
+    await b.navigate(`${BASE}/${statePages('index')}`);
+    const look = `({ dark: document.body.classList.contains('quarto-dark'), stored: localStorage.getItem('quarto-color-scheme'), label: (document.querySelector('.quarto-navbar-tools .scheme-toggle') || { getAttribute: () => null }).getAttribute('aria-label') })`;
+    const click = `(async () => { const s = document.querySelector('.quarto-navbar-tools .scheme-toggle'); if (s) s.click(); await new Promise((r) => setTimeout(r, 100)); return ${look}; })()`;
+    const expect = (what, got, want) => { if (Object.keys(want).some((k) => got[k] !== want[k])) switchTest.push(`${what}: ${JSON.stringify(got)}`); };
+    await b.evaluate('localStorage.clear()');
+    expect('light device, first visit', await b.evaluate(look), { dark: false, stored: null, label: 'Dark mode' });
+    expect('click: dark, remembered', await b.evaluate(click), { dark: true, stored: 'alternate', label: 'Light mode' });
+    await b.navigate(`${BASE}/${statePages('index')}`);
+    expect('reload: still dark', await b.evaluate(look), { dark: true, stored: 'alternate' });
+    expect('click: light, the device\'s, forgotten', await b.evaluate(click), { dark: false, stored: null, label: 'Dark mode' });
+    await b.setScheme('dark'); await b.evaluate(settle(100));
+    expect('device turns dark: followed', await b.evaluate(look), { dark: true, stored: null, label: 'Light mode' });
+    await b.evaluate('localStorage.clear()');
+  }
   await b.close(); server.close();
 
   // CSS: each scheme's own rules against the baseline's
@@ -896,6 +920,10 @@ async function main() {
     say(''); say(`site selectors that matched nothing in any capture: ${unused.length}`);
     for (const u of [...new Set(unused)]) say(`  ${u}`);
   }
+  if (statePages('index')) {
+    say(''); say(switchTest.length ? 'the light/dark switch' : 'the light/dark switch: flips, remembers, forgets a choice that matches the device, then follows the device');
+    for (const f of switchTest) say(`  ${f}`);
+  }
   say(''); say(errors.length ? 'script errors' : 'script errors: none');
   for (const e of [...new Set(errors)].slice(0, 20)) say(`  ${e}`);
   say(''); say('figures');
@@ -913,7 +941,7 @@ async function main() {
   fs.writeFileSync(path.join(RUN_DIR, 'report.txt'), report + '\n');
   fs.rmSync(FINAL_DIR, { recursive: true, force: true }); fs.renameSync(RUN_DIR, FINAL_DIR);
   console.log(report);
-  const failed = (!SAVE && (results.some((r) => r.diff) || newPages.length || gonePages.length)) || clashCount || over.length || (!SAVE && (fresh.length || freshG.length)) || errors.length || fontWarnings.size || !themeLists().ok;
+  const failed = (!SAVE && (results.some((r) => r.diff) || newPages.length || gonePages.length)) || clashCount || over.length || (!SAVE && (fresh.length || freshG.length)) || errors.length || fontWarnings.size || !themeLists().ok || switchTest.length;
   process.exit(failed ? 1 : 0);
 }
 

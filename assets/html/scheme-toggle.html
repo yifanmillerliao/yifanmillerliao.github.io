@@ -1,0 +1,86 @@
+<script>
+/*
+ * The light/dark switch. The site follows the device's scheme (Quarto's light
+ * and dark themes with respect-user-color-scheme, _quarto.yml); this lets a
+ * visitor keep the other one. It works Quarto's own switch,
+ * window.quartoToggleColorScheme (Quarto 1.9.38; re-check after an upgrade),
+ * and corrects what Quarto remembers: a choice that matches the device is
+ * forgotten, so from then on the site follows the device again. Quarto's own
+ * toggle is hidden (styles/quarto-overrides.scss); this one's look is in
+ * styles/components/scheme-toggle.scss.
+ * Two copies of one button: an icon beside search, and the last item of the
+ * opened menu on phones, where the navbar's row has no room for it.
+ */
+(function () {
+  var KEY = "quarto-color-scheme";   // Quarto's: "alternate" is dark, "default" light
+  var device = window.matchMedia("(prefers-color-scheme: dark)");
+  var ICONS = {
+    // Shown in light: the switch to dark.
+    moon: '<path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z"/>',
+    // Shown in dark: the switch to light.
+    sun: '<circle cx="12" cy="12" r="3.9"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5 7 7M17 17l1.5 1.5M5.5 18.5 7 17M17 7l1.5-1.5"/>'
+  };
+  function isDark() { return document.body.classList.contains("quarto-dark"); }
+  function icon(name) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" ' +
+      'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONS[name] + "</g></svg>";
+  }
+
+  function flip() {
+    var toDark = !isDark();
+    try {
+      // Quarto flips from what it remembers, which can be stale; tell it
+      // what is showing, let it flip and save, then forget the choice if it
+      // is what the device would show anyway.
+      if (location.protocol !== "file:") localStorage.setItem(KEY, toDark ? "default" : "alternate");
+      window.quartoToggleColorScheme();
+      if (location.protocol !== "file:" && toDark === device.matches) localStorage.removeItem(KEY);
+    } catch (e) {
+      if (typeof window.quartoToggleColorScheme === "function") window.quartoToggleColorScheme();
+    }
+  }
+
+  var buttons = [];
+  function show() {
+    var dark = isDark(), label = dark ? "Light mode" : "Dark mode";
+    buttons.forEach(function (b) {
+      b.innerHTML = icon(dark ? "sun" : "moon") + (b.dataset.text ? '<span class="menu-text">' + label + "</span>" : "");
+      b.setAttribute("aria-label", label);
+      if (!b.dataset.text) b.title = label;
+    });
+  }
+
+  function add() {
+    var tools = document.querySelector(".navbar .quarto-navbar-tools");
+    var menu = document.querySelector(".navbar .navbar-nav");
+    if (!tools || typeof window.quartoToggleColorScheme !== "function" || document.querySelector(".scheme-toggle")) return;
+    var bar = document.createElement("button");
+    bar.type = "button";
+    bar.className = "scheme-toggle";
+    tools.insertBefore(bar, tools.firstChild);
+    buttons.push(bar);
+    if (menu) {
+      var li = document.createElement("li");
+      li.className = "nav-item scheme-item";
+      var item = document.createElement("button");
+      item.type = "button";
+      item.className = "nav-link scheme-toggle";
+      item.dataset.text = "1";
+      li.appendChild(item);
+      menu.appendChild(li);
+      buttons.push(item);
+    }
+    buttons.forEach(function (b) { b.addEventListener("click", flip); });
+    show();
+    // Whatever changes the scheme (this switch, or the device while nothing
+    // is remembered), Quarto sets it on the body's class.
+    new MutationObserver(show).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", add);
+  } else {
+    add();
+  }
+})();
+</script>

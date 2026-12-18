@@ -1,0 +1,51 @@
+/*-- scss:rules --*/
+
+// ── The light/dark switch ────────────────────────────────────
+// One button in two places (assets/html/scheme-toggle.html): an icon beside
+// the search button, and the last item of the opened menu where the navbar's
+// row has no room for the icon. Drawn like the search icon: the body colour,
+// the ink on hover, at the same weight.
+.navbar .quarto-navbar-tools .scheme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-btn);
+  background: transparent;
+  color: var(--body);
+  cursor: pointer;
+  svg { width: 22px; height: 22px; display: block; }
+  &:hover { color: var(--ink); }
+  &:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
+}
+// Collapsed, the gap before search is the switch's (from 992 up it is
+// Quarto's, on search), so the row loses nothing where the switch is hidden.
+@include below($bp-nav) {
+  .navbar .quarto-navbar-tools .scheme-toggle { margin-right: $space-4; }
+}
+// In the menu: a menu item, its icon at the marks' size before the words.
+.navbar .scheme-item { display: none; }
+.navbar .scheme-item .scheme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-8;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  svg { width: 17px; height: 17px; display: block; flex: none; }
+  &:focus-visible { outline: 2px solid var(--terra); outline-offset: 2px; }
+}
+// The row needs a bar of 409px beside the search button (navbar-marks.scss);
+// the switch and its 4px gap take 36px more. Below that, it moves into the
+// menu, so the row never wraps.
+$navbar-switch-min: 445px;
+@container navbar (width < #{$navbar-switch-min}) {
+  .navbar .quarto-navbar-tools .scheme-toggle { display: none; }
+  .navbar .scheme-item { display: list-item; }
+}
