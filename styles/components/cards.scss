@@ -1,9 +1,14 @@
 /*-- scss:rules --*/
 
 // ── Project listing ──────────────────────────────────────────
-// The only cards on the site. Card = grouping semantics, not decoration.
-// Every project is a feature card: one column of full-width cards, image
-// left, copy right, so every cover gets the box it is authored for (1.32).
+// The only cards on the site, the same on the home page and the Projects
+// page. Card = grouping semantics, not decoration.
+//   - desktop, 1160 and up: one column of full-width cards, image left, copy
+//     right, so every cover gets the box it is authored for (1.32);
+//   - narrow desktop, 861–1159: two columns, each card the cover on top at
+//     its own shape, then title, subtitle, description and tags;
+//   - tablet, 600–860: two columns, compact: no description;
+//   - phone, below 600: one column, compact.
 .quarto-listing .list.grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -124,15 +129,38 @@
 // Chips stay visible inside cards but are not interactive (filtering lives in the bar)
 .quarto-grid-item .listing-category { cursor: default; user-select: none; }
 
-// Cards stack, image on top, below 1140px, which is their own number, not the hero's.
-// Side by side, a card is as tall as its copy, and below 1140 the copy
-// outgrows the 1.32 covers, so `cover` starts cutting their sides. The
-// lichess board sits flush to the left edge, where any side crop shows.
-@include below($bp-cards) {
-  .quarto-listing .quarto-grid-item { grid-template-columns: 1fr; }
+// Below the desktop tier a card stacks, the cover on top at its own shape:
+// side by side, a card is as tall as its copy, and below 1160 the copy
+// outgrows the covers' 1.32, so `cover` would cut their sides, and the
+// lichess board sits flush to the left edge, where any crop shows. The
+// cover's height is Quarto's (image-height in the listing) until
+// quarto-overrides.scss lets it follow the width.
+@include below($bp-desktop) {
+  .quarto-listing .quarto-grid-item {
+    grid-template-columns: 1fr;
+    align-content: start;
+  }
   .quarto-listing .card-img-top {
+    height: auto;
     border-right: 0;
     border-bottom: 1px solid var(--line);
   }
+  .quarto-listing .thumbnail-image { min-height: 0; }
   .quarto-listing .card-title { font-size: $text-card-title-narrow; }
+}
+// Two columns from 600 to 1159.
+@include between($bp-phone, $bp-desktop) {
+  .quarto-listing .list.grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $space-24;
+  }
+}
+// Compact below 861: cover, title, subtitle and tags; the description waits
+// on the project's page. The tags wrap, a long one within itself if it is
+// wider than the card.
+@include below($bp-narrow) {
+  .quarto-listing .listing-description { display: none; }
+  .quarto-listing .card-body { padding: $space-20 $space-20 $space-22; }
+  .quarto-listing .listing-subtitle { margin-bottom: 0; }
+  .quarto-listing .listing-category { max-width: 100%; }
 }

@@ -52,6 +52,13 @@
   .page-layout-full > main.content.column-page { grid-column: screen-start / screen-end; }
 }
 
+// A stacked project card's cover follows the card's width at its own shape
+// (components/cards.scss). Quarto writes the listing's image-height onto the
+// image as an inline style, which only !important outranks.
+@include below($bp-desktop) {
+  .quarto-listing .thumbnail-image { height: auto !important; }   // Quarto's inline style="height: 240px"
+}
+
 @include below($bp-nav) {
   // Collapsed, the row shares the bar with the toggle (34px and its .5em
   // margin) and the search button (40px), not the 115px Quarto allows for.

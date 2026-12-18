@@ -91,6 +91,25 @@
 
     const buttons = [];
 
+    /*
+     * On a phone the bar is one row that scrolls sideways under a fade at
+     * its right edge (filter-bar.scss). A chosen or focused chip scrolls
+     * fully into view, clear of the fade; only the bar scrolls, never the
+     * page.
+     */
+    function reveal(button) {
+      if (filterBar.scrollWidth <= filterBar.clientWidth) return;
+      const style = getComputedStyle(filterBar);
+      const bar = filterBar.getBoundingClientRect();
+      const chip = button.getBoundingClientRect();
+      const start = bar.left + (parseFloat(style.scrollPaddingLeft) || 0);
+      const end = bar.right - (parseFloat(style.scrollPaddingRight) || 0);
+      const delta = chip.left < start ? chip.left - start : chip.right > end ? chip.right - end : 0;
+      if (!delta) return;
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      filterBar.scrollBy({ left: delta, behavior: still ? "auto" : "smooth" });
+    }
+
     function applyFilter(selectedCategory) {
       projectItems.forEach(function (item) {
         const shouldShow =
@@ -140,12 +159,21 @@
         "click",
         function () {
           applyFilter(value);
+          reveal(button);
         }
       );
 
       buttons.push(button);
       filterBar.appendChild(button);
     }
+
+    /*
+     * A chip reached by Tab comes clear of the fade too: the browser only
+     * scrolls a focused element that is entirely out of view.
+     */
+    filterBar.addEventListener("focusin", function (event) {
+      if (event.target.classList.contains("project-filter-button")) reveal(event.target);
+    });
 
     /*
      * All always appears first.

@@ -133,6 +133,11 @@ $photo-kicker: #3D4A37;   // the kicker, on the lifted fog: 5.9:1; 4.6:1 ($sage-
 $photo-credit: #F2E6CC;   // the credit, on the shaded trees: 4.9:1; 5.8:1, with a dark halo:
 $photo-credit-halo: 0 1px 2px rgba($photo-shade, .65);
 
+// The opaque end of a CSS mask (the filter row's fade on a phone): a mask
+// reads only alpha, so it shows nothing of its own and is the same in both
+// schemes.
+$mask-opaque: #000000;
+
 // ── Type ─────────────────────────────────────────────────────
 // Three voices.
 //   - Headings: Spectral 600.
@@ -263,10 +268,9 @@ $bp-desktop: 1160px;   // the desktop tier
 $bp-md:       768px;   // Bootstrap's md: Quarto hides the margin contents below it, and the About portrait stops floating
 $bp-nav:      992px;   // Bootstrap's lg: the navbar collapses below it
 $bp-lightbox: 1280px;  // from it an article's lightbox shows the caption beside the figure
-// Still on their own numbers, until those pages move to the tiers:
+// Still on their own numbers, until the gallery moves to the tiers:
 $bp-strip:    620px;   // the gallery: two columns from here
 $bp-gallery:  1000px;  // the gallery: three columns and wider gaps from here
-$bp-cards:    1140px;  // project cards sit image beside copy from here
 
 // ── Bootstrap and Quarto, mapped onto the tokens ─────────────
 $font-size-root:    17px;

@@ -24,6 +24,34 @@
     color: var(--on-fill);
   }
 }
+// Phones: one row that scrolls sideways, fading out at its right edge where
+// more chips wait. The fade is a mask, so it is the page's own colour in
+// either scheme; the row ends with room as wide as the fade, so the last
+// chip comes clear of it, and scroll-padding keeps a chip that takes focus
+// clear of it too (projects-filter.html scrolls a chosen chip fully into
+// view). The 4px of padding round the row is the focus ring's room, which
+// the scrolling box would otherwise clip; the negative margin keeps the
+// chips on the page's edge. Its own width never counts toward the page's
+// (contain): main is a grid item, and would otherwise grow to the row's full
+// length and push the page sideways, as the home strip would.
+@include below($bp-phone) {
+  .project-filter-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    contain: inline-size;
+    overscroll-behavior-x: contain;
+    margin-left: -$space-4;
+    margin-right: -$space-4;
+    padding: $space-4 $space-4 $space-8;
+    scroll-padding-inline: $space-4 $space-32;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+    -webkit-mask-image: linear-gradient(to right, $mask-opaque calc(100% - #{$space-32}), transparent);
+    mask-image: linear-gradient(to right, $mask-opaque calc(100% - #{$space-32}), transparent);
+    &::after { content: ""; flex: none; width: $space-24; }
+  }
+  .project-filter-button { flex: none; white-space: nowrap; }
+}
 .project-card-filtered { display: none; }
 // The bar sets [hidden] when there is nothing worth filtering. This rule is
 // required, not defensive: .project-filter-bar's display:flex is a class

@@ -177,6 +177,21 @@ $hero-ramp-narrow:  (.95 -28px, .86 8px, .55 70px, .22 140px, 0 220px);
     .home-hero__kicker .split__dot { display: none; }
     .home-hero__kicker .split__half { display: block; }
   }
+  // The buttons share one row while they fit: their labels are 300.7px
+  // together and the quiet one has a 1px outline, so with today's 20px
+  // padding and 22px gap they need 404.7px of column; with the padding and
+  // gap tightened to 14px and 12px, 370.7px (each with a pixel to spare
+  // below). Narrower than that (a narrow desktop up to about 902px), one
+  // button would wrap on its own, so they stack instead, at the column's
+  // width, as on a phone.
+  @container hero-copy (width < 406px) {
+    .home-hero__actions { column-gap: $space-12; }
+    .home-hero__actions .cta { padding-left: $space-14; padding-right: $space-14; }
+  }
+  @container hero-copy (width < 372px) {
+    .home-hero__actions { flex-direction: column; align-items: stretch; }
+    .home-hero__actions .cta { padding-left: $space-20; padding-right: $space-20; text-align: center; }
+  }
   // Credit for the photograph, bottom right of the picture, one line.
   // It carries its own faint halo rather than depending on what the crop
   // puts behind it: that corner runs from tree to bright fog. Same voice as
