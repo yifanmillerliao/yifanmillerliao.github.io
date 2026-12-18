@@ -1,7 +1,8 @@
 // The engine behind tools/check; see that file for how to run it.
 //
-// For every page in _site, at every width in VIEWPORTS, it loads the page in
-// headless Chrome (served over HTTP by this script) and:
+// For every page in _site, at every width in VIEWPORTS, in each colour scheme
+// (light, then dark: the device's setting, which the site follows), it loads
+// the page in headless Chrome (served over HTTP by this script) and:
 //   - captures it whole, a screen at a time, and compares the pixels with the
 //     baseline's;
 //   - reports any sideways overflow, with what sticks out;
@@ -9,8 +10,12 @@
 //     the text's computed colour, and reports anything under 4.5:1.
 // The home page is captured once more with the easter egg open.
 //
+// The two schemes are two baselines in one folder: light captures are named
+// `page@width`, dark ones `page@width.dark`. A baseline without dark captures
+// (or without light ones) is reported as such and not compared.
+//
 // Once per run it also compares the site's own compiled CSS rules (between the
-// two `--site-rules` markers in the stylesheet) with the baseline's, lists the
+// two `--site-rules` markers in each scheme's stylesheet) with the baseline's, lists the
 // site's selectors that matched nothing in any capture, and prints size
 // figures: stylesheet lines, breakpoints, !important, colour literals outside
 // the tokens file, and script lines.
@@ -46,6 +51,15 @@ const pageFilter = opt('--pages') ? opt('--pages').split(',') : null;
 const widthFilter = opt('--widths') ? opt('--widths').split(',').map(Number) : null;
 const viewports = VIEWPORTS.filter(([w]) => !widthFilter || widthFilter.includes(w));
 const partial = Boolean(pageFilter || widthFilter);
+// --scheme light|dark runs one scheme; with --baseline it replaces that
+// scheme's half of the baseline and keeps the other's.
+const SCHEMES = opt('--scheme') ? [opt('--scheme')] : ['light', 'dark'];
+if (!SCHEMES.every((s) => s === 'light' || s === 'dark')) { console.error('tools/check: --scheme is light or dark'); process.exit(2); }
+// A capture's name: `page@width` in light (the names the light baseline has
+// always had), `page@width.dark` in dark.
+const sid = (key, w, scheme) => `${key}@${w}${scheme === 'dark' ? '.dark' : ''}`;
+const schemeOf = (id) => (id.endsWith('.dark') ? 'dark' : 'light');
+const rulesFile = (scheme, ext) => `site-rules${scheme === 'dark' ? '.dark' : ''}.${ext}`;
 const BASE_DIR = path.join(STORE, 'baseline');
 const FINAL_DIR = SAVE ? BASE_DIR : path.join(STORE, 'last');
 const RUN_DIR = FINAL_DIR + '.partial';   // renamed into place when the run completes
@@ -92,12 +106,13 @@ const hex = (r, g, b) => '#' + [r, g, b].map(v => Math.round(v).toString(16).pad
 
 // The 5th-percentile contrast between the run's colour and the ground under
 // the pixels its letters cover. N is the capture, G the same with text hidden.
-function measureRun(run, N, G, top) {
-  const x0 = Math.max(0, Math.floor(run.x)), x1 = Math.min(N.w, Math.ceil(run.x + run.w));
+// `top` and `left` are where the capture starts on the page.
+function measureRun(run, N, G, top, left = 0) {
+  const x0 = Math.max(0, Math.floor(run.x - left)), x1 = Math.min(N.w, Math.ceil(run.x + run.w - left));
   const y0 = Math.max(0, Math.floor(run.y - top)), y1 = Math.min(N.h, Math.ceil(run.y + run.h - top));
-  const [fr, fg, fb, fa] = run.fg, out = []; let gr = 0, gg = 0, gb = 0;
+  const [fr, fg, fb, fa] = run.fg, out = [];
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
-    if (run.excl && run.excl.some(([l, t, r, b]) => x + 0.5 >= l && x + 0.5 <= r && y + top + 0.5 >= t && y + top + 0.5 <= b)) continue;
+    if (run.excl && run.excl.some(([l, t, r, b]) => x + left + 0.5 >= l && x + left + 0.5 <= r && y + top + 0.5 >= t && y + top + 0.5 <= b)) continue;
     const i = (y * N.w + x) * 4;
     if (Math.abs(N.data[i] - G.data[i]) + Math.abs(N.data[i + 1] - G.data[i + 1]) + Math.abs(N.data[i + 2] - G.data[i + 2]) <= 30) continue;
     const r = G.data[i], g = G.data[i + 1], b = G.data[i + 2];
@@ -108,6 +123,25 @@ function measureRun(run, N, G, top) {
   out.sort((a, z) => a[0] - z[0]);
   const p = out[Math.floor(out.length * 0.05)];
   return { ratio: p[0], fg: hex(fr, fg, fb), ground: hex(p[1], p[2], p[3]) };
+}
+
+// What a graphic adds to the screen: N is the capture, H the same with the
+// graphic hidden. Over the pixels it changes inside `box` (page coordinates),
+// the 95th-percentile contrast between the pixel and what was under it, so a
+// drawing's anti-aliased edges do not count against it but its core does.
+function measureGraphic(box, N, H, top, left) {
+  const x0 = Math.max(0, Math.floor(box[0] - left)), x1 = Math.min(N.w, Math.ceil(box[2] - left));
+  const y0 = Math.max(0, Math.floor(box[1] - top)), y1 = Math.min(N.h, Math.ceil(box[3] - top));
+  const out = [];
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const i = (y * N.w + x) * 4;
+    if (Math.abs(N.data[i] - H.data[i]) + Math.abs(N.data[i + 1] - H.data[i + 1]) + Math.abs(N.data[i + 2] - H.data[i + 2]) <= 3) continue;
+    out.push([ratio(lum(N.data[i], N.data[i + 1], N.data[i + 2]), lum(H.data[i], H.data[i + 1], H.data[i + 2])), i]);
+  }
+  if (!out.length) return { ratio: 1, fg: '-', ground: '-', n: 0 };
+  out.sort((a, z) => a[0] - z[0]);
+  const [r, i] = out[Math.min(out.length - 1, Math.floor(out.length * 0.95))];
+  return { ratio: r, fg: hex(N.data[i], N.data[i + 1], N.data[i + 2]), ground: hex(H.data[i], H.data[i + 1], H.data[i + 2]), n: out.length };
 }
 
 // ── a static server for _site ──────────────────────────────────
@@ -155,7 +189,10 @@ async function launchChrome() {
   const { sessionId } = await send('Target.attachToTarget', { targetId: targetInfos.find((t) => t.type === 'page').targetId, flatten: true });
   const s = (method, params) => send(method, params, sessionId);
   await s('Page.enable'); await s('Runtime.enable');
-  await s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }, { name: 'prefers-reduced-motion', value: 'no-preference' }] });
+  // The device's scheme. The site follows it unless the visitor has chosen
+  // one, and the profile is new each run, so nobody has.
+  const setScheme = (scheme) => s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'no-preference' }] });
+  await setScheme('light');
   const on = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
   const evaluate = async (expr) => { const r = await s('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error('page: ' + JSON.stringify(r.exceptionDetails).slice(0, 300)); return r.result.value; };
   const navigate = async (url) => {
@@ -164,7 +201,7 @@ async function launchChrome() {
   };
   const shot = async (clip) => decodePNG(Buffer.from((await s('Page.captureScreenshot', { format: 'png', fromSurface: true, captureBeyondViewport: false, clip: { ...clip, scale: 1 } })).data, 'base64'));
   const close = async () => { try { await Promise.race([send('Browser.close'), new Promise((r) => setTimeout(r, 3000))]); } catch {} try { proc.kill(); } catch {} try { fs.rmSync(dir, { recursive: true, force: true }); } catch {} };
-  return { s, on, evaluate, navigate, shot, close, sessionId };
+  return { s, on, evaluate, navigate, shot, close, sessionId, setScheme };
 }
 
 // ── in the page ────────────────────────────────────────────────
@@ -222,9 +259,9 @@ function collect(rootSel, selectorParts) {
   const c0 = (c) => c.replace(/^"|"$/g, '').slice(0, 40);
   const keyOf = (e) => e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '') + (e.id ? '#' + e.id : '');
   const runs = [];
-  const root = rootSel ? d.querySelector(rootSel) : d.body;
   const textRects = (el) => { const out = []; const tw = d.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = tw.nextNode())) { if (!n.nodeValue.trim()) continue; const rg = d.createRange(); rg.selectNodeContents(n); for (const q of rg.getClientRects()) if (q.width >= 1 && q.height >= 3) out.push([q.left + sx, q.top + sy, q.right + sx, q.bottom + sy]); } return out; };
-  if (root) {
+  // Every element the selector matches is a root (a part and the popup it opens).
+  for (const root of rootSel ? [...d.querySelectorAll(rootSel)] : [d.body]) {
     const tw = d.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
     while ((n = tw.nextNode())) {
       if (!n.nodeValue.trim()) continue;
@@ -293,9 +330,13 @@ function collect(rootSel, selectorParts) {
   return { height: d.documentElement.scrollHeight, overflow: d.documentElement.scrollWidth - vw, offenders: offenders.map((o) => o.desc), runs, matched, images };
 }
 
-// The site's own rules, flattened, from the compiled stylesheet.
-function siteRules() {
+// The site's own rules, flattened, from the compiled stylesheet of one scheme.
+// With a light and a dark theme Quarto links one stylesheet per scheme, marked
+// data-mode, and in dark keeps the light one on underneath.
+function siteRules(mode) {
   for (const sheet of document.styleSheets) {
+    const m = sheet.ownerNode && sheet.ownerNode.dataset ? sheet.ownerNode.dataset.mode : null;
+    if (m && m !== mode) continue;
     let list; try { list = sheet.cssRules; } catch { continue; }
     const rules = []; let on = false, found = false;
     const walk = (rs, ctx) => {
@@ -398,8 +439,110 @@ function stats(rules) {
   return { files, markupColours, js, widths: [...widths].sort((a, b) => a - b), containers: [...containers].sort((a, b) => a - b), compiledImportant };
 }
 
+// ── states ─────────────────────────────────────────────────────
+// The interactive parts in their other states, and the overlays, at two
+// widths in each scheme. A part is captured clipped to itself (and the popup
+// it opens, if any), an overlay as the screen, and both are compared with the
+// baseline like a page, text contrast included.
+//   - hover: a real pointer over the part;
+//   - focus: keyboard focus, forced, so it shows the :focus-visible look;
+//   - lit: all four marks pressed, without opening the egg.
+// Graphics that carry meaning without words (a mark's box and drawing, an
+// icon, a quiet button's outline, a focus ring, the current page's rule) are
+// measured by what they add: each is hidden, captured again, and its pixels
+// compared with what was under them. 3:1 is required in dark; in light they
+// are listed, since the light baseline is the approval there.
+const STATE_WIDTHS = [1280, 390];
+const MIN_GRAPHIC = 3;
+const ARTICLE = 'lichess-evaluation-selection';
+// A graphic: [what, the part's own descendant that draws it (null: the part),
+// the CSS that hides it, and the states it is measured in (all if absent)].
+// A focus state measures the focus ring as well: an outline, or Bootstrap's
+// box-shadow ring on nav links and the menu button.
+const RING = ['focus ring', null, 'outline-color: transparent; box-shadow: none'];
+const ICON = (sel) => ['icon', sel, 'visibility: hidden'];
+const STATES = [
+  { page: 'index', name: 'mark', sel: '.brand-mark', states: ['base', 'hover', 'focus'], graphics: [['box', null, 'border-color: transparent'], ICON('svg')] },
+  { page: 'index', name: 'marks', sel: '.brand-marks', states: ['lit'], graphics: [['lit box', '.brand-mark', 'background-color: transparent; border-color: transparent'], ['lit drawing', '.brand-mark svg', 'visibility: hidden']] },
+  { page: 'index', name: 'search', sel: '#quarto-search .aa-DetachedSearchButton', states: ['base', 'hover', 'focus'], graphics: [ICON('svg')] },
+  { page: 'index', name: 'menu-button', sel: '.navbar-toggler', states: ['base', 'focus'], graphics: [ICON('.navbar-toggler-icon')] },
+  { page: 'index', name: 'button', sel: '.cta:not(.cta--quiet)', states: ['base', 'hover', 'focus'] },
+  { page: 'index', name: 'button-quiet', sel: '.cta--quiet', states: ['base', 'hover', 'focus'], graphics: [['outline', null, 'border-color: transparent', ['base']]] },
+  // In the opened menu below the navbar's breakpoint.
+  { page: 'index', name: 'nav-link', sel: '.navbar .nav-link:not(.active)', states: ['hover', 'focus'], menu: true },
+  { page: 'index', name: 'nav-current', sel: '.navbar .nav-link.active', states: ['base'], menu: true, graphics: [['current rule', null, 'box-shadow: none']] },
+  { page: 'index', name: 'egg-close', sel: 'dialog.egg .egg__close', states: ['base', 'hover', 'focus'], egg: true, graphics: [ICON('svg')] },
+  { page: 'projects', name: 'card', sel: '.quarto-grid-link', states: ['hover', 'focus'] },
+  { page: 'projects', name: 'chip', sel: '.project-filter-button:not(.active)', states: ['base', 'hover', 'focus'] },
+  { page: 'projects', name: 'chip-on', sel: '.project-filter-button.active', states: ['base', 'focus'], graphics: [['fill', null, 'background-color: transparent; border-color: transparent']] },
+  { page: ARTICLE, name: 'toc-link', sel: '#TOC a.nav-link:not(.active)', states: ['hover', 'focus'] },
+  { page: ARTICLE, name: 'toc-current', sel: '#TOC a.nav-link.active', states: ['base'], graphics: [['current rule', null, 'border-left-color: transparent']] },
+  // Hovering a term or a note's number opens its note.
+  { page: ARTICLE, name: 'term', sel: '.term-hover', states: ['base', 'hover'], popup: true, graphics: [['dotted rule', null, 'text-decoration-color: transparent']] },
+  { page: ARTICLE, name: 'note-number', sel: 'a.footnote-ref', states: ['hover', 'focus'], popup: true },
+];
+// Overlays, captured as the screen; `root` is what their text is read from.
+const OVERLAYS = [
+  { page: 'index', name: 'menu', widths: [390], open: 'menu', root: '#quarto-header' },
+  // Below a 410px bar the search button goes (navbar-marks.scss), so not at 390.
+  { page: 'index', name: 'search', widths: [1280], open: 'search', root: '.aa-DetachedOverlay' },
+  { page: ARTICLE, name: 'lightbox', open: 'lightbox', sel: 'a.lightbox', root: '.glightbox-container', graphics: [ICON('.gclose svg')] },
+  { page: 'photography', name: 'lightbox', open: 'lightbox', sel: '.photo-grid a.lightbox', root: '.glightbox-container', graphics: [ICON('.gclose svg')] },
+];
+
+// In the page: find the part (the first one showing), mark it, bring it into
+// view, and return where it is, with the popup it has opened, if any.
+function markTarget(sel) {
+  const shows = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && !e.closest('[hidden]'); };
+  const el = [...document.querySelectorAll(sel)].find(shows);
+  if (!el) return false;
+  el.setAttribute('data-check', '');
+  if (el.closest('#quarto-header, dialog')) window.scrollTo(0, 0); else el.scrollIntoView({ block: 'center' });
+  return true;
+}
+function whereTarget() {
+  const box = (e) => { const r = e.getBoundingClientRect(); return [r.left + scrollX, r.top + scrollY, r.right + scrollX, r.bottom + scrollY]; };
+  const el = document.querySelector('[data-check]'), r = el.getBoundingClientRect();
+  const pop = [...document.querySelectorAll('[data-tippy-root] .tippy-box')].find((p) => p.getBoundingClientRect().height > 0);
+  return { box: box(el), cx: r.left + r.width / 2, cy: r.top + r.height / 2, pop: pop ? box(pop) : null, sx: scrollX, sy: scrollY, vw: document.documentElement.clientWidth, vh: innerHeight };
+}
+// Marks what draws each graphic, returns their boxes, padded for a ring.
+function markGraphics(specs) {
+  const root = document.querySelector('[data-check]') || document.body;
+  return specs.map(([what, sel], gi) => [...(sel ? root.querySelectorAll(sel) : [root])].map((e) => {
+    e.setAttribute('data-check-g', ((e.getAttribute('data-check-g') || '') + ' ' + gi).trim());
+    const r = e.getBoundingClientRect(), s = getComputedStyle(e), pad = 2 + Math.max(0, parseFloat(s.outlineOffset) || 0) + (parseFloat(s.outlineWidth) || 0);
+    return [r.left + scrollX - pad, r.top + scrollY - pad, r.right + scrollX + pad, r.bottom + scrollY + pad];
+  }));
+}
+const RESET = `(async () => {
+  if (window.tippy && tippy.hideAll) tippy.hideAll({ duration: 0 });
+  for (const a of ['data-check', 'data-check-g']) document.querySelectorAll('[' + a + ']').forEach((e) => e.removeAttribute(a));
+  document.querySelectorAll('.brand-mark').forEach((m) => m.setAttribute('aria-pressed', 'false'));
+  if (document.activeElement) document.activeElement.blur();
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+})()`;
+const settle = (ms) => `new Promise((r) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(r)), ${ms}))`;
+const OPEN = {
+  menu: `(async () => { const t = document.querySelector('.navbar-toggler'); if (!t || !t.offsetWidth) return false;
+    if (!document.querySelector('#navbarCollapse.show')) t.click();
+    for (let i = 0; i < 40 && !document.querySelector('#navbarCollapse.show'); i++) await new Promise((r) => setTimeout(r, 50));
+    await ${settle(150)}; return true; })()`,
+  egg: `(async () => { for (const m of document.querySelectorAll('.brand-mark')) m.click();
+    for (let i = 0; i < 100 && !document.querySelector('dialog.egg[open]'); i++) await new Promise((r) => setTimeout(r, 50));
+    const img = document.querySelector('dialog.egg img'); if (img) { if (!img.complete) await new Promise((r) => { img.onload = img.onerror = r; }); if (img.decode) await img.decode().catch(() => {}); }
+    await ${settle(300)}; return Boolean(document.querySelector('dialog.egg[open]')); })()`,
+  lightbox: (sel) => `(async () => { const a = document.querySelector(${JSON.stringify(sel)}); if (!a) return false; a.click();
+    let img = null; for (let i = 0; i < 100 && !(img = document.querySelector('.glightbox-container .gslide.current img')); i++) await new Promise((r) => setTimeout(r, 50));
+    if (img) { if (!img.complete) await new Promise((r) => { img.onload = img.onerror = r; }); if (img.decode) await img.decode().catch(() => {}); }
+    await ${settle(400)}; return Boolean(img); })()`,
+  search: `(async () => { const btn = document.querySelector('#quarto-search .aa-DetachedSearchButton'); if (!btn) return false; btn.click();
+    let input = null; for (let i = 0; i < 60 && !(input = document.querySelector('.aa-DetachedOverlay input.aa-Input')); i++) await new Promise((r) => setTimeout(r, 50));
+    if (!input) return false; input.focus(); return true; })()`,
+};
+
 // ── run ────────────────────────────────────────────────────────
-const findPages = (dir, rel = '') => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+const findPages =(dir, rel = '') => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
   const r = path.posix.join(rel, e.name);
   if (e.isDirectory()) return e.name === 'site_libs' ? [] : findPages(path.join(dir, e.name), r);
   return e.name.endsWith('.html') && fs.statSync(path.join(dir, e.name)).size > 500 ? [r] : [];
@@ -413,12 +556,15 @@ async function main() {
   let pages = findPages(SITE).sort((a, b) => (a === 'index.html' ? -1 : b === 'index.html' ? 1 : a.localeCompare(b)));
   if (pageFilter) pages = pages.filter((p) => pageFilter.some((f) => keyOfPage(p).includes(f)));
   if (SAVE && partial) throw new Error('a baseline must cover every page and width');
+  // A scheme the baseline has no captures of is not compared, and says so.
+  const baseHas = (scheme) => Boolean(baseMeta) && Object.keys(baseMeta.shots).some((k) => schemeOf(k) === scheme);
+  const compared = SCHEMES.filter(baseHas), uncompared = SAVE ? [] : SCHEMES.filter((s) => !baseHas(s));
   // A page the baseline never captured cannot be compared, and a page it has
   // that this build lacks has gone from the site: both are differences.
-  const baseKeys = new Set(baseMeta ? Object.keys(baseMeta.shots).map((k) => k.replace(/@\d+$/, '')) : []);
+  const baseKeys = new Set(baseMeta ? Object.keys(baseMeta.shots).filter((k) => compared.includes(schemeOf(k)) && !k.includes('~')).map((k) => k.replace(/\.dark$/, '').replace(/@\d+$/, '')) : []);
   const nowKeys = new Set(pages.map(keyOfPage));
-  const newPages = baseMeta ? [...nowKeys].filter((k) => !baseKeys.has(k)) : [];
-  const gonePages = baseMeta && !pageFilter ? [...baseKeys].filter((k) => k !== 'egg' && !nowKeys.has(k)) : [];
+  const newPages = compared.length ? [...nowKeys].filter((k) => !baseKeys.has(k)) : [];
+  const gonePages = compared.length && !pageFilter ? [...baseKeys].filter((k) => k !== 'egg' && !nowKeys.has(k)) : [];
   fs.rmSync(RUN_DIR, { recursive: true, force: true }); fs.mkdirSync(RUN_DIR, { recursive: true });
 
   const server = await serve(), BASE = `http://127.0.0.1:${server.address().port}`;
@@ -428,26 +574,32 @@ async function main() {
     if (m.method === 'Runtime.exceptionThrown') errors.push(`${current}: ${m.params.exceptionDetails.exception?.description?.split('\n')[0] || m.params.exceptionDetails.text}`);
     if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push(`${current}: console.error ${m.params.args.map((a) => a.value ?? a.description).join(' ').slice(0, 160)}`);
   });
-  let current = '', rules = null, parts = [], used = new Set(), pairs = [];
-  const clashes = new Map();
+  // Per scheme: the site's compiled rules, and the reordered pairs to test.
+  let current = '', parts = [], used = new Set();
+  const rulesBy = {}, pairsBy = {}, clashesBy = {};
   const results = [], meta = { when: new Date().toISOString(), commit: execFileSync('git', ['-C', ROOT, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim(), shots: {}, contrast: [] };
   const fontWarnings = new Set();
 
-  const capture = async (key, w, vh, info, scroll) => {
-    const dir = path.join(RUN_DIR, 'shots', `${key.replace(/\//g, '__')}@${w}`); fs.mkdirSync(dir, { recursive: true });
-    const tops = []; if (scroll) { for (let y = 0; y < info.height; y += vh) tops.push(Math.min(y, Math.max(0, info.height - vh))); } else tops.push(0);
-    const uniq = [...new Set(tops)], res = { key, w, height: info.height, overflow: info.overflow, offenders: info.offenders, diff: 0, noise: 0, changed: [], contrast: [], lowest: null, chunks: uniq.length };
-    const done = new Set(), base = baseMeta && baseMeta.shots[`${key}@${w}`];
+  // `scroll`: true for the whole page a screen at a time, false for the first
+  // screen, or a region of the page ({ x, y, width, height }) already in view.
+  const capture = async (key, w, vh, info, scroll, scheme) => {
+    const id = sid(key, w, scheme), file = id.replace(/\//g, '__');
+    const dir = path.join(RUN_DIR, 'shots', file); fs.mkdirSync(dir, { recursive: true });
+    const region = typeof scroll === 'object' ? scroll : null; if (region) scroll = false;
+    const tops = []; if (scroll) { for (let y = 0; y < info.height; y += vh) tops.push(Math.min(y, Math.max(0, info.height - vh))); } else tops.push(region ? region.y : 0);
+    const uniq = [...new Set(tops)], res = { id, key, w, scheme, height: info.height, overflow: info.overflow, offenders: info.offenders, diff: 0, noise: 0, changed: [], contrast: [], lowest: null, chunks: uniq.length };
+    const done = new Set(), base = compared.includes(scheme) && baseMeta.shots[id];
+    let lastN = null, lastG = null;
     for (let ci = 0; ci < uniq.length; ci++) {
       const top = uniq[ci];
       // The page's own scroll handlers (the contents' highlight, Quarto's margin
       // logic) run after the scroll; let them finish before either capture.
       if (scroll) await b.evaluate(`window.scrollTo(0, ${top}); new Promise((r) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(r)), 120))`);
-      const clip = { x: 0, y: scroll ? top : 0, width: w, height: Math.min(vh, info.height - top) || vh };
+      const clip = region || { x: 0, y: scroll ? top : 0, width: w, height: Math.min(vh, info.height - top) || vh };
       const N = await b.shot(clip);
       fs.writeFileSync(path.join(dir, String(ci).padStart(3, '0') + '.png'), encodePNG(N));
       if (base && ci < base.chunks) {
-        const bf = path.join(BASE_DIR, 'shots', `${key.replace(/\//g, '__')}@${w}`, String(ci).padStart(3, '0') + '.png');
+        const bf = path.join(BASE_DIR, 'shots', file, String(ci).padStart(3, '0') + '.png');
         if (fs.existsSync(bf)) {
           const B = decodePNG(fs.readFileSync(bf));
           if (B.w !== N.w || B.h !== N.h) { res.diff += N.w * N.h; res.changed.push(`screen ${ci + 1}: size ${B.w}×${B.h} → ${N.w}×${N.h}`); }
@@ -469,83 +621,215 @@ async function main() {
             if (n) {
               res.diff += n; res.changed.push(`screen ${ci + 1}: ${n}px in x ${x0}–${x1}, y ${top + y0}–${top + y1}`);
               const dd = path.join(RUN_DIR, 'diff'); fs.mkdirSync(dd, { recursive: true });
-              fs.writeFileSync(path.join(dd, `${key.replace(/\//g, '__')}@${w}-${String(ci).padStart(3, '0')}.png`), encodePNG(D));
+              fs.writeFileSync(path.join(dd, `${file}-${String(ci).padStart(3, '0')}.png`), encodePNG(D));
             }
           }
         }
       }
       await b.evaluate(HIDE_TEXT);
       const G = await b.shot(clip);
+      lastN = N; lastG = G;
       await b.evaluate(SHOW_TEXT);
       info.runs.forEach((run, ri) => {
         const cy = run.y + run.h / 2;
         if (done.has(ri) || cy < top || cy >= top + clip.height) return;
         done.add(ri);
-        const m = measureRun(run, N, G, top); if (!m) return;
+        const m = measureRun(run, N, G, top, clip.x); if (!m) return;
         if (!res.lowest || m.ratio < res.lowest.ratio) res.lowest = { ...m, key: run.key, text: run.text };
         if (m.ratio < MIN_CONTRAST - 0.005) res.contrast.push({ ...m, key: run.key, text: run.text, y: Math.round(run.y) });
       });
     }
+    if (region) Object.defineProperty(res, 'last', { value: { N: lastN, G: lastG, clip: region } });   // for the graphics, not the report
     if (base && base.chunks !== uniq.length) res.changed.push(`${base.chunks} screens → ${uniq.length}`);
     if (base && base.height !== info.height) res.changed.push(`height ${base.height} → ${info.height}px`);
-    meta.shots[`${key}@${w}`] = { chunks: uniq.length, height: info.height };
-    for (const c of res.contrast) c.id = `${key}@${w} ${c.key} ${c.text}`;
+    meta.shots[id] = { chunks: uniq.length, height: info.height };
+    for (const c of res.contrast) c.id = `${id} ${c.key} ${c.text}`;
     meta.contrast.push(...res.contrast.map((c) => c.id));
     return res;
   };
 
-  for (const [w, vh] of viewports) {
-    for (const rel of pages) {
-      const key = keyOfPage(rel); current = `${key} @${w}`;
-      process.stderr.write(`  ${current}\n`);
-      await b.s('Emulation.setDeviceMetricsOverride', { width: w, height: vh, deviceScaleFactor: 1, mobile: false });
-      await b.navigate(`${BASE}/${rel}`);
-      const prep = await b.evaluate(PREP); prep.fontErrors.forEach((f) => fontWarnings.add(f));
-      if (!rules) {
-        rules = await b.evaluate(`(${siteRules})()`); parts = (rules || []).flatMap((r) => testable(r.sel));
-        const old = path.join(BASE_DIR, 'site-rules.json');
-        if (!SAVE && rules && fs.existsSync(old)) pairs = reorderedPairs(JSON.parse(fs.readFileSync(old, 'utf8')), rules);
+  for (const scheme of SCHEMES) {
+    await b.setScheme(scheme);
+    const tag = scheme === 'dark' ? ' dark' : '';
+    const clash = (i, where) => { const c = clashesBy[scheme] || (clashesBy[scheme] = new Map()); c.set(i, (c.get(i) || []).concat(where)); };
+    for (const [w, vh] of viewports) {
+      for (const rel of pages) {
+        const key = keyOfPage(rel); current = `${key} @${w}${tag}`;
+        process.stderr.write(`  ${current}\n`);
+        await b.s('Emulation.setDeviceMetricsOverride', { width: w, height: vh, deviceScaleFactor: 1, mobile: false });
+        await b.navigate(`${BASE}/${rel}`);
+        const prep = await b.evaluate(PREP); prep.fontErrors.forEach((f) => fontWarnings.add(f));
+        if (!(scheme in rulesBy)) {
+          const rules = rulesBy[scheme] = await b.evaluate(`(${siteRules})(${JSON.stringify(scheme)})`);
+          if (!parts.length && rules) parts = rules.flatMap((r) => testable(r.sel));
+          const old = path.join(BASE_DIR, rulesFile(scheme, 'json'));
+          pairsBy[scheme] = !SAVE && rules && compared.includes(scheme) && fs.existsSync(old) ? reorderedPairs(JSON.parse(fs.readFileSync(old, 'utf8')), rules) : [];
+        }
+        const pairs = pairsBy[scheme];
+        if (pairs.length) for (const i of await b.evaluate(`(${meets})(${JSON.stringify(pairs)})`)) clash(i, `${key} @${w}`);
+        const info = await b.evaluate(`(${collect})(null, ${JSON.stringify(parts.map((p) => p.test))})`);
+        info.matched.forEach((i) => used.add(i));
+        results.push(await capture(key, w, vh, info, true, scheme));
+        if (rel === 'index.html') {
+          current = `egg @${w}${tag}`;
+          await b.navigate(`${BASE}/${rel}`); await b.evaluate(PREP);
+          await b.evaluate(`(async () => { for (const m of document.querySelectorAll('.brand-mark')) m.click();
+            for (let i = 0; i < 100 && !document.querySelector('dialog.egg[open]'); i++) await new Promise((r) => setTimeout(r, 50));
+            const img = document.querySelector('dialog.egg img'); if (img) { if (!img.complete) await new Promise((r) => { img.onload = img.onerror = r; }); if (img.decode) await img.decode().catch(() => {}); }
+            await new Promise((r) => setTimeout(r, 300)); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); })()`);
+          const egg = await b.evaluate(`(${collect})('dialog.egg', ${JSON.stringify(parts.map((p) => p.test))})`);
+          egg.matched.forEach((i) => used.add(i));
+          if (pairs.length) for (const i of await b.evaluate(`(${meets})(${JSON.stringify(pairs)})`)) clash(i, `egg @${w}`);
+          results.push(await capture('egg', w, vh, { ...egg, height: vh, images: egg.images }, false, scheme));
+        }
       }
-      if (pairs.length) for (const i of await b.evaluate(`(${meets})(${JSON.stringify(pairs)})`)) clashes.set(i, (clashes.get(i) || []).concat(`${key} @${w}`));
-      const info = await b.evaluate(`(${collect})(null, ${JSON.stringify(parts.map((p) => p.test))})`);
-      info.matched.forEach((i) => used.add(i));
-      results.push(await capture(key, w, vh, info, true));
-      if (rel === 'index.html') {
-        current = `egg @${w}`;
+    }
+  }
+  // States and overlays (see STATES)
+  const graphics = [], missing = new Map(), stateWidths = viewports.filter(([w]) => STATE_WIDTHS.includes(w));
+  const statePages = (name) => pages.find((p) => keyOfPage(p) === name);
+  if (stateWidths.length) { await b.s('DOM.enable'); await b.s('CSS.enable'); }
+  const measureGraphics = async (stateId, scheme, specs, res) => {
+    if (!specs.length || !res.last) return;
+    const { N, clip } = res.last, boxes = await b.evaluate(`(${markGraphics})(${JSON.stringify(specs)})`);
+    for (let gi = 0; gi < specs.length; gi++) {
+      if (!boxes[gi].length) continue;
+      const css = specs[gi][2].split(';').filter((d) => d.trim()).map((d) => `${d.trim()} !important`).join(';');
+      await b.evaluate(`(() => { const st = document.createElement('style'); st.id = '__hideg'; st.textContent = '[data-check-g~="${gi}"]{${css}}'; document.head.appendChild(st); return ${settle(0)}; })()`);
+      const H = await b.shot(clip);
+      await b.evaluate(`(() => { document.getElementById('__hideg').remove(); return ${settle(0)}; })()`);
+      boxes[gi].forEach((box, k) => {
+        const m = measureGraphic(box, N, H, clip.y, clip.x);
+        graphics.push({ ...m, scheme, id: `${stateId}${scheme === 'dark' ? ' dark' : ''}: ${specs[gi][0]}${boxes[gi].length > 1 ? ` ${k + 1}` : ''}` });
+      });
+    }
+  };
+  // Clip to the part (and its popup), padded for rings and lifts, inside the screen.
+  const regionOf = (at, pad = 12) => {
+    const bx = at.pop ? [Math.min(at.box[0], at.pop[0]), Math.min(at.box[1], at.pop[1]), Math.max(at.box[2], at.pop[2]), Math.max(at.box[3], at.pop[3])] : at.box;
+    const x = Math.max(at.sx, Math.floor(bx[0] - pad)), y = Math.max(at.sy, Math.floor(bx[1] - pad));
+    return { x, y, width: Math.min(at.sx + at.vw, Math.ceil(bx[2] + pad)) - x, height: Math.min(at.sy + at.vh, Math.ceil(bx[3] + pad)) - y };
+  };
+  for (const scheme of SCHEMES) {
+    if (!stateWidths.length) break;
+    await b.setScheme(scheme);
+    const tag = scheme === 'dark' ? ' dark' : '';
+    for (const [w, vh] of stateWidths) {
+      await b.s('Emulation.setDeviceMetricsOverride', { width: w, height: vh, deviceScaleFactor: 1, mobile: false });
+      for (const page of [...new Set(STATES.map((t) => t.page))]) {
+        const rel = statePages(page); if (!rel) continue;
+        let loaded = false, extra = null;
+        for (const t of STATES.filter((x) => x.page === page)) {
+          for (const state of t.states) {
+            const key = `${page}~${t.name}~${state}`; current = `${key} @${w}${tag}`;
+            // A fresh page for the egg and the menu, and after them.
+            const needs = t.egg ? 'egg' : t.menu ? 'menu' : null;
+            if (!loaded || (extra && needs !== extra)) { await b.navigate(`${BASE}/${rel}`); await b.evaluate(PREP); loaded = true; extra = null; }
+            await b.s('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 0, y: 0 });
+            await b.evaluate(RESET);
+            if (needs === 'egg' && extra !== 'egg') { await b.evaluate(OPEN.egg); extra = 'egg'; }
+            let found = await b.evaluate(`(${markTarget})(${JSON.stringify(t.sel)})`);
+            if (!found && needs === 'menu' && extra !== 'menu' && await b.evaluate(OPEN.menu)) { extra = 'menu'; found = await b.evaluate(`(${markTarget})(${JSON.stringify(t.sel)})`); }
+            if (!found) { missing.set(t.name, (missing.get(t.name) || []).concat(`@${w}`)); continue; }
+            process.stderr.write(`  ${current}\n`);
+            await b.evaluate(settle(60));
+            let at = await b.evaluate(`(${whereTarget})()`), forced = null;
+            if (state === 'hover') {
+              await b.s('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.cx, y: at.cy });
+              await b.evaluate(t.popup ? `(async () => { for (let i = 0; i < 30 && ![...document.querySelectorAll('[data-tippy-root] .tippy-box')].some((p) => p.getBoundingClientRect().height > 0); i++) await new Promise((r) => setTimeout(r, 50)); await ${settle(200)}; })()` : settle(60));
+            } else if (state === 'focus') {
+              const { root } = await b.s('DOM.getDocument', { depth: 0 });
+              const { nodeId } = await b.s('DOM.querySelector', { nodeId: root.nodeId, selector: '[data-check]' });
+              forced = nodeId; await b.s('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['focus', 'focus-visible'] });
+              await b.evaluate(settle(60));
+            } else if (state === 'lit') {
+              await b.evaluate(`(() => { document.querySelectorAll('.brand-mark').forEach((m) => m.setAttribute('aria-pressed', 'true')); return ${settle(60)}; })()`);
+            }
+            at = await b.evaluate(`(${whereTarget})()`);
+            const info = await b.evaluate(`(${collect})('[data-check], [data-tippy-root]', ${JSON.stringify(parts.map((p) => p.test))})`);
+            info.matched.forEach((i) => used.add(i));
+            const res = await capture(key, w, vh, { ...info, height: vh, overflow: 0, offenders: [] }, regionOf(at), scheme);
+            results.push(res);
+            await measureGraphics(`${page} ${t.name} ${state} @${w}`, scheme, [...(t.graphics || []).filter((g) => !g[3] || g[3].includes(state)), ...(state === 'focus' ? [RING] : [])], res);
+            if (forced) await b.s('CSS.forcePseudoState', { nodeId: forced, forcedPseudoClasses: [] });
+          }
+        }
+      }
+      for (const o of OVERLAYS) {
+        if (o.widths && !o.widths.includes(w)) continue;
+        const rel = statePages(o.page); if (!rel) continue;
+        const key = `${o.page}~${o.name}`; current = `${key} @${w}${tag}`;
         await b.navigate(`${BASE}/${rel}`); await b.evaluate(PREP);
-        await b.evaluate(`(async () => { for (const m of document.querySelectorAll('.brand-mark')) m.click();
-          for (let i = 0; i < 100 && !document.querySelector('dialog.egg[open]'); i++) await new Promise((r) => setTimeout(r, 50));
-          const img = document.querySelector('dialog.egg img'); if (img) { if (!img.complete) await new Promise((r) => { img.onload = img.onerror = r; }); if (img.decode) await img.decode().catch(() => {}); }
-          await new Promise((r) => setTimeout(r, 300)); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); })()`);
-        const egg = await b.evaluate(`(${collect})('dialog.egg', ${JSON.stringify(parts.map((p) => p.test))})`);
-        egg.matched.forEach((i) => used.add(i));
-        if (pairs.length) for (const i of await b.evaluate(`(${meets})(${JSON.stringify(pairs)})`)) clashes.set(i, (clashes.get(i) || []).concat(`egg @${w}`));
-        results.push(await capture('egg', w, vh, { ...egg, height: vh, images: egg.images }, false));
+        const ok = await b.evaluate(o.open === 'lightbox' ? OPEN.lightbox(o.sel) : OPEN[o.open]);
+        if (!ok) { missing.set(key, (missing.get(key) || []).concat(`@${w}`)); continue; }
+        if (o.open === 'search') {
+          // A query with matches, so the results and their highlights show.
+          await b.s('Input.insertText', { text: 'chess' });
+          await b.evaluate(`(async () => { for (let i = 0; i < 60 && !document.querySelector('.aa-DetachedOverlay .aa-Item'); i++) await new Promise((r) => setTimeout(r, 50)); await ${settle(300)}; })()`);
+        }
+        process.stderr.write(`  ${current}\n`);
+        const sy = await b.evaluate('scrollY');
+        const info = await b.evaluate(`(${collect})(${JSON.stringify(o.root)}, ${JSON.stringify(parts.map((p) => p.test))})`);
+        info.matched.forEach((i) => used.add(i));
+        const res = await capture(key, w, vh, { ...info, height: vh, overflow: 0, offenders: [] }, { x: 0, y: sy, width: w, height: vh }, scheme);
+        results.push(res);
+        await b.evaluate(`document.querySelectorAll('[data-check]').forEach((e) => e.removeAttribute('data-check'))`);
+        await measureGraphics(`${o.page} ${o.name} @${w}`, scheme, o.graphics || [], res);
       }
     }
   }
   await b.close(); server.close();
 
-  // CSS: the site's own rules against the baseline's
-  const flat = (rules || []).flatMap((r) => r.decls.map((d) => `${r.ctx.join(' ')} ${r.sel} { ${d} }`.trim()));
-  fs.writeFileSync(path.join(RUN_DIR, 'site-rules.txt'), flat.join('\n') + '\n');
-  if (rules) fs.writeFileSync(path.join(RUN_DIR, 'site-rules.json'), JSON.stringify(rules));
-  meta.rules = flat.length;
-  const st = stats(rules);
+  // CSS: each scheme's own rules against the baseline's
+  const flatOf = (rules) => (rules || []).flatMap((r) => r.decls.map((d) => `${r.ctx.join(' ')} ${r.sel} { ${d} }`.trim()));
+  meta.rules = {};
+  for (const scheme of SCHEMES) {
+    const rules = rulesBy[scheme], flat = flatOf(rules);
+    if (!rules) continue;
+    fs.writeFileSync(path.join(RUN_DIR, rulesFile(scheme, 'txt')), flat.join('\n') + '\n');
+    fs.writeFileSync(path.join(RUN_DIR, rulesFile(scheme, 'json')), JSON.stringify(rules));
+    meta.rules[scheme] = flat.length;
+  }
+  const st = stats(rulesBy[SCHEMES[0]]);
   meta.stats = st;
+  // UI graphics under 3:1: enforced in dark, listed in light.
+  const lowG = graphics.filter((g) => g.ratio < MIN_GRAPHIC - 0.005);
+  meta.graphics = lowG.filter((g) => g.scheme === 'dark').map((g) => g.id);
+  // Saving one scheme keeps the other scheme's half of the old baseline.
+  if (SAVE && SCHEMES.length === 1 && fs.existsSync(path.join(BASE_DIR, 'meta.json'))) {
+    const other = SCHEMES[0] === 'light' ? 'dark' : 'light', old = JSON.parse(fs.readFileSync(path.join(BASE_DIR, 'meta.json'), 'utf8'));
+    for (const [k, v] of Object.entries(old.shots)) if (schemeOf(k) === other) {
+      meta.shots[k] = v;
+      fs.cpSync(path.join(BASE_DIR, 'shots', k.replace(/\//g, '__')), path.join(RUN_DIR, 'shots', k.replace(/\//g, '__')), { recursive: true });
+    }
+    meta.contrast.push(...(old.contrast || []).filter((c) => schemeOf(c.split(' ')[0]) === other));
+    if (other === 'dark') meta.graphics = old.graphics || [];
+    for (const ext of ['txt', 'json']) { const f = path.join(BASE_DIR, rulesFile(other, ext)); if (fs.existsSync(f)) fs.copyFileSync(f, path.join(RUN_DIR, rulesFile(other, ext))); }
+    const was = typeof old.rules === 'number' ? { light: old.rules } : old.rules || {};   // older baselines: one number, light's
+    if (was[other]) meta.rules[other] = was[other];
+  }
   fs.writeFileSync(path.join(RUN_DIR, 'meta.json'), JSON.stringify(meta));
 
   // ── report ──
   const L = []; const say = (s = '') => L.push(s);
   const order = pages.map(keyOfPage); order.splice(1, 0, 'egg');
-  say(`tools/check ${SAVE ? '(saving the baseline)' : `against the baseline from ${baseMeta.commit}, ${baseMeta.when.slice(0, 16).replace('T', ' ')} UTC`} — ${meta.commit}`);
+  const where = (r) => `${r.key} @${r.w}${r.scheme === 'dark' ? ' dark' : ''}`;
+  say(`tools/check ${SAVE ? `(saving the baseline${SCHEMES.length === 1 ? `, ${SCHEMES[0]} only` : ''})` : `against the baseline from ${baseMeta.commit}, ${baseMeta.when.slice(0, 16).replace('T', ' ')} UTC`} — ${meta.commit} — ${SCHEMES.join(' and ')}`);
   if (fontWarnings.size) say(`!! web fonts failed to load: ${[...fontWarnings].join(', ')}; the pixels are not comparable`);
   const ws = viewports.map(([w]) => w);
   if (!SAVE) {
-    say(''); say('pixels that differ from the baseline');
-    say('  ' + ''.padEnd(32) + ws.map((w) => String(w).padStart(8)).join(''));
-    for (const k of order) { const row = ws.map((w) => { const r = results.find((x) => x.key === k && x.w === w); return r ? String(r.diff).padStart(8) : ''.padStart(8); }); if (row.join('').trim()) say('  ' + k.padEnd(32) + row.join('')); }
-    for (const r of results) for (const c of r.changed.slice(0, 6)) say(`  ${r.key} @${r.w}: ${c}`);
+    for (const scheme of uncompared) { say(''); say(`${scheme}: the baseline has no ${scheme} captures, so ${scheme} pixels and CSS are not compared`); }
+    for (const scheme of compared) {
+      say(''); say(`pixels that differ from the baseline, ${scheme}`);
+      say('  ' + ''.padEnd(32) + ws.map((w) => String(w).padStart(8)).join(''));
+      for (const k of order) { const row = ws.map((w) => { const r = results.find((x) => x.key === k && x.w === w && x.scheme === scheme); return r ? String(r.diff).padStart(8) : ''.padStart(8); }); if (row.join('').trim()) say('  ' + k.padEnd(32) + row.join('')); }
+      // States and overlays: a row only where something differs.
+      const st = results.filter((x) => x.scheme === scheme && x.key.includes('~')), stKeys = [...new Set(st.map((x) => x.key))];
+      for (const k of stKeys) { const rs = st.filter((x) => x.key === k); if (!rs.some((x) => x.diff)) continue; say('  ' + k.slice(0, 31).padEnd(32) + ws.map((w) => { const r = rs.find((x) => x.w === w); return r ? String(r.diff).padStart(8) : ''.padStart(8); }).join('')); }
+      const unbased = st.filter((x) => !baseMeta.shots[x.id]);
+      if (st.length) say(`  states and overlays: ${st.length - unbased.length} compared${st.some((x) => x.diff) ? '' : ', none differ'}${unbased.length ? `; ${unbased.length} the baseline does not have, so not compared` : ''}`);
+      for (const r of results.filter((x) => x.scheme === scheme)) for (const c of r.changed.slice(0, 6)) say(`  ${where(r)}: ${c}`);
+    }
     if (newPages.length) say(`  pages the baseline does not have, so not compared: ${newPages.join(', ')}`);
     if (gonePages.length) say(`  pages in the baseline that this build does not have: ${gonePages.join(', ')}`);
     if (results.some((r) => r.diff)) say(`  diff images: ${path.relative(ROOT, path.join(RUN_DIR, 'diff'))}/`);
@@ -554,34 +838,49 @@ async function main() {
   }
   say(''); const over = results.filter((r) => r.overflow > 0);
   say(over.length ? 'sideways overflow' : 'sideways overflow: none');
-  for (const r of over) say(`  ${r.key} @${r.w}: +${r.overflow}px — ${r.offenders.join(' | ')}`);
+  for (const r of over) say(`  ${where(r)}: +${r.overflow}px — ${r.offenders.join(' | ')}`);
   say(''); const low = results.filter((r) => r.contrast.length);
   const known = new Set(baseMeta ? baseMeta.contrast || [] : []);
   const fresh = results.flatMap((r) => r.contrast).filter((c) => !known.has(c.id));
   const lowest = results.filter((r) => r.lowest).sort((a, z) => a.lowest.ratio - z.lowest.ratio)[0];
   say(low.length ? `text under ${MIN_CONTRAST}:1 (${fresh.length} new${SAVE ? '' : `, ${results.flatMap((r) => r.contrast).length - fresh.length} already in the baseline`})`
-    : `text under ${MIN_CONTRAST}:1: none${lowest ? ` (lowest ${lowest.lowest.ratio.toFixed(2)}:1, ${lowest.lowest.key} "${lowest.lowest.text}", ${lowest.lowest.fg} on ${lowest.lowest.ground}, ${lowest.key} @${lowest.w})` : ''}`);
-  for (const r of low) { const seen = new Set(); for (const c of r.contrast) { const k = c.key + c.fg; if (seen.has(k)) continue; seen.add(k); say(`  ${r.key} @${r.w}: ${c.ratio.toFixed(2)}:1 ${c.key} "${c.text}" ${c.fg} on ${c.ground} at y ${c.y}${SAVE || !known.has(c.id) ? (SAVE ? '' : '  NEW') : ''}`); } }
+    : `text under ${MIN_CONTRAST}:1: none${lowest ? ` (lowest ${lowest.lowest.ratio.toFixed(2)}:1, ${lowest.lowest.key} "${lowest.lowest.text}", ${lowest.lowest.fg} on ${lowest.lowest.ground}, ${where(lowest)})` : ''}`);
+  for (const r of low) { const seen = new Set(); for (const c of r.contrast) { const k = c.key + c.fg; if (seen.has(k)) continue; seen.add(k); say(`  ${where(r)}: ${c.ratio.toFixed(2)}:1 ${c.key} "${c.text}" ${c.fg} on ${c.ground} at y ${c.y}${SAVE || !known.has(c.id) ? (SAVE ? '' : '  NEW') : ''}`); } }
   say('');
-  if (!rules) say('site CSS: no --site-rules markers found');
-  else if (SAVE) say(`site CSS: ${rules.length} rules, ${flat.length} declarations saved`);
-  else {
-    const before = fs.readFileSync(path.join(BASE_DIR, 'site-rules.txt'), 'utf8').split('\n').filter(Boolean);
+  const knownG = new Set(baseMeta ? baseMeta.graphics || [] : []);
+  const freshG = lowG.filter((g) => g.scheme === 'dark' && !knownG.has(g.id));
+  const lowestG = [...graphics].sort((a, z) => a.ratio - z.ratio)[0];
+  if (!graphics.length) say('UI graphics: none measured');
+  else say(lowG.length ? `UI graphics under ${MIN_GRAPHIC}:1 (${freshG.length} new in dark; light listed, not enforced)`
+    : `UI graphics under ${MIN_GRAPHIC}:1: none (${graphics.length} measured; lowest ${lowestG.ratio.toFixed(2)}:1, ${lowestG.id}, ${lowestG.fg} on ${lowestG.ground})`);
+  for (const g of lowG) say(`  ${g.id} ${g.ratio.toFixed(2)}:1, ${g.fg} on ${g.ground}${g.n ? '' : ' (nothing drawn)'}${g.scheme === 'dark' && !knownG.has(g.id) && !SAVE ? '  NEW' : ''}`);
+  if (missing.size) say(`  parts not on the page at a width (not captured there): ${[...missing].map(([k, v]) => `${k} ${[...new Set(v)].join(' ')}`).join(', ')}`);
+  let clashCount = 0;
+  for (const scheme of SCHEMES) {
+    const rules = rulesBy[scheme], flat = flatOf(rules), label = `site CSS, ${scheme}`;
+    say('');
+    if (!rules) { say(`${label}: no stylesheet with --site-rules markers${scheme === 'dark' ? ' (the site has no dark theme)' : ''}`); continue; }
+    const old = path.join(BASE_DIR, rulesFile(scheme, 'txt'));
+    if (SAVE) { say(`${label}: ${rules.length} rules, ${flat.length} declarations saved`); continue; }
+    if (!compared.includes(scheme) || !fs.existsSync(old)) { say(`${label}: ${rules.length} rules, ${flat.length} declarations; no baseline to compare with`); continue; }
+    const before = fs.readFileSync(old, 'utf8').split('\n').filter(Boolean);
     const count = (a) => a.reduce((m, x) => m.set(x, (m.get(x) || 0) + 1), new Map());
     const A = count(before), B = count(flat), added = [], removed = [];
     for (const [k, n] of B) for (let i = 0; i < n - (A.get(k) || 0); i++) added.push(k);
     for (const [k, n] of A) for (let i = 0; i < n - (B.get(k) || 0); i++) removed.push(k);
     const same = before.length === flat.length && before.every((x, i) => x === flat[i]);
-    say(same ? `site CSS: identical to the baseline (${rules.length} rules, ${flat.length} declarations, same order)`
-      : `site CSS: ${added.length} declarations added, ${removed.length} removed${!added.length && !removed.length ? ', order changed' : ''} (${flat.length} now, ${before.length} before)`);
+    say(same ? `${label}: identical to the baseline (${rules.length} rules, ${flat.length} declarations, same order)`
+      : `${label}: ${added.length} declarations added, ${removed.length} removed${!added.length && !removed.length ? ', order changed' : ''} (${flat.length} now, ${before.length} before)`);
     for (const x of removed.slice(0, 12)) say(`  − ${x}`); if (removed.length > 12) say(`  − … ${removed.length - 12} more`);
     for (const x of added.slice(0, 12)) say(`  + ${x}`); if (added.length > 12) say(`  + … ${added.length - 12} more`);
     if (!same) {
+      const clashes = clashesBy[scheme] || new Map(), pairs = pairsBy[scheme] || [];
+      clashCount += clashes.size;
       say(clashes.size ? `cascade: ${clashes.size} reordered pairs of equal weight can apply to the same element` : `cascade: no reordered pair of equal weight applies to the same element (${pairs.length} reordered pairs checked)`);
-      for (const [i, where] of [...clashes].slice(0, 15)) say(`  ${pairs[i].desc} — ${where.slice(0, 3).join(', ')}${where.length > 3 ? ' …' : ''}`);
+      for (const [i, at] of [...clashes].slice(0, 15)) say(`  ${pairs[i].desc} — ${at.slice(0, 3).join(', ')}${at.length > 3 ? ' …' : ''}`);
     }
   }
-  if (rules && !partial) {
+  if (parts.length && !partial) {
     const unused = parts.filter((_, i) => !used.has(i)).map((p) => p.part);
     say(''); say(`site selectors that matched nothing in any capture: ${unused.length}`);
     for (const u of [...new Set(unused)]) say(`  ${u}`);
@@ -601,7 +900,7 @@ async function main() {
   fs.writeFileSync(path.join(RUN_DIR, 'report.txt'), report + '\n');
   fs.rmSync(FINAL_DIR, { recursive: true, force: true }); fs.renameSync(RUN_DIR, FINAL_DIR);
   console.log(report);
-  const failed = (!SAVE && (results.some((r) => r.diff) || newPages.length || gonePages.length)) || clashes.size || over.length || (!SAVE && fresh.length) || errors.length || fontWarnings.size;
+  const failed = (!SAVE && (results.some((r) => r.diff) || newPages.length || gonePages.length)) || clashCount || over.length || (!SAVE && (fresh.length || freshG.length)) || errors.length || fontWarnings.size;
   process.exit(failed ? 1 : 0);
 }
 
