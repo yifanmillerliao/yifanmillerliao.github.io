@@ -78,6 +78,51 @@
 .navbar-toggler:focus { box-shadow: none; }
 .navbar-toggler:focus-visible { @include focus-ring; }
 
+// ── Search, in dark ──────────────────────────────────────────
+// Quarto builds the search overlay from the body colours, which in dark
+// turn it inside out: the scrim is the body text at 40%, so it lightens the
+// page; the panel is the page colour; the active result is a block of
+// $primary under a black label, loud on a dark page, its matches black on
+// dark terracotta (3.9:1). In dark: a scrim that darkens, the panel raised,
+// the active result marked by a terracotta edge with its title in the
+// terracotta text step, and every match a warm tint under its text. The same
+// selectors as Quarto's, which they follow. Light is left as Quarto draws it.
+@if $scheme == dark {
+  .aa-DetachedOverlay { background-color: rgba($shadow, .6); }
+  .aa-DetachedContainer,
+  .aa-DetachedContainer .aa-Panel,
+  .aa-DetachedOverlay .aa-Panel,
+  .aa-DetachedFormContainer,
+  .aa-DetachedFormContainer .aa-Form,
+  .aa-DetachedOverlay .aa-Item .search-item,
+  .aa-DetachedOverlay li.aa-Item[aria-selected=false] .search-item,
+  .aa-DetachedOverlay .aa-Item .search-result-doc:not(.document-selectable) .search-result-title-container {
+    background-color: var(--paper);
+  }
+  .aa-DetachedOverlay li.aa-Item[aria-selected=true] .search-item {
+    background-color: mix($terra, $paper, 10%);
+    box-shadow: inset 3px 0 0 var(--terra);
+  }
+  .aa-DetachedOverlay li.aa-Item[aria-selected=true] .search-item.search-result-more,
+  .aa-DetachedOverlay li.aa-Item[aria-selected=true] .search-item .search-result-section,
+  .aa-DetachedOverlay li.aa-Item[aria-selected=true] .search-item .search-result-text,
+  .aa-DetachedOverlay li.aa-Item[aria-selected=true] .search-item .search-result-title-container,
+  .aa-DetachedOverlay li.aa-Item[aria-selected=true] .search-item .search-result-text-container {
+    color: var(--body);
+    background-color: transparent;
+  }
+  .aa-DetachedOverlay li.aa-Item[aria-selected=true] .search-item .search-result-title-container {
+    color: var(--terra-text);
+  }
+  .aa-DetachedOverlay li.aa-Item[aria-selected=true] .search-item mark.search-match,
+  .aa-DetachedOverlay li.aa-Item[aria-selected=true] .search-item .search-match.mark,
+  .aa-DetachedOverlay li.aa-Item[aria-selected=false] .search-item mark.search-match,
+  .aa-DetachedOverlay li.aa-Item[aria-selected=false] .search-item .search-match.mark {
+    color: inherit;
+    background-color: mix($terra, $paper, 30%);
+  }
+}
+
 // ── Section heads ────────────────────────────────────────────
 // Quarto gives every h2 an anchor link; a section head is a rule, not a
 // linkable heading.
