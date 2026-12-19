@@ -14,6 +14,10 @@ project:
   pre-render:
     - tools/write_updated.py
     - tools/build_photos.py --partials-only
+  # After it: the empty share descriptions Quarto writes for a page without a
+  # description are dropped (tools/tidy_share_tags.py).
+  post-render:
+    - tools/tidy_share_tags.py
   render:
     - "*.qmd"
     - "projects/**/*.qmd"
@@ -52,6 +56,20 @@ website:
   # Pages marked `draft: true` are not published: no page, no link, no search
   # entry. cv.qmd is one until it has content.
   draft-mode: gone
+
+  # The card a link shows when it is shared: Quarto's Open Graph and Twitter
+  # tags, from each page's own title, description and image. A page without
+  # an `image:` shows the hero photograph (its web copy, no metadata); the
+  # image is named for both, or Quarto would pick one from the page itself
+  # (a project card's cover, the first photograph, the portrait). The path is
+  # from the root pages, the only ones without an image of their own (every
+  # project page has one); Quarto writes a leading-slash path with a double
+  # slash after the site's address.
+  open-graph:
+    image: assets/img/hero-forest.jpg
+  twitter-card:
+    card-style: summary_large_image
+    image: assets/img/hero-forest.jpg
 
   navbar:
     background: light
