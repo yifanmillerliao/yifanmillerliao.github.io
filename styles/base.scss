@@ -33,11 +33,11 @@
   --lift-1: #{$lift-1};
   --lift-2: #{$lift-2};
 
-  /* Radius scale */
-  --r-pill: #{$radius-pill};
-  --r-card: #{$radius-card};
-  --r-btn: #{$radius-btn};
-  --r-fig: #{$radius-fig};
+  /* Radius, one per role (tokens.scss) */
+  --r-container: #{$radius-container};
+  --r-control: #{$radius-control};
+  --r-media: #{$radius-media};
+  --r-round: #{$radius-round};
 }
 
 // ── The scheme, declared ─────────────────────────────────────

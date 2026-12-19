@@ -40,14 +40,14 @@
 // A reference's URL is one unbroken word, wider than a phone's column (the
 // longest reached 475px at 320). It breaks where it has to.
 .csl-entry a { overflow-wrap: anywhere; }
-// Hover notes speak the callout's language: sage tint, card radius, no border.
+// Hover notes speak the callout's language: sage tint, container radius, no border.
 // Quarto builds these with theme: 'quarto', so match that for specificity.
 .tippy-box,
 .tippy-box[data-theme~="quarto"] {
   background-color: $sagetint;
   color: $sage-ink;
   border: 0;
-  border-radius: var(--r-card);
+  border-radius: var(--r-container);
   box-shadow: var(--lift-2);
   font-size: $text-ui;
   line-height: 1.51;
@@ -75,7 +75,6 @@
   text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
   cursor: help;
-  border-radius: $radius-term;
   transition: background-color .15s, text-decoration-color .15s;
 }
 // Pointing at a term firms the rule from dotted to solid. There is no tint

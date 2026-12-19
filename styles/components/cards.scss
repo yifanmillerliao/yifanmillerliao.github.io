@@ -33,14 +33,14 @@
   color: var(--on-fill);
   background: rgba($espresso, .72);
   padding: $space-3 $space-8;
-  border-radius: var(--r-btn);
+  border-radius: var(--r-control);
   pointer-events: none;
 }
 .quarto-listing .quarto-grid-link { text-decoration: none; display: block; height: 100%; }
 .quarto-listing .quarto-grid-item {
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: var(--r-card);
+  border-radius: var(--r-container);
   box-shadow: var(--lift-0);
   overflow: hidden;
   transition: .2s;
@@ -120,7 +120,7 @@
   color: var(--body);
   border: 1px solid var(--line);
   padding: $space-4 $space-11;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-control);
   background: transparent;
   opacity: 1;
 }

@@ -10,7 +10,7 @@ figure, .quarto-float-fig { margin: $space-36 0; }
 figure img.figure-img {
   width: 100%;
   border: 1px solid var(--line);
-  border-radius: var(--r-fig);
+  border-radius: var(--r-media);
   background: transparent;
   box-shadow: none;
 }
@@ -60,5 +60,5 @@ mjx-container[display="true"] {
   scrollbar-color: var(--line) transparent;
   &::-webkit-scrollbar { height: 6px; }
   &::-webkit-scrollbar-track { background: transparent; }
-  &::-webkit-scrollbar-thumb { background: var(--line); border-radius: var(--r-pill); }
+  &::-webkit-scrollbar-thumb { background: var(--line); border-radius: var(--r-round); }
 }

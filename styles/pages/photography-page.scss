@@ -51,7 +51,7 @@
   height: auto;
   display: block;
   border: 0;
-  border-radius: var(--r-fig);
+  border-radius: var(--r-media);
   background: var(--bg);           // holds the reserved box before the load
   box-shadow: none;
 }
@@ -132,7 +132,7 @@ body.page-photos {
   &.glightbox-mobile .glightbox-container .gslide-title { color: var(--ink); }
   &.glightbox-mobile .glightbox-container .ginner-container {
     background: $panel;
-    border-radius: var(--r-fig);
+    border-radius: var(--r-media);
     overflow: hidden;
     height: auto;
     max-height: 94vh;

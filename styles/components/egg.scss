@@ -12,7 +12,7 @@ dialog.egg {
   margin: auto;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: var(--r-card);
+  border-radius: var(--r-container);
   background: var(--paper);
   color: var(--body);
   box-shadow: var(--lift-2);
@@ -51,7 +51,7 @@ dialog.egg {
     max-height: 100%;
     width: auto;
     height: auto;
-    border-radius: var(--r-fig);
+    border-radius: var(--r-media);
   }
 }
 .egg__text {
@@ -76,7 +76,7 @@ dialog.egg {
   height: 40px;
   padding: 0;
   border: 0;
-  border-radius: var(--r-btn);
+  border-radius: var(--r-control);
   background: none;
   color: var(--body);
   svg { width: 20px; height: 20px; display: block; }

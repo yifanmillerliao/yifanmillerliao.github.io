@@ -13,7 +13,7 @@
   color: var(--body);
   background: transparent;
   border: 1px solid var(--line);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-control);   // a chip is a control, like the tags it filters by
   padding: $space-5 $space-13;
   cursor: pointer;
   transition: .15s;

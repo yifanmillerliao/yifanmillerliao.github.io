@@ -28,7 +28,7 @@
 }
 .quarto-title-meta-contents p { color: var(--body); font-size: $text-meta; }
 
-// Categories on the article page → label pills
+// Categories on the article page → label chips
 .quarto-title .quarto-categories { gap: $space-7; padding-bottom: 0; margin-top: $space-18; }
 .quarto-title .quarto-category {
   @include label($label-xs);
@@ -36,7 +36,7 @@
   color: var(--body);
   background: transparent;
   border: 1px solid var(--line);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-control);
   padding: $space-4 $space-11;
   opacity: 1;
 }

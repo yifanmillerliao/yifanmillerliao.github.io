@@ -243,12 +243,14 @@ $space-72:  72px;
 $space-104: 104px;
 
 // ── Radius ───────────────────────────────────────────────────
-// A scale, not one value everywhere.
-$radius-fig:  4px;     // figures, photographs, the hero
-$radius-btn:  6px;     // buttons, the marks' boxes
-$radius-card: 10px;    // cards, callouts, the egg
-$radius-pill: 999px;   // pills, the callout badge
-$radius-term: 3px;     // a glossary term's hover tint
+// One corner per role. Containers and controls are the rule; images keep a
+// smaller corner because a figure's or a photograph's content runs to its
+// edge, and a container's corner would cut it; fully round only where the
+// shape is the point.
+$radius-container: 10px;   // cards, callouts and the legend, hover notes, the Contents sheet, the egg, the search panel
+$radius-control:   6px;    // buttons, tags and filter chips, inputs, the marks' boxes, the card numbers, inline code
+$radius-media:     4px;    // figures and their plates, photographs, the hero, the lightbox's sheet
+$radius-round:     999px;  // the Contents button, the sheet's handle, scroll thumbs
 
 // ── Layout ───────────────────────────────────────────────────
 $wrap-width: 1120px;   // the navbar, the footer and the wide pages
@@ -324,9 +326,9 @@ $link-hover-color: $espresso;
 $link-decoration: none;
 $link-hover-decoration: none;
 
-$border-radius:    $radius-btn;
-$border-radius-sm: $radius-fig;
-$border-radius-lg: $radius-card;
+$border-radius:    $radius-control;
+$border-radius-sm: $radius-control;
+$border-radius-lg: $radius-container;
 $border-color:     $line;
 
 // Tables: typographic rules only

@@ -63,7 +63,7 @@ figure.quarto-float-tbl > div[aria-describedby] {
   &::-webkit-scrollbar-track { background: transparent; }
   &::-webkit-scrollbar-thumb {
     background: var(--line);
-    border-radius: var(--r-pill);
+    border-radius: var(--r-round);
   }
   &:hover::-webkit-scrollbar-thumb { background: $line-strong; }
 }

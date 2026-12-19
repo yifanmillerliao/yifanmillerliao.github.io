@@ -328,5 +328,17 @@ div.callout.callout-style-default .callout-body-container {
   @if $scheme == dark { color: var(--mut-text); }
 }
 
+// ── Corners Quarto and glightbox draw ───────────────────────
+// Quarto's search panel takes Bootstrap's base corner, a control's; it is a
+// container. Below 576 Quarto makes it full-screen with square corners, which
+// stay: this applies from the phone tier, so from 576 to 599 the panel keeps
+// Quarto's control corner. Same weight as Quarto's rule, and later.
+@include from($bp-phone) {
+  .aa-DetachedContainer--modal { border-radius: var(--r-container); }
+}
+// glightbox draws its close and arrow buttons at 4px, from a (0,2,0) rule;
+// they are controls.
+.glightbox-clean .gcontainer .gbtn { border-radius: var(--r-control); }
+
 // The end of the site's own rules, for tools/check.
 :root { --site-rules: end; }

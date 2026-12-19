@@ -15,7 +15,7 @@
   background: $panel;
   padding: clamp($space-8, 2vw, $space-20);
   border: 1px solid var(--line);
-  border-radius: var(--r-fig);
+  border-radius: var(--r-media);
   box-shadow: var(--lift-2);
 }
 
@@ -29,7 +29,7 @@
 body:not(.glightbox-mobile) .glightbox-container .ginner-container {
   background: $panel;
   border: 1px solid var(--line);
-  border-radius: var(--r-fig);
+  border-radius: var(--r-media);
   box-shadow: var(--lift-2);
   overflow: hidden;
 }

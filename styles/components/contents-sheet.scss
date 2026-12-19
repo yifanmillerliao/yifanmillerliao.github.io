@@ -21,7 +21,7 @@
     min-height: 44px;
     padding: $space-10 $space-20 $space-10 $space-16;
     border: 0;
-    border-radius: var(--r-pill);
+    border-radius: var(--r-round);
     background: var(--ink);
     color: var(--on-fill);
     font-family: $font-family-body;
@@ -65,7 +65,7 @@ html.glightbox-open .contents-pill { display: none; }
   margin: auto auto 0;
   padding: 0;
   border: 0;
-  border-radius: var(--r-card) var(--r-card) 0 0;
+  border-radius: var(--r-container) var(--r-container) 0 0;
   background: var(--paper);
   color: var(--body);
   box-shadow: var(--lift-2);
@@ -93,7 +93,7 @@ html.glightbox-open .contents-pill { display: none; }
     width: 36px;
     height: 4px;
     margin: 0 auto $space-6;
-    border-radius: var(--r-pill);
+    border-radius: var(--r-round);
     background: var(--line);
   }
 }
@@ -121,7 +121,7 @@ html.glightbox-open .contents-pill { display: none; }
   margin-right: -$space-10;
   padding: 0;
   border: 0;
-  border-radius: var(--r-btn);
+  border-radius: var(--r-control);
   background: none;
   color: var(--body);
   svg { width: 20px; height: 20px; display: block; }

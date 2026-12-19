@@ -149,7 +149,7 @@ $hero-ramp-narrow:  (.95 -28px, .86 8px, .55 70px, .22 140px, 0 220px);
     --hero-col: min(34rem, 58cqi);
     margin: $space-8 0 $space-64;
     border: 1px solid var(--line);
-    border-radius: var(--r-fig);
+    border-radius: var(--r-media);
     overflow: hidden;
     background-color: $panel;   // holds the text legible before the photo loads
     background-image: url("assets/img/hero-forest.jpg");
@@ -289,7 +289,7 @@ $photo-shade-layer: radial-gradient(120% 55% at 100% 100%,
     grid-column: 1;
     overflow: hidden;
     border: 1px solid var(--line);
-    border-radius: var(--r-fig);
+    border-radius: var(--r-media);
     background-color: $photo-lift;   // the name stays legible before the photo loads
     background-image: url("assets/img/hero-forest-mobile.jpg");
     background-repeat: no-repeat;
@@ -435,7 +435,7 @@ $photo-shade-layer: radial-gradient(120% 55% at 100% 100%,
     display: block;
     width: 100%;
     height: auto;
-    border-radius: var(--r-fig);   // the corner the gallery gives a photograph
+    border-radius: var(--r-media);   // the corner the gallery gives a photograph
   }
 }
 .photo-strip__more {

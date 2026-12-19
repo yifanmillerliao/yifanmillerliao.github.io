@@ -19,7 +19,7 @@ $chart-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' v
   mask: $chart-mark center / $callout-badge $callout-badge no-repeat;
 }
 div.callout {
-  border-radius: var(--r-card);
+  border-radius: var(--r-container);
   background: $sagetint;
   box-shadow: none;
   margin: $space-30 0;
@@ -63,7 +63,7 @@ div.callout .callout-toggle::before { color: $sage-ink-strong; }
   display: flex;
   align-items: flex-start;
   background: $sagetint;
-  border-radius: var(--r-card);
+  border-radius: var(--r-container);
   padding: $space-18 $space-24;
   margin: $space-30 0;
 }
