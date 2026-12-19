@@ -424,7 +424,8 @@ $photo-shade-layer: radial-gradient(120% 55% at 100% 100%,
 //     the third fading;
 //   - two columns (600–1159): a full row, then two fading (with three
 //     projects, one fading card and an empty slot; the grid is kept).
-// The fade is a mask on the card, to transparent, not a layer over it.
+// The fade is a mask on the card's link, to transparent, not a layer over
+// it; the card's number, drawn on the grid cell, stays at full strength.
 // Everything is inside .home-projects, so the Projects page is untouched.
 $home-fade-cut: 220px;   // a side-by-side card (from 1160) cut at about half its height
 // Half gone a quarter of the way down, gone by four fifths, so the link
@@ -433,7 +434,7 @@ $home-fade-cut: 220px;   // a side-by-side card (from 1160) cut at about half it
   -webkit-mask-image: linear-gradient(to bottom, black, 25%, transparent 80%);
   mask-image: linear-gradient(to bottom, black, 25%, transparent 80%);
 }
-.home-projects .list.grid > [data-index]:nth-child(3) { @include home-fade; }
+.home-projects .list.grid > [data-index]:nth-child(3) > .quarto-grid-link { @include home-fade; }
 .home-projects .list.grid > [data-index]:nth-child(n + 4) { display: none; }
 @include from($bp-desktop) {
   .home-projects .list.grid > [data-index]:nth-child(3) { max-height: $home-fade-cut; overflow: hidden; }
@@ -445,7 +446,8 @@ $home-fade-cut: 220px;   // a side-by-side card (from 1160) cut at about half it
   .home-projects .list.grid > [data-index]:nth-child(n + 3) .quarto-grid-item { grid-template-rows: auto 0; }
 }
 @include between($bp-phone, $bp-desktop) {
-  .home-projects .list.grid > [data-index]:nth-child(n + 4) { display: block; @include home-fade; }
+  .home-projects .list.grid > [data-index]:nth-child(n + 4) { display: block; }
+  .home-projects .list.grid > [data-index]:nth-child(n + 4) > .quarto-grid-link { @include home-fade; }
 }
 // The way to all the projects, in the photo strip's link style (terracotta:
 // it takes you somewhere), pulled up over the fading row to where it has
