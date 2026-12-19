@@ -44,6 +44,9 @@ project:
     - "favicon.svg"
     - "favicon.ico"
     - "apple-touch-icon.png"
+    # The fonts, named only in assets/fonts/fonts.css. (The hero's WebP copies
+    # need no line: Quarto copies a stylesheet's images beside it.)
+    - "assets/fonts/**"
 
 website:
   title: "Miller Liao"
