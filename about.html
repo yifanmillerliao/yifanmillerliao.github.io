@@ -44,9 +44,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-7dc211f2be606d896bd4599afe09d78f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-9925c1a4f5328bca3e36e20f1375108e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-d2903ddc57ffd533f7afad802bdcf392.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-9925c1a4f5328bca3e36e20f1375108e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-f6d783122d498757f2c58f96f73e2643.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-3e8880705bfb8c60519f7c605f891131.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-f6d783122d498757f2c58f96f73e2643.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -711,6 +711,136 @@ document.addEventListener("click", function (e) {
   } else {
     window.addEventListener("load", linkTermsToNotes);
   }
+})();
+</script>
+<script>
+/*
+ * The contents on a phone. Below 768px Quarto hides the margin column, and the
+ * article's contents (#TOC) with it. On a page that has contents, a pill at
+ * the bottom right opens them as a sheet from the foot of the screen
+ * (styles/components/contents-sheet.scss). The pill shows once the reader is
+ * past the title block.
+ *
+ * The pill's label is the contents' own title, and the entries are the margin
+ * contents' own links, copied each time the sheet opens, with the current
+ * section marked as Quarto marks it there (.active). Choosing an entry closes
+ * the sheet and goes to its section; Esc, the close button or the dimmed page
+ * close it and give focus back to the pill.
+ */
+(function () {
+  var toc = document.getElementById("TOC");
+  var list = toc && toc.querySelector("ul");
+  var heading = toc && toc.querySelector("#toc-title, .toc-title, h2");
+  if (!list || !heading || typeof HTMLDialogElement !== "function") return;
+  var title = heading.textContent.trim();
+
+  var LIST =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M9 6.5h11M9 12h11M9 17.5h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' +
+    '<circle cx="4.5" cy="6.5" r="1.3" fill="currentColor"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor"/>' +
+    '<circle cx="4.5" cy="17.5" r="1.3" fill="currentColor"/></svg>';
+  var CLOSE =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+  var pill = document.createElement("button");
+  pill.type = "button";
+  pill.className = "contents-pill";
+  pill.setAttribute("aria-haspopup", "dialog");
+  pill.innerHTML = LIST + "<span></span>";
+  pill.lastChild.textContent = title;
+
+  var sheet = document.createElement("dialog");
+  sheet.className = "contents-sheet";
+  sheet.setAttribute("aria-labelledby", "contents-sheet-title");
+  sheet.innerHTML =
+    '<div class="contents-sheet__inner">' +
+    '<div class="contents-sheet__head">' +
+    '<div class="contents-sheet__title" id="contents-sheet-title"></div>' +
+    '<button type="button" class="contents-sheet__close" aria-label="Close">' + CLOSE + "</button>" +
+    "</div>" +
+    '<div class="contents-sheet__list"></div>' +
+    "</div>";
+  sheet.querySelector(".contents-sheet__title").textContent = title;
+  var body = sheet.querySelector(".contents-sheet__list");
+
+  // The margin contents' links, as they stand: no ids (they would repeat),
+  // none of Quarto's hooks (its scrollspy and collapse act on #TOC alone).
+  function fill() {
+    var copy = list.cloneNode(true);
+    copy.removeAttribute("class");
+    Array.prototype.forEach.call(copy.querySelectorAll("[id]"), function (el) { el.removeAttribute("id"); });
+    Array.prototype.forEach.call(copy.querySelectorAll("ul"), function (el) { el.removeAttribute("class"); });
+    var from = list.querySelectorAll("a"), to = copy.querySelectorAll("a");
+    for (var i = 0; i < to.length; i++) {
+      to[i].removeAttribute("data-scroll-target");
+      to[i].className = "";
+      if (from[i] && from[i].classList.contains("active")) {
+        to[i].className = "active";
+        to[i].setAttribute("aria-current", "location");
+      }
+    }
+    body.replaceChildren(copy);
+  }
+
+  var jumping = null;
+  pill.addEventListener("click", function () {
+    fill();
+    sheet.showModal();
+    var current = body.querySelector("a.active");
+    if (current) current.scrollIntoView({ block: "nearest" });
+  });
+  sheet.querySelector(".contents-sheet__close").addEventListener("click", function () { sheet.close(); });
+  // A click on the dimmed page lands on the dialog itself, outside its box.
+  sheet.addEventListener("click", function (event) { if (event.target === sheet) sheet.close(); });
+  // Quarto writes the contents' links out in full, with the folder's address
+  // (…/article/#section), so a link is this page's own when the paths match
+  // once a trailing index.html is set aside.
+  var page = function (path) { return path.replace(/index\.html$/, ""); };
+  body.addEventListener("click", function (event) {
+    var link = event.target.closest("a");
+    if (!link || !link.hash || page(link.pathname) !== page(location.pathname)) return;
+    event.preventDefault();
+    jumping = link.hash;
+    sheet.close();
+  });
+  // Closed: after an entry, go to its section and put focus on its heading,
+  // where reading picks up (in this order, since going to a fragment moves
+  // focus to the page itself); otherwise focus goes back to the pill.
+  sheet.addEventListener("close", function () {
+    var hash = jumping;
+    jumping = null;
+    var target = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (!target) { pill.focus(); return; }
+    if (location.hash === hash) target.scrollIntoView();
+    else location.hash = hash;
+    var h = target.matches("h1, h2, h3, h4") ? target : target.querySelector("h1, h2, h3, h4");
+    if (h) {
+      if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1");
+      h.focus({ preventScroll: true });
+    }
+  });
+  // Widened past the phone tier, the margin contents are back: close.
+  var wide = window.matchMedia("(min-width: 768px)");
+  var onWide = function (event) { if (event.matches && sheet.open) sheet.close(); };
+  if (wide.addEventListener) wide.addEventListener("change", onWide);
+
+  // At the top of the article the pill would sit over its opening lines, so
+  // it waits until the title block, down to the author and date row, has
+  // gone off the top of the screen, and goes again when that row comes back.
+  // Hidden, it is out of the tab order too.
+  var block = document.querySelector("#title-block-header .quarto-title-meta") || document.getElementById("title-block-header");
+  if (block && typeof IntersectionObserver === "function") {
+    pill.classList.add("contents-pill--away");
+    new IntersectionObserver(function (entries) {
+      var seen = entries[entries.length - 1];
+      pill.classList.toggle("contents-pill--away", seen.boundingClientRect.bottom > 0);
+    }).observe(block);
+  }
+
+  document.body.appendChild(pill);
+  document.body.appendChild(sheet);
+  document.body.classList.add("has-contents-pill");
 })();
 </script>
 <script id="quarto-html-after-body" type="application/javascript">
