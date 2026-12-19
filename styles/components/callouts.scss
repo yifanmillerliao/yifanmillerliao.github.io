@@ -1,8 +1,23 @@
 /*-- scss:rules --*/
 
-// ── Callouts: sage tint, no border, no shadow, circular ? badge ─
-// The "?" badge's size; the body text is set clear of it.
+// ── Callouts: sage tint, no border, no shadow, the chart mark ──
+// The mark's size; the body text is set clear of it.
 $callout-badge: 19px;
+// The chart mark: a filled rounded square with three rising bars cut out of
+// it. A mask draws it, so it takes the element's background colour, sage
+// text: 5.2:1 on the box in light, 7.3:1 in dark. It marks every collapsible
+// box and the legend that explains them. Decorative in the boxes (generated
+// content); the legend's copy is named for screen readers.
+$chart-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 19 19'%3E%3Cpath fill-rule='evenodd' d='M4 0h11a4 4 0 0 1 4 4v11a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4zM3 10h3v5H3zm5-3h3v8H8zm5-3h3v11h-3z'/%3E%3C/svg%3E");
+// The mark in a box one text line tall, centred on that line.
+@mixin chart-mark {
+  width: $callout-badge;
+  flex: none;
+  margin-right: $space-10;
+  background-color: var(--sage-text);
+  -webkit-mask: $chart-mark center / $callout-badge $callout-badge no-repeat;
+  mask: $chart-mark center / $callout-badge $callout-badge no-repeat;
+}
 div.callout {
   border-radius: var(--r-card);
   background: $sagetint;
@@ -16,7 +31,7 @@ div.callout.callout-style-default > .callout-header {
   padding: $space-18 $space-24;
   opacity: 1;
 }
-// Replace Quarto's note icon with the spec's circular "?" badge
+// Quarto's note icon gives way to the chart mark
 div.callout .callout-icon-container { display: none; }
 // The header is a label, like the badge beside it.
 div.callout .callout-title-container {
@@ -24,20 +39,14 @@ div.callout .callout-title-container {
   letter-spacing: .04em;
   color: $sage-ink-strong;
 }
+// A zero-width space in the title's own type gives the mark the title's first
+// line: the header lines its items up by baseline, so the mark's box is that
+// line, one line or several, and the mark sits on its centre.
 div.callout.callout-style-default > .callout-header::before {
-  content: "?";
-  @include label($label-md);
-  line-height: 1;
-  color: var(--on-fill);
-  background: var(--sage-text);   // white on it: 6.0:1 (4.2:1 on --sage); dark on it in dark: 8.9:1
-  width: $callout-badge; height: $callout-badge;
-  border-radius: var(--r-pill);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  margin-right: $space-10;
-  align-self: center;
+  content: "\200B";
+  @include label($label-lg);
+  @include chart-mark;
+  display: flex;
 }
 // The body text is set clear of the badge, level with the title: its
 // padding is in quarto-overrides.scss, against Quarto's.
@@ -46,3 +55,25 @@ div.callout .callout-body-container {
   p:last-child { margin-bottom: $space-2; }
 }
 div.callout .callout-toggle::before { color: $sage-ink-strong; }
+
+// The legend: one static bar in the look of a shut box, no chevron, that says
+// what the mark means. filters/callout-legend.lua puts it after the title
+// block of every article with a collapsible box; its words are in _quarto.yml.
+.callout-legend {
+  display: flex;
+  align-items: flex-start;
+  background: $sagetint;
+  border-radius: var(--r-card);
+  padding: $space-18 $space-24;
+  margin: $space-30 0;
+}
+.callout-legend__mark {
+  @include chart-mark;
+  height: calc(#{$text-body-sm} * 1.63);   // one line of the text beside it
+}
+.callout-legend__text {
+  margin: 0;
+  font-size: $text-body-sm;
+  line-height: 1.63;
+  color: $sage-ink;
+}
