@@ -186,12 +186,21 @@ for f in (".nojekyll",):          # quarto publish writes its own
 # one line of script that tells internal links from external ones; a build
 # published with --no-render asks the browser for it. Same behaviour.
 link = re.compile(rb"var filterRegex = new RegExp\([^\n]*\);")
+# The two fields tools/build-hash.mjs ignores: the source files' modification
+# times, which every checkout resets (a listing card's sort key, the sitemap's
+# lastmod). A file that differs only in them has not changed.
+stamps = [(re.compile(rb'data-listing-file-modified-sort="\d*"'), b'data-listing-file-modified-sort=""'),
+          (re.compile(rb"<lastmod>[^<]*</lastmod>"), b"<lastmod></lastmod>")]
+def unstamped(data):
+    for rx, rep in stamps: data = rx.sub(rep, data)
+    return data
 added, removed = sorted(set(N) - set(O)), sorted(set(O) - set(N))
-changed, link_only, same = [], [], 0
+changed, link_only, stamp_only, same = [], [], [], 0
 for f in sorted(set(N) & set(O)):
     a, b = O[f].read_bytes(), N[f].read_bytes()
     if a == b: same += 1
-    elif link.sub(b"", a) == link.sub(b"", b): link_only.append(f)
+    elif unstamped(a) == unstamped(b): stamp_only.append(f)
+    elif link.sub(b"", unstamped(a)) == link.sub(b"", unstamped(b)): link_only.append(f)
     else: changed.append(f)
 def show(title, items):
     if not items: return
@@ -201,6 +210,8 @@ def show(title, items):
 show("changed", changed); show("added", added); show("removed", removed)
 if link_only:
     print(f"   changed only in the external-link line (see the script): {len(link_only)}")
+if stamp_only:
+    print(f"   left out, differing only in the source files' timestamps (tools/build-hash.mjs): {len(stamp_only)}")
 print(f"   unchanged: {same}")
 if not (changed or added or removed or link_only):
     print("   the build is the same as the live site")
