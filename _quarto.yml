@@ -173,6 +173,7 @@ format:
       - assets/html/figure-lightbox.html
       - assets/html/glossary-hover.html
       - assets/html/contents-sheet.html
+      - assets/html/table-scroll.html
     # Scoped to html deliberately: the caption LaTeX package rejects an em-dash
     # title-delim, so a top-level crossref block makes every PDF build emit a
     # warning. Kept here so that stays true whenever PDF output is added.

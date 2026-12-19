@@ -43,19 +43,22 @@ table tbody tr:last-child td, .table tbody tr:last-child td { border-bottom: 1px
 // Wide tables scroll inside their own frame rather than breaking the page.
 // A stacked layout was the alternative, but turning each row into a panel
 // fights the card quota and doubles the text by repeating column names.
-// The two `local` layers are page-coloured covers that ride with the content,
-// so the shadow only shows while there is actually more table to reach.
+// A table paints no ground of its own: the page's (and its grain) shows
+// through, and inside a callout the callout's. The frame shows a faint
+// shadow at an edge only while there is more table that way, beside the body
+// rows and not under the headings; assets/html/table-scroll.html sets the
+// classes and the body rows' place. The shadows stay at the frame's edges
+// while the table moves under them.
 figure.quarto-float-tbl > div[aria-describedby] {
   overflow-x: auto;
-  background-image:
-    linear-gradient(to right, var(--bg), rgba($greige, 0)),
-    linear-gradient(to left,  var(--bg), rgba($greige, 0)),
-    linear-gradient(to right, rgba($espresso, .10), rgba($espresso, 0)),
-    linear-gradient(to left,  rgba($espresso, .10), rgba($espresso, 0));
-  background-position: left center, right center, left center, right center;
+  --table-edge-start: none;
+  --table-edge-end: none;
+  background-image: var(--table-edge-start), var(--table-edge-end);
+  background-position: left 0 top var(--table-body-top, 0px), right 0 top var(--table-body-top, 0px);
+  background-size: 11px var(--table-body-height, 100%);
   background-repeat: no-repeat;
-  background-size: 26px 100%, 26px 100%, 11px 100%, 11px 100%;
-  background-attachment: local, local, scroll, scroll;
+  &.table-more-start { --table-edge-start: linear-gradient(to right, #{$table-edge-shadow}, transparent); }
+  &.table-more-end { --table-edge-end: linear-gradient(to left, #{$table-edge-shadow}, transparent); }
 
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
@@ -66,16 +69,6 @@ figure.quarto-float-tbl > div[aria-describedby] {
     border-radius: var(--r-round);
   }
   &:hover::-webkit-scrollbar-thumb { background: $line-strong; }
-}
-// The heading row lies on the page's own ground, opaque, so the scroller's
-// edge shadow passes under it and shows only beside the body rows; over the
-// headings it took their warm grey under 4.5:1. The box-shadow lays the same
-// ground over the strip above the row (the table's top margin, inside the
-// scroller, which clips it).
-figure.quarto-float-tbl > div[aria-describedby] > table thead th {
-  background-color: var(--bg);
-  background-image: var(--paper-texture);
-  box-shadow: 0 (-$space-12) 0 var(--bg);
 }
 // The table must keep its natural width inside the scroller
 figure.quarto-float-tbl > div[aria-describedby] > table { min-width: 100%; width: auto; }

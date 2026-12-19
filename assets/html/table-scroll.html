@@ -1,0 +1,44 @@
+<script>
+/*
+ * Table edges: a wide table on a narrow screen scrolls inside its own frame
+ * (styles/components/article-tables.scss). This marks the frame while there
+ * is more table to reach at its start or its end, so the frame shows a faint
+ * shadow on that side, and gives the shadow the body rows' place, so it never
+ * lies under the headings. A table that fits gets no shadow. Without this
+ * script the tables still scroll, only unshadowed.
+ */
+(function () {
+  function edges(box) {
+    var table = box.querySelector("table"), body = table && table.tBodies[0];
+    if (body) {
+      var frame = box.getBoundingClientRect(), rows = body.getBoundingClientRect();
+      box.style.setProperty("--table-body-top", (rows.top - frame.top) + "px");
+      box.style.setProperty("--table-body-height", rows.height + "px");
+    }
+    var reach = box.scrollWidth - box.clientWidth;
+    box.classList.toggle("table-more-start", reach > 1 && box.scrollLeft > 1);
+    box.classList.toggle("table-more-end", reach > 1 && box.scrollLeft < reach - 1);
+  }
+
+  function init() {
+    var boxes = document.querySelectorAll("figure.quarto-float-tbl > div[aria-describedby]");
+    Array.prototype.forEach.call(boxes, function (box) {
+      edges(box);
+      box.addEventListener("scroll", function () { edges(box); }, { passive: true });
+      // A width change (a turned phone, the fonts arriving) moves the reach:
+      // the frame's own, or the table's inside it.
+      if (typeof ResizeObserver === "function") {
+        var watch = new ResizeObserver(function () { edges(box); });
+        watch.observe(box);
+        if (box.querySelector("table")) watch.observe(box.querySelector("table"));
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>

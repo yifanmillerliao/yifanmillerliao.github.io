@@ -114,6 +114,9 @@ $shadow: scheme($espresso, #000000);
 $lift-0: 0 1px 2px rgba($shadow, scheme(.05, .25));
 $lift-1: 0 6px 14px -6px rgba($shadow, scheme(.14, .45)), 0 2px 4px rgba($shadow, scheme(.05, .2));
 $lift-2: 0 22px 44px -18px rgba($shadow, scheme(.24, .6));
+// The shadow at the edge of a scrolling table, where there is more table that
+// way: faint in light, stronger in dark to read on the dark page.
+$table-edge-shadow: rgba($shadow, scheme(.10, .35));
 
 // The home hero's photograph in dark: dimmed 14% under its wash, by this
 // layer of black over it (the same as brightness(.86)). Light has no layer.
