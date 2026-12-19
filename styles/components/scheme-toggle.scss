@@ -3,8 +3,8 @@
 // ── The light/dark switch ────────────────────────────────────
 // One button in two places (assets/html/scheme-toggle.html): an icon beside
 // the search button, and the last item of the opened menu where the navbar's
-// row has no room for the icon. Drawn like the search icon: the body colour,
-// the ink on hover, at the same weight.
+// row has no room for the icon. The search icon is drawn in its hand
+// (quarto-overrides.scss): the body colour, the ink on hover, the same weight.
 .navbar .quarto-navbar-tools .scheme-toggle {
   display: inline-flex;
   align-items: center;
@@ -20,6 +20,19 @@
   cursor: pointer;
   svg { width: 22px; height: 22px; display: block; }
   &:hover { color: var(--ink); }
+}
+// Touch: a 44px target round the button, without moving the row.
+@media (pointer: coarse) {
+  .navbar .quarto-navbar-tools .scheme-toggle { position: relative; }
+  .navbar .quarto-navbar-tools .scheme-toggle::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    transform: translate(-50%, -50%);
+  }
 }
 // Collapsed, the gap before search is the switch's (from 992 up it is
 // Quarto's, on search), so the row loses nothing where the switch is hidden.

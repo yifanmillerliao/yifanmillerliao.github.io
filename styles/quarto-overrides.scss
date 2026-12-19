@@ -328,6 +328,53 @@ div.callout.callout-style-default .callout-body-container {
   @if $scheme == dark { color: var(--mut-text); }
 }
 
+// ── The search button ────────────────────────────────────────
+// Quarto's search icon is a filled magnifier, heavier and larger than the
+// light/dark switch beside it. It is redrawn in the switch's hand
+// (components/scheme-toggle.scss): a 1.8 stroke on a 24 grid with round ends,
+// drawn at 22px, its ink centred in the drawing, and the drawing centred in
+// the button; the body colour, the ink on hover, like the switch.
+$search-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.6'/%3E%3Cpath d='M15.2 15.2 20.1 20.1'/%3E%3C/svg%3E");
+// The button keeps its old width (the row's widths count on it) and takes
+// the switch's height, centred in its wrapper rather than set on a line of
+// text, so the two icons share a centre.
+.navbar #quarto-search .aa-Autocomplete { display: flex; align-items: center; }
+.navbar .aa-DetachedSearchButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 40px;
+  color: var(--body);
+  &:hover { color: var(--ink); }
+}
+.navbar .aa-DetachedSearchButton .aa-DetachedSearchButtonIcon {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  background-color: currentColor;
+  -webkit-mask: $search-mark center / 22px 22px no-repeat;
+  mask: $search-mark center / 22px 22px no-repeat;
+  svg { display: none; }
+}
+// Touch: a 44px target round the search button and the menu button, without
+// moving the row (as the footnote numbers do, components/footnotes.scss).
+@media (pointer: coarse) {
+  .navbar .aa-DetachedSearchButton,
+  .navbar .navbar-toggler { position: relative; }
+  .navbar .aa-DetachedSearchButton::after,
+  .navbar .navbar-toggler::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    transform: translate(-50%, -50%);
+  }
+}
+
 // ── Corners Quarto and glightbox draw ───────────────────────
 // Quarto's search panel takes Bootstrap's base corner, a control's; it is a
 // container. Below 576 Quarto makes it full-screen with square corners, which
