@@ -44,6 +44,24 @@
 // of a page capture, so it is hidden there, and captured as a part instead,
 // just past the title block where it first shows, with its sheet as an
 // overlay; that it is hidden above that point is tested on its own.
+//
+// How a run is spread out. The work is a list of units (unitList): a page at
+// a width in a scheme, a page's states at a width, an overlay, a behaviour
+// test. Worker threads (--jobs; DEFAULT_JOBS) each drive a Chrome of their
+// own and take the next unit as they finish one, longest first. Every unit
+// gets a fresh browser context, so what it draws does not depend on what was
+// drawn before it, and the results are put back in the order of the list:
+// the report and the captures are the same whatever the number of workers.
+// (The one exception is Chrome's own: under load, the anti-aliased corner of
+// a rounded photograph can come out one level apart, under the two levels the
+// comparison counts, so no report changes.)
+//
+// The three commands (see tools/check): --quick while working, the full check
+// once the work is done, --baseline to approve it. A run records what it
+// checked (identityOf: commit, Quarto, the build's hash, this check's hash)
+// and whether it passed; --baseline makes the last full run the baseline
+// when that run passed and checked this very build, instead of capturing
+// again, and keeps the baseline it replaces as baseline-prev.
 
 import { spawn, execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -53,6 +71,8 @@ import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { buildHash } from './build-hash.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = path.join(ROOT, '_site');
@@ -70,55 +90,88 @@ const TOKENS_FILE = 'styles/tokens.scss';
 const argv = process.argv.slice(2);
 const opt = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : null; };
 const SAVE = argv.includes('--baseline');
+const QUICK = argv.includes('--quick');
+const PROFILE = argv.includes('--profile');
+// --quick: these widths, the first screens of each page, everything else in full.
+const QUICK_WIDTHS = [1280, 861, 390], QUICK_SCREENS = 3;
+// Workers, each with a Chrome of its own (--jobs N, or CHECK_JOBS). The
+// results do not depend on how many; DEFAULT_JOBS is the fastest measured.
+const DEFAULT_JOBS = 8;
+const JOBS = Math.max(1, Math.floor(Number(opt('--jobs') || process.env.CHECK_JOBS || DEFAULT_JOBS)) || DEFAULT_JOBS);
 const pageFilter = opt('--pages') ? opt('--pages').split(',') : null;
-const widthFilter = opt('--widths') ? opt('--widths').split(',').map(Number) : null;
+const widthFilter = opt('--widths') ? opt('--widths').split(',').map(Number) : QUICK ? QUICK_WIDTHS : null;
 const viewports = VIEWPORTS.filter(([w]) => !widthFilter || widthFilter.includes(w));
 const partial = Boolean(pageFilter || widthFilter);
 // --scheme light|dark runs one scheme; with --baseline it replaces that
 // scheme's half of the baseline and keeps the other's.
 const SCHEMES = opt('--scheme') ? [opt('--scheme')] : ['light', 'dark'];
 if (!SCHEMES.every((s) => s === 'light' || s === 'dark')) { console.error('tools/check: --scheme is light or dark'); process.exit(2); }
+// A full run: every page and width, both schemes. Only a full run can become
+// the baseline without capturing again.
+const FULL = !partial && SCHEMES.length === 2;
 // A capture's name: `page@width` in light (the names the light baseline has
 // always had), `page@width.dark` in dark.
 const sid = (key, w, scheme) => `${key}@${w}${scheme === 'dark' ? '.dark' : ''}`;
 const schemeOf = (id) => (id.endsWith('.dark') ? 'dark' : 'light');
 const rulesFile = (scheme, ext) => `site-rules${scheme === 'dark' ? '.dark' : ''}.${ext}`;
-const BASE_DIR = path.join(STORE, 'baseline');
-const FINAL_DIR = SAVE ? BASE_DIR : path.join(STORE, 'last');
+// In the store: the baseline, the one before it, the last full run, the last
+// quick run, and the last partial run (--pages, --widths, --scheme).
+const BASE_DIR = path.join(STORE, 'baseline'), PREV_DIR = path.join(STORE, 'baseline-prev'), LAST_DIR = path.join(STORE, 'last');
+const FINAL_DIR = SAVE ? BASE_DIR : QUICK ? path.join(STORE, 'quick') : FULL ? LAST_DIR : path.join(STORE, 'partial');
 const RUN_DIR = FINAL_DIR + '.partial';   // renamed into place when the run completes
 
+// ── timing ─────────────────────────────────────────────────────
+// Where a run's time goes, by phase, summed over the workers (--profile
+// prints it; profile.json in the run's folder keeps it).
+const PROF = {};
+const pnow = () => Number(process.hrtime.bigint()) / 1e6;
+const padd = (k, ms) => { const e = PROF[k] || (PROF[k] = { ms: 0, n: 0 }); e.ms += ms; e.n++; };
+const timed = async (k, f) => { const t0 = pnow(); try { return await f(); } finally { padd(k, pnow() - t0); } };
+const timedS = (k, f) => { const t0 = pnow(); try { return f(); } finally { padd(k, pnow() - t0); } };
+const evalPhase = (expr) => expr === PREP ? 'navigation (settle)' : expr === HIDE_TEXT || expr === SHOW_TEXT ? 'text hide/show'
+  : expr.startsWith('window.scrollTo(0, ') ? 'scroll settle' : /^\(function (collect|probePoints|meets|siteRules|markTarget|whereTarget|markGraphics)\b/.test(expr) ? 'DOM checks' : 'other page scripts';
+
 // ── PNG ────────────────────────────────────────────────────────
+// The same pixels as before (RGBA, alpha 255 for RGB), each row's filter in
+// a loop of its own.
 function decodePNG(buf) {   // 8-bit RGB or RGBA, non-interlaced: what Chrome writes
-  let i = 8, w = 0, h = 0, ct = 0; const idat = [];
+  let i = 8, w = 0, h = 0, ct = 0, depth = 8, inter = 0; const idat = [];
   while (i < buf.length) {
-    const n = buf.readUInt32BE(i), type = buf.toString('latin1', i + 4, i + 8), d = buf.subarray(i + 8, i + 8 + n);
-    if (type === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); ct = d[9]; }
-    else if (type === 'IDAT') idat.push(d);
+    const n = buf.readUInt32BE(i), type = buf.toString('latin1', i + 4, i + 8);
+    if (type === 'IHDR') { w = buf.readUInt32BE(i + 8); h = buf.readUInt32BE(i + 12); depth = buf[i + 16]; ct = buf[i + 17]; inter = buf[i + 20]; }
+    else if (type === 'IDAT') idat.push(buf.subarray(i + 8, i + 8 + n));
     else if (type === 'IEND') break;
     i += 12 + n;
   }
-  const bpp = ct === 6 ? 4 : 3, raw = zlib.inflateSync(Buffer.concat(idat)), stride = w * bpp;
-  const out = Buffer.alloc(w * h * 4); let prev = Buffer.alloc(stride), cur = Buffer.alloc(stride);
+  if (depth !== 8 || inter || (ct !== 2 && ct !== 6)) throw new Error(`PNG: only 8-bit RGB or RGBA, not interlaced (depth ${depth}, colour type ${ct})`);
+  const bpp = ct === 6 ? 4 : 3, raw = zlib.inflateSync(idat.length === 1 ? idat[0] : Buffer.concat(idat)), stride = w * bpp;
+  const out = Buffer.alloc(w * h * 4);   // its own memory, so whole pixels can be read four bytes at a time
+  let prev = new Uint8Array(stride), cur = new Uint8Array(stride);
   for (let y = 0; y < h; y++) {
-    const f = raw[y * (stride + 1)], line = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
-    for (let x = 0; x < stride; x++) {
-      const a = x >= bpp ? cur[x - bpp] : 0, b = prev[x], c = x >= bpp ? prev[x - bpp] : 0;
-      let v = line[x];
-      if (f === 1) v += a; else if (f === 2) v += b; else if (f === 3) v += (a + b) >> 1;
-      else if (f === 4) { const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c); v += pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
-      cur[x] = v & 255;
-    }
-    for (let x = 0; x < w; x++) { const s = x * bpp, o = (y * w + x) * 4; out[o] = cur[s]; out[o + 1] = cur[s + 1]; out[o + 2] = cur[s + 2]; out[o + 3] = bpp === 4 ? cur[s + 3] : 255; }
-    [prev, cur] = [cur, prev];
+    const at = y * (stride + 1), f = raw[at], line = raw.subarray(at + 1, at + 1 + stride);
+    if (f === 0) cur.set(line);
+    else if (f === 1) { for (let x = 0; x < bpp; x++) cur[x] = line[x]; for (let x = bpp; x < stride; x++) cur[x] = (line[x] + cur[x - bpp]) & 255; }
+    else if (f === 2) { for (let x = 0; x < stride; x++) cur[x] = (line[x] + prev[x]) & 255; }
+    else if (f === 3) { for (let x = 0; x < bpp; x++) cur[x] = (line[x] + (prev[x] >> 1)) & 255; for (let x = bpp; x < stride; x++) cur[x] = (line[x] + ((cur[x - bpp] + prev[x]) >> 1)) & 255; }
+    else if (f === 4) {
+      for (let x = 0; x < bpp; x++) cur[x] = (line[x] + prev[x]) & 255;   // Paeth with no left neighbour is the one above
+      for (let x = bpp; x < stride; x++) { const a = cur[x - bpp], b = prev[x], c = prev[x - bpp], p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c); cur[x] = (line[x] + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c)) & 255; }
+    } else throw new Error(`PNG: filter ${f}`);
+    const o = y * w * 4;
+    if (bpp === 4) out.set(cur, o);
+    else for (let x = 0, s = 0, d = o; x < w; x++, s += 3, d += 4) { out[d] = cur[s]; out[d + 1] = cur[s + 1]; out[d + 2] = cur[s + 2]; out[d + 3] = 255; }
+    const tmp = prev; prev = cur; cur = tmp;
   }
   return { w, h, data: out };
 }
+// RGBA, no filters, the fastest compression: twice as fast as zlib's default
+// for 12% more bytes, and the quickest to decode again.
 function encodePNG({ w, h, data }) {
   const raw = Buffer.alloc((w * 4 + 1) * h);
   for (let y = 0; y < h; y++) data.copy(raw, y * (w * 4 + 1) + 1, y * w * 4, (y + 1) * w * 4);
   const chunk = (type, body) => { const len = Buffer.alloc(4); len.writeUInt32BE(body.length); const tb = Buffer.concat([Buffer.from(type, 'latin1'), body]); const crc = Buffer.alloc(4); crc.writeUInt32BE(zlib.crc32(tb) >>> 0); return Buffer.concat([len, tb, crc]); };
   const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 6;
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw, { level: 1 })), chunk('IEND', Buffer.alloc(0))]);
 }
 
 // ── contrast ───────────────────────────────────────────────────
@@ -184,6 +237,10 @@ function serve() {
 }
 
 // ── Chrome over --remote-debugging-pipe ────────────────────────
+// One browser per worker. Each unit gets a tab in a browser context of its
+// own (a fresh renderer, cache and storage), so what it draws cannot depend
+// on what the browser drew before: photographs are decoded at the size the
+// unit first draws them, not at one a previous page left in the cache.
 async function launchChrome() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-check-'));
   const proc = spawn(CHROME, ['--headless=new', '--remote-debugging-pipe', '--no-first-run', '--no-default-browser-check',
@@ -192,6 +249,12 @@ async function launchChrome() {
     // the GPU path, photographs came out resampled differently from one
     // session to the next.
     '--disable-gpu', '--disable-checker-imaging', '--run-all-compositor-stages-before-draw',
+    // One raster thread: with several, which of them decodes an image first
+    // (at the size drawn, or whole) varied from load to load, and with it a
+    // photograph's pixels (the portrait, by up to 27 levels) and the edges of
+    // rounded images (by one). With one, and the repaint at the end of PREP,
+    // twenty loads of a page give one result.
+    '--num-raster-threads=1',
     // A long run must not be slowed when the window is in the background.
     '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
     `--user-data-dir=${dir}`, 'about:blank'],
@@ -208,56 +271,81 @@ async function launchChrome() {
     }
   });
   const send = (method, params = {}, sessionId) => { const m = { id: id++, method, params }; if (sessionId) m.sessionId = sessionId; out.write(JSON.stringify(m) + '\0'); return new Promise((res, rej) => pending.set(m.id, { res, rej, method })); };
-  const { targetInfos } = await send('Target.getTargets');
-  const { sessionId } = await send('Target.attachToTarget', { targetId: targetInfos.find((t) => t.type === 'page').targetId, flatten: true });
-  const s = (method, params) => send(method, params, sessionId);
-  await s('Page.enable'); await s('Runtime.enable');
-  // The device's scheme. The site follows it unless the visitor has chosen
-  // one, and the profile is new each run, so nobody has.
-  const setScheme = (scheme) => s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'no-preference' }] });
-  await setScheme('light');
   const on = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
-  // Google Fonts, from the saved copy (see the top of this file).
-  const FONT_DIR = path.join(STORE, 'fonts'), fonts = { served: 0, saved: 0, errors: [] };
-  await s('Fetch.enable', { patterns: [{ urlPattern: 'https://fonts.googleapis.com/*' }, { urlPattern: 'https://fonts.gstatic.com/*' }] });
-  on(async (m) => {
-    if (m.method !== 'Fetch.requestPaused' || m.sessionId !== sessionId) return;
-    const { requestId, request } = m.params;
-    try {
-      const file = path.join(FONT_DIR, crypto.createHash('sha1').update(request.url).digest('hex'));
-      let body, type;
-      if (fs.existsSync(file)) {
-        body = fs.readFileSync(file); type = JSON.parse(fs.readFileSync(file + '.json', 'utf8')).type; fonts.served++;
-      } else {
-        // The stylesheet Google returns depends on the browser asking, so ask as it does.
-        const r = await fetch(request.url, { headers: { 'User-Agent': request.headers['User-Agent'] || '' } });
-        if (!r.ok) throw new Error(`${r.status} ${request.url}`);
-        body = Buffer.from(await r.arrayBuffer()); type = r.headers.get('content-type') || 'application/octet-stream';
-        fs.mkdirSync(FONT_DIR, { recursive: true });
-        fs.writeFileSync(file, body); fs.writeFileSync(file + '.json', JSON.stringify({ url: request.url, type, saved: new Date().toISOString() }));
-        fonts.saved++;
+  const FONT_DIR = path.join(STORE, 'fonts');
+  // A tab in a context of its own. `count` false: its font requests and script
+  // errors are not the run's (the stylesheet read before the units start).
+  const newTab = async ({ count = true } = {}) => {
+    const { browserContextId } = await send('Target.createBrowserContext', { disposeOnDetach: true });
+    // In the background, as the browser's first tab is: the page has no
+    // window focus, so a dialog that focuses its button on opening (the egg)
+    // shows no focus ring, as it never has in a capture.
+    const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId, background: true });
+    const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
+    const s = (method, params) => send(method, params, sessionId);
+    const t = { s, sessionId, current: '', errors: [], fonts: { served: 0, saved: 0, errors: [] } };
+    const offs = [];
+    await s('Page.enable'); await s('Runtime.enable');
+    // The device's scheme. The site follows it unless the visitor has chosen
+    // one, and the context is new, so nobody has.
+    t.setScheme = (scheme) => s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'no-preference' }] });
+    await t.setScheme('light');
+    if (count) offs.push(on((m) => {
+      if (m.sessionId !== sessionId) return;
+      if (m.method === 'Runtime.exceptionThrown') t.errors.push(`${t.current}: ${m.params.exceptionDetails.exception?.description?.split('\n')[0] || m.params.exceptionDetails.text}`);
+      if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') t.errors.push(`${t.current}: console.error ${m.params.args.map((a) => a.value ?? a.description).join(' ').slice(0, 160)}`);
+    }));
+    // Google Fonts, from the saved copy (see the top of this file).
+    await s('Fetch.enable', { patterns: [{ urlPattern: 'https://fonts.googleapis.com/*' }, { urlPattern: 'https://fonts.gstatic.com/*' }] });
+    offs.push(on(async (m) => {
+      if (m.method !== 'Fetch.requestPaused' || m.sessionId !== sessionId) return;
+      const { requestId, request } = m.params;
+      try {
+        const file = path.join(FONT_DIR, crypto.createHash('sha1').update(request.url).digest('hex'));
+        let body, type;
+        if (fs.existsSync(file)) {
+          body = fs.readFileSync(file); type = JSON.parse(fs.readFileSync(file + '.json', 'utf8')).type; if (count) t.fonts.served++;
+        } else {
+          // The stylesheet Google returns depends on the browser asking, so ask as it does.
+          const r = await fetch(request.url, { headers: { 'User-Agent': request.headers['User-Agent'] || '' } });
+          if (!r.ok) throw new Error(`${r.status} ${request.url}`);
+          body = Buffer.from(await r.arrayBuffer()); type = r.headers.get('content-type') || 'application/octet-stream';
+          fs.mkdirSync(FONT_DIR, { recursive: true });
+          fs.writeFileSync(file, body); fs.writeFileSync(file + '.json', JSON.stringify({ url: request.url, type, saved: new Date().toISOString() }));
+          if (count) t.fonts.saved++;
+        }
+        await s('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: type }, { name: 'Access-Control-Allow-Origin', value: '*' }], body: body.toString('base64') });
+      } catch (e) {
+        if (count) t.fonts.errors.push(e.message.slice(0, 160));
+        await s('Fetch.continueRequest', { requestId }).catch(() => {});
       }
-      await s('Fetch.fulfillRequest', { requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: type }, { name: 'Access-Control-Allow-Origin', value: '*' }], body: body.toString('base64') });
-    } catch (e) {
-      fonts.errors.push(e.message.slice(0, 160));
-      await s('Fetch.continueRequest', { requestId }).catch(() => {});
-    }
-  });
-  const evaluate = async (expr) => { const r = await s('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error('page: ' + JSON.stringify(r.exceptionDetails).slice(0, 300)); return r.result.value; };
-  const navigate = async (url) => {
-    const loaded = new Promise((res, rej) => { const t = setTimeout(() => { off(); rej(new Error('load timeout: ' + url)); }, 60000); const off = on((m) => { if (m.method === 'Page.loadEventFired' && m.sessionId === sessionId) { clearTimeout(t); off(); res(); } }); });
-    await s('Page.navigate', { url }); await loaded;
+    }));
+    t.evaluate = (expr) => timed(evalPhase(expr), async () => { const r = await s('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error('page: ' + JSON.stringify(r.exceptionDetails).slice(0, 300)); return r.result.value; });
+    t.navigate = (url) => timed('navigation (load)', async () => {
+      const loaded = new Promise((res, rej) => { const tm = setTimeout(() => { off(); rej(new Error('load timeout: ' + url)); }, 60000); const off = on((m) => { if (m.method === 'Page.loadEventFired' && m.sessionId === sessionId) { clearTimeout(tm); off(); res(); } }); });
+      await s('Page.navigate', { url }); await loaded;
+    });
+    // A screenshot's pixels. Chrome's fast PNG: the same pixels as its
+    // default one (compared on every kind of screen), in half the time.
+    t.shot = async (clip) => {
+      const r = await timed('capture (Chrome screenshot)', () => s('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true, fromSurface: true, captureBeyondViewport: false, clip: { ...clip, scale: 1 } }));
+      const png = Buffer.from(r.data, 'base64');
+      return { img: timedS('png decode', () => decodePNG(png)) };
+    };
+    t.close = async () => { for (const off of offs) off(); await send('Target.disposeBrowserContext', { browserContextId }).catch(() => {}); };
+    return t;
   };
-  const shot = async (clip) => decodePNG(Buffer.from((await s('Page.captureScreenshot', { format: 'png', fromSurface: true, captureBeyondViewport: false, clip: { ...clip, scale: 1 } })).data, 'base64'));
   const close = async () => { try { await Promise.race([send('Browser.close'), new Promise((r) => setTimeout(r, 3000))]); } catch {} try { proc.kill(); } catch {} try { fs.rmSync(dir, { recursive: true, force: true }); } catch {} };
-  return { s, on, evaluate, navigate, shot, close, sessionId, setScheme, fonts };
+  return { newTab, close, pid: proc.pid };
 }
 
 // ── in the page ────────────────────────────────────────────────
 // Steadies the page for capture and waits until everything has loaded.
 const PREP = `(async () => {
   const st = document.createElement('style');
-  st.textContent = '*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}'
+  // ::backdrop as well: the Contents sheet's fades in, and was captured part of
+  // the way through, a different part each run.
+  st.textContent = '*,*::before,*::after,::backdrop{transition:none!important;animation:none!important;caret-color:transparent!important}'
     + 'html{scroll-behavior:auto!important}#quarto-header{position:absolute!important;transform:none!important}'
     + ':root{--paper-texture:none!important}body{background-image:none!important}';
   document.head.appendChild(st);
@@ -276,6 +364,9 @@ const PREP = `(async () => {
   const urls = new Set();
   for (const el of document.querySelectorAll('*')) { const bi = getComputedStyle(el).backgroundImage; if (bi && bi !== 'none') for (const m of bi.matchAll(/url\\("?([^")]+)"?\\)/g)) if (!m[1].startsWith('data:')) urls.add(m[1]); }
   await Promise.all([...urls].map((u) => new Promise((r) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(r); i.onerror = r; i.src = u; })));
+  // Everything is decoded now: paint the page afresh, so nothing of the first
+  // paint (drawn while images were still arriving) is left on the screen.
+  document.body.style.display = 'none'; document.body.offsetHeight; document.body.style.display = '';
   await new Promise((r) => setTimeout(r, 300));
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   return { fontErrors: [...document.fonts].filter((f) => f.status === 'error').map((f) => f.family) };
@@ -700,13 +791,484 @@ const findPages =(dir, rel = '') => fs.readdirSync(dir, { withFileTypes: true })
 });
 const keyOfPage = (rel) => rel.replace(/\/index\.html$/, '').replace(/\.html$/, '').replace(/^projects\//, '') || 'index';
 
+// The run is a list of units, in the order one worker would take them: every
+// page at every width in each scheme (the home page with its egg), then, per
+// scheme and state width, each page's states and each overlay, then the
+// behaviour tests. Workers take them longest first; their results are put
+// back in this order, so the report and the captures do not depend on how
+// many workers ran or which finished first.
+function unitList(pages, statePages, pillRan) {
+  const units = [];
+  for (const scheme of SCHEMES) for (const [w, vh] of viewports) for (const rel of pages) units.push({ kind: 'page', scheme, w, vh, rel });
+  const stateWidths = viewports.filter(([w]) => STATE_WIDTHS.includes(w));
+  for (const scheme of SCHEMES) for (const [w, vh] of stateWidths) {
+    for (const page of [...new Set(STATES.map((t) => t.page))]) if (statePages[page]) units.push({ kind: 'states', scheme, w, vh, page });
+    OVERLAYS.forEach((o, oi) => { if ((!o.widths || o.widths.includes(w)) && statePages[o.page]) units.push({ kind: 'overlay', scheme, w, vh, oi }); });
+  }
+  if (statePages.index) units.push({ kind: 'switch' });
+  if (pillRan) units.push({ kind: 'pill' });
+  if (statePages.index) units.push({ kind: 'surfaces' });
+  return units;
+}
+
+// ── a unit, in a worker ────────────────────────────────────────
+// E: what every unit needs (workerData, then the stylesheet's selectors and
+// the reordered pairs once they are read).
+let E = null;
+async function runUnit(t, u) {
+  const out = { results: [], used: [], clashes: [], fontWarnings: [], missing: [], graphics: [], tests: null };
+  const tag = (scheme) => (scheme === 'dark' ? ' dark' : '');
+  const metrics = (w, vh) => t.s('Emulation.setDeviceMetricsOverride', { width: w, height: vh, deviceScaleFactor: 1, mobile: false });
+  const partsJSON = JSON.stringify(E.partTests);
+  const capture = (key, w, vh, info, scroll, scheme) => captureShots(t, key, w, vh, info, scroll, scheme);
+  const measureGraphics = async (stateId, scheme, specs, res) => {
+    if (!specs.length || !res.last) return;
+    const { N, clip } = res.last, boxes = await t.evaluate(`(${markGraphics})(${JSON.stringify(specs)})`);
+    for (let gi = 0; gi < specs.length; gi++) {
+      if (!boxes[gi].length) continue;
+      const css = specs[gi][2].split(';').filter((d) => d.trim()).map((d) => `${d.trim()} !important`).join(';');
+      await t.evaluate(`(() => { const st = document.createElement('style'); st.id = '__hideg'; st.textContent = '[data-check-g~="${gi}"]{${css}}'; document.head.appendChild(st); return ${settle(0)}; })()`);
+      const H = (await t.shot(clip)).img;
+      await t.evaluate(`(() => { document.getElementById('__hideg').remove(); return ${settle(0)}; })()`);
+      boxes[gi].forEach((box, k) => {
+        const m = measureGraphic(box, N, H, clip.y, clip.x);
+        out.graphics.push({ ...m, scheme, id: `${stateId}${scheme === 'dark' ? ' dark' : ''}: ${specs[gi][0]}${boxes[gi].length > 1 ? ` ${k + 1}` : ''}` });
+      });
+    }
+  };
+  // Clip to the part (and its popup), padded for rings and lifts, inside the screen.
+  const regionOf = (at, pad = 12) => {
+    const bx = at.pop ? [Math.min(at.box[0], at.pop[0]), Math.min(at.box[1], at.pop[1]), Math.max(at.box[2], at.pop[2]), Math.max(at.box[3], at.pop[3])] : at.box;
+    const x = Math.max(at.sx, Math.floor(bx[0] - pad)), y = Math.max(at.sy, Math.floor(bx[1] - pad));
+    return { x, y, width: Math.min(at.sx + at.vw, Math.ceil(bx[2] + pad)) - x, height: Math.min(at.sy + at.vh, Math.ceil(bx[3] + pad)) - y };
+  };
+
+  if (u.kind === 'rules') {
+    // The site's compiled rules in each scheme, read once before the units.
+    const rules = {};
+    await metrics(u.w, u.vh);
+    for (const scheme of SCHEMES) {
+      await t.setScheme(scheme);
+      await t.navigate(`${E.BASE}/${u.rel}`); await t.evaluate(PREP);
+      rules[scheme] = await t.evaluate(`(${siteRules})(${JSON.stringify(scheme)})`);
+    }
+    return rules;
+  }
+
+  if (u.kind === 'page') {
+    const { scheme, w, vh, rel } = u, key = keyOfPage(rel);
+    await t.setScheme(scheme);
+    t.current = `${key} @${w}${tag(scheme)}`;
+    process.stderr.write(`  ${t.current}\n`);
+    await metrics(w, vh);
+    await t.navigate(`${E.BASE}/${rel}`);
+    const prep = await t.evaluate(PREP); out.fontWarnings.push(...prep.fontErrors);
+    const pairs = E.pairsBy[scheme] || [];
+    if (pairs.length) for (const i of await t.evaluate(`(${meets})(${JSON.stringify(pairs)})`)) out.clashes.push([scheme, i, `${key} @${w}`]);
+    const info = await t.evaluate(`(${collect})(null, ${partsJSON}, ${JSON.stringify(WATCH.map((x) => x[1]))})`);
+    out.used.push(...info.matched);
+    info.probes = await t.evaluate(`(${probePoints})(${JSON.stringify(probesFor(key, 'page'))})`);
+    out.results.push(await capture(key, w, vh, info, true, scheme));
+    if (rel === 'index.html') {
+      t.current = `egg @${w}${tag(scheme)}`;
+      await t.navigate(`${E.BASE}/${rel}`); await t.evaluate(PREP);
+      await t.evaluate(`(async () => { for (const m of document.querySelectorAll('.brand-mark')) m.click();
+        for (let i = 0; i < 100 && !document.querySelector('dialog.egg[open]'); i++) await new Promise((r) => setTimeout(r, 50));
+        const img = document.querySelector('dialog.egg img'); if (img) { if (!img.complete) await new Promise((r) => { img.onload = img.onerror = r; }); if (img.decode) await img.decode().catch(() => {}); }
+        await new Promise((r) => setTimeout(r, 300)); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); })()`);
+      const egg = await t.evaluate(`(${collect})('dialog.egg', ${partsJSON})`);
+      egg.probes = await t.evaluate(`(${probePoints})(${JSON.stringify(probesFor('index', 'egg'))})`);
+      out.used.push(...egg.matched);
+      if (pairs.length) for (const i of await t.evaluate(`(${meets})(${JSON.stringify(pairs)})`)) out.clashes.push([scheme, i, `egg @${w}`]);
+      out.results.push(await capture('egg', w, vh, { ...egg, height: vh, images: egg.images }, false, scheme));
+    }
+    return out;
+  }
+
+  if (u.kind === 'states') {
+    // One page's parts in their states, at one width, in one scheme (see STATES).
+    const { scheme, w, vh, page } = u, rel = E.statePages[page];
+    await t.s('DOM.enable'); await t.s('CSS.enable');
+    await t.setScheme(scheme);
+    await metrics(w, vh);
+    let loaded = false, extra = null;
+    for (const st of STATES.filter((x) => x.page === page)) {
+      for (const state of st.states) {
+        const key = `${page}~${st.name}~${state}`; t.current = `${key} @${w}${tag(scheme)}`;
+        // A fresh page for the egg, the menu and the Contents button, and after them.
+        const needs = st.egg ? 'egg' : st.menu ? 'menu' : st.pill ? 'pill' : null;
+        if (!loaded || (extra && needs !== extra)) { await t.navigate(`${E.BASE}/${rel}`); await t.evaluate(PREP); loaded = true; extra = null; }
+        await t.s('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 0, y: 0 });
+        await t.evaluate(RESET);
+        if (needs === 'egg' && extra !== 'egg') { await t.evaluate(OPEN.egg); extra = 'egg'; }
+        if (needs === 'pill' && extra !== 'pill') { await t.evaluate(SHOW_PILL); extra = 'pill'; }
+        let found = await t.evaluate(`(${markTarget})(${JSON.stringify(st.sel)})`);
+        if (!found && needs === 'menu' && extra !== 'menu' && await t.evaluate(OPEN.menu)) { extra = 'menu'; found = await t.evaluate(`(${markTarget})(${JSON.stringify(st.sel)})`); }
+        if (!found) { out.missing.push([st.name, `@${w}`]); continue; }
+        process.stderr.write(`  ${t.current}\n`);
+        await t.evaluate(settle(60));
+        let at = await t.evaluate(`(${whereTarget})()`), forced = null;
+        if (state === 'hover') {
+          await t.s('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.cx, y: at.cy });
+          await t.evaluate(st.popup ? `(async () => { for (let i = 0; i < 30 && ![...document.querySelectorAll('[data-tippy-root] .tippy-box')].some((p) => p.getBoundingClientRect().height > 0); i++) await new Promise((r) => setTimeout(r, 50)); await ${settle(200)}; })()` : settle(60));
+        } else if (state === 'focus') {
+          const { root } = await t.s('DOM.getDocument', { depth: 0 });
+          const { nodeId } = await t.s('DOM.querySelector', { nodeId: root.nodeId, selector: '[data-check]' });
+          forced = nodeId; await t.s('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['focus', 'focus-visible'] });
+          await t.evaluate(settle(60));
+        } else if (state === 'open') {
+          await t.evaluate(`(async () => { const h = document.querySelector('[data-check] .callout-header'); if (h) h.click();
+            for (let i = 0; i < 40 && !document.querySelector('[data-check] .callout-collapse.show'); i++) await new Promise((r) => setTimeout(r, 25));
+            await ${settle(60)}; })()`);
+        } else if (state === 'lit') {
+          await t.evaluate(`(() => { document.querySelectorAll('.brand-mark').forEach((m) => m.setAttribute('aria-pressed', 'true')); return ${settle(60)}; })()`);
+        }
+        at = await t.evaluate(`(${whereTarget})()`);
+        const info = await t.evaluate(`(${collect})('[data-check], [data-tippy-root]', ${partsJSON})`);
+        out.used.push(...info.matched);
+        const res = await capture(key, w, vh, { ...info, height: vh, overflow: 0, offenders: [] }, regionOf(at), scheme);
+        out.results.push(res);
+        await measureGraphics(`${page} ${st.name} ${state} @${w}`, scheme, [...(st.graphics || []).filter((g) => !g[3] || g[3].includes(state)), ...(state === 'focus' ? [RING] : [])], res);
+        if (forced) await t.s('CSS.forcePseudoState', { nodeId: forced, forcedPseudoClasses: [] });
+      }
+    }
+    return out;
+  }
+
+  if (u.kind === 'overlay') {
+    const { scheme, w, vh } = u, o = OVERLAYS[u.oi], rel = E.statePages[o.page];
+    await t.s('DOM.enable'); await t.s('CSS.enable');
+    await t.setScheme(scheme);
+    await metrics(w, vh);
+    const key = `${o.page}~${o.name}`; t.current = `${key} @${w}${tag(scheme)}`;
+    await t.navigate(`${E.BASE}/${rel}`); await t.evaluate(PREP);
+    const ok = await t.evaluate(o.open === 'lightbox' ? OPEN.lightbox(o.sel) : OPEN[o.open]);
+    if (!ok) { out.missing.push([key, `@${w}`]); return out; }
+    if (o.open === 'search') {
+      // A query with matches, so the results and their highlights show.
+      await t.s('Input.insertText', { text: 'chess' });
+      await t.evaluate(`(async () => { for (let i = 0; i < 60 && !document.querySelector('.aa-DetachedOverlay .aa-Item'); i++) await new Promise((r) => setTimeout(r, 50)); await ${settle(300)}; })()`);
+    }
+    process.stderr.write(`  ${t.current}\n`);
+    const sy = await t.evaluate('scrollY');
+    const info = await t.evaluate(`(${collect})(${JSON.stringify(o.root)}, ${partsJSON})`);
+    out.used.push(...info.matched);
+    info.probes = await t.evaluate(`(${probePoints})(${JSON.stringify(probesFor(o.page, o.name))})`);
+    const res = await capture(key, w, vh, { ...info, height: vh, overflow: 0, offenders: [] }, { x: 0, y: sy, width: w, height: vh }, scheme);
+    out.results.push(res);
+    await t.evaluate(`document.querySelectorAll('[data-check]').forEach((e) => e.removeAttribute('data-check'))`);
+    await measureGraphics(`${o.page} ${o.name} @${w}`, scheme, o.graphics || [], res);
+    return out;
+  }
+
+  if (u.kind === 'switch') {
+    // The light/dark switch (assets/html/scheme-toggle.html), which works
+    // Quarto's own: it flips the scheme, remembers a choice against the device,
+    // forgets one that matches it, and the site then follows the device again.
+    const switchTest = []; const index = `${E.BASE}/${E.statePages.index}`;
+    t.current = 'the light/dark switch';
+    await metrics(1280, 800);
+    await t.setScheme('light');
+    await t.navigate(index);
+    const look = `({ dark: document.body.classList.contains('quarto-dark'), stored: localStorage.getItem('quarto-color-scheme'), label: (document.querySelector('.quarto-navbar-tools .scheme-toggle') || { getAttribute: () => null }).getAttribute('aria-label') })`;
+    const click = `(async () => { const s = document.querySelector('.quarto-navbar-tools .scheme-toggle'); if (s) s.click(); await new Promise((r) => setTimeout(r, 100)); return ${look}; })()`;
+    const expect = (what, got, want) => { if (Object.keys(want).some((k) => got[k] !== want[k])) switchTest.push(`${what}: ${JSON.stringify(got)}`); };
+    await t.evaluate('localStorage.clear()');
+    expect('light device, first visit', await t.evaluate(look), { dark: false, stored: null, label: 'Dark mode' });
+    expect('click: dark, remembered', await t.evaluate(click), { dark: true, stored: 'alternate', label: 'Light mode' });
+    await t.navigate(index);
+    expect('reload: still dark', await t.evaluate(look), { dark: true, stored: 'alternate' });
+    expect('click: light, the device\'s, forgotten', await t.evaluate(click), { dark: false, stored: null, label: 'Dark mode' });
+    await t.setScheme('dark'); await t.evaluate(settle(100));
+    expect('device turns dark: followed', await t.evaluate(look), { dark: true, stored: null, label: 'Light mode' });
+    await t.evaluate('localStorage.clear()');
+    out.tests = { switchTest }; return out;
+  }
+
+  if (u.kind === 'pill') {
+    // The Contents button on a phone (assets/html/contents-sheet.html), which a
+    // capture cannot show hidden: at the top of an article it is hidden and out
+    // of the tab order, past the title block it shows, back at the top it goes
+    // again; and it fades, unless the reader has asked for less motion.
+    const pillTest = [];
+    t.current = 'the Contents button';
+    await metrics(390, 844);
+    await t.setScheme('light');
+    await t.navigate(`${E.BASE}/${E.statePages[ARTICLE]}`);
+    const look = `(async () => { await new Promise((r) => setTimeout(r, 400));
+      const p = document.querySelector('.contents-pill'); if (!p) return { exists: false };
+      const s = getComputedStyle(p); p.focus(); const focusable = document.activeElement === p; p.blur();
+      return { exists: true, shown: s.visibility === 'visible' && s.opacity === '1', focusable, fade: s.transitionDuration }; })()`;
+    const expect = (what, got, want) => { if (Object.keys(want).some((k) => got[k] !== want[k])) pillTest.push(`${what}: ${JSON.stringify(got)}`); };
+    expect('at the top', await t.evaluate(look), { exists: true, shown: false, focusable: false });
+    await t.evaluate(PAST_TITLE);
+    const past = await t.evaluate(look);
+    expect('past the title block', past, { shown: true, focusable: true });
+    if (past.fade === '0s') pillTest.push('no fade without reduced motion');
+    await t.evaluate(`window.scrollTo({ top: 0, behavior: 'instant' })`);
+    expect('back at the top', await t.evaluate(look), { shown: false, focusable: false });
+    await t.s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
+    const still = await t.evaluate(`getComputedStyle(document.querySelector('.contents-pill')).transitionDuration`);
+    if (still !== '0s') pillTest.push(`with reduced motion it still fades (${still})`);
+    await t.setScheme('light');
+    out.tests = { pillTest }; return out;
+  }
+
+  if (u.kind === 'surfaces') {
+    // The browser's side of the schemes, on the home page at 1280, in the four
+    // cases: the device light or dark, with nothing saved or the other scheme
+    // chosen. What the page declares (the color-scheme meta and :root) is the
+    // scheme it shows; theme-color is that scheme's ground; Chrome's automatic
+    // darkening changes nothing on top; and printing takes the light colours.
+    const surfaces = [];
+    t.current = 'browser surfaces';
+    const page = `${E.BASE}/${E.statePages.index}`, full = { x: 0, y: 0, width: 1280, height: 800 };
+    await metrics(1280, 800);
+    const look = `({ dark: document.body.classList.contains('quarto-dark'), meta: (document.querySelector('meta[name="color-scheme"]') || {}).content || null,
+      root: getComputedStyle(document.documentElement).colorScheme, theme: (document.querySelector('meta[name="theme-color"]') || {}).content || null,
+      bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim().toUpperCase(), text: getComputedStyle(document.body).color })`;
+    let lightRef = null;
+    for (const device of ['light', 'dark']) for (const chosen of [null, device === 'light' ? 'dark' : 'light']) {
+      const name = `device ${device}${chosen ? `, ${chosen} chosen` : ''}`;
+      await t.setScheme(device);
+      await t.navigate(page);
+      await t.evaluate(chosen ? `localStorage.setItem('quarto-color-scheme', '${chosen === 'dark' ? 'alternate' : 'default'}')` : 'localStorage.clear()');
+      await t.navigate(page); await t.evaluate(PREP);
+      const l = await t.evaluate(look), shows = l.dark ? 'dark' : 'light', want = l.dark ? 'only dark' : 'only light';
+      const same = (x, y) => (x || '').split(/\s+/).sort().join(' ') === y.split(' ').sort().join(' ');   // "only light" is computed "light only"
+      if (shows !== (chosen || device)) surfaces.push(`${name}: shows ${shows}`);
+      if (!same(l.meta, want) || !same(l.root, want)) surfaces.push(`${name}: shows ${shows}, declares meta "${l.meta}", :root "${l.root}"`);
+      if (!l.theme || l.theme.toUpperCase() !== l.bg) surfaces.push(`${name}: theme-color ${l.theme} for a ${l.bg} page`);
+      if (!l.dark && !lightRef) lightRef = l;
+      // Chrome's auto-dark, on and off: the screen must not change.
+      const A = (await t.shot(full)).img;
+      await t.s('Emulation.setAutoDarkModeOverride', { enabled: true }); await t.evaluate(settle(200));
+      const B = (await t.shot(full)).img;
+      await t.s('Emulation.setAutoDarkModeOverride', {}); await t.evaluate(settle(100));
+      let n = 0;
+      for (let i = 0; i < A.data.length; i += 4) if (Math.max(Math.abs(A.data[i] - B.data[i]), Math.abs(A.data[i + 1] - B.data[i + 1]), Math.abs(A.data[i + 2] - B.data[i + 2])) > 8) n++;
+      if (n > A.w * A.h * 0.002) surfaces.push(`${name}: Chrome's auto-dark changes ${n}px`);
+      // Printing: the light colours, whatever shows.
+      await t.s('Emulation.setEmulatedMedia', { media: 'print', features: [{ name: 'prefers-color-scheme', value: device }] });
+      await t.evaluate(settle(100));
+      const pr = await t.evaluate(look);
+      await t.setScheme(device);
+      if (lightRef && (pr.bg !== lightRef.bg || pr.text !== lightRef.text)) surfaces.push(`${name}: prints with ground ${pr.bg} and text ${pr.text}, not light's`);
+    }
+    await t.evaluate('localStorage.clear()');
+    out.tests = { surfaces }; return out;
+  }
+  throw new Error(`unknown unit ${u.kind}`);
+}
+
+// Captures one page, part or overlay, a screen at a time, and compares each
+// screen with the baseline's. `scroll`: true for the whole page a screen at a
+// time (with --quick, its first QUICK_SCREENS), false for the first screen,
+// or a region of the page ({ x, y, width, height }) already in view.
+//
+// Pixels that equal the baseline's are not encoded again: the run's file is a
+// hard link to the baseline's (the same pixels; a copy where linking fails).
+// Otherwise the screen is encoded (encodePNG, which later runs decode fastest).
+async function captureShots(t, key, w, vh, info, scroll, scheme) {
+  const id = sid(key, w, scheme), file = id.replace(/\//g, '__');
+  const dir = path.join(E.RUN_DIR, 'shots', file); fs.mkdirSync(dir, { recursive: true });
+  const region = typeof scroll === 'object' ? scroll : null; const scrolls = scroll === true;
+  const tops = []; if (scrolls) { for (let y = 0; y < info.height; y += vh) tops.push(Math.min(y, Math.max(0, info.height - vh))); } else tops.push(region ? region.y : 0);
+  const uniq = [...new Set(tops)], taken = scrolls && E.QUICK ? uniq.slice(0, QUICK_SCREENS) : uniq;
+  const res = { id, key, w, scheme, height: info.height, overflow: info.overflow, offenders: info.offenders, diff: 0, noise: 0, changed: [], contrast: [], lowest: null, chunks: uniq.length };
+  const done = new Set(), base = E.compared.includes(scheme) && E.baseShots[id];
+  res.unbased = E.compared.includes(scheme) && !base;
+  let lastN = null, lastG = null, reach = 0;
+  res.probes = {}; res.watch = {};
+  for (let ci = 0; ci < taken.length; ci++) {
+    const top = taken[ci];
+    // The page's own scroll handlers (the contents' highlight, Quarto's margin
+    // logic) run after the scroll; let them finish before either capture.
+    if (scrolls) await t.evaluate(`window.scrollTo(0, ${top}); new Promise((r) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(r)), 120))`);
+    const clip = region || { x: 0, y: scrolls ? top : 0, width: w, height: Math.min(vh, info.height - top) || vh };
+    reach = Math.max(reach, clip.y + clip.height);
+    const N = (await t.shot(clip)).img;
+    for (const pt of info.probes || []) if (!pt.missing && !(pt.name in res.probes)) { const v = readProbe(pt, N, clip.y, clip.x); if (v) res.probes[pt.name] = v; }
+    const name = String(ci).padStart(3, '0') + '.png', dest = path.join(dir, name);
+    let kept = false;
+    if (base && ci < base.chunks) {
+      const bf = path.join(E.BASE_DIR, 'shots', file, name);
+      if (fs.existsSync(bf)) {
+        const B = timedS('png decode', () => decodePNG(timedS('file read (baseline)', () => fs.readFileSync(bf))));
+        if (B.w !== N.w || B.h !== N.h) { res.diff += N.w * N.h; res.changed.push(`screen ${ci + 1}: size ${B.w}×${B.h} → ${N.w}×${N.h}`); }
+        else if (timedS('pixel diff', () => N.data.equals(B.data))) {
+          kept = timedS('file write', () => { try { fs.linkSync(bf, dest); } catch { fs.copyFileSync(bf, dest); } return true; });
+        } else {
+          const d = timedS('pixel diff', () => pixelDiff(N, B, info.images || [], top));
+          res.noise += d.noise;
+          if (d.n) {
+            res.diff += d.n; res.changed.push(`screen ${ci + 1}: ${d.n}px in x ${d.x0}–${d.x1}, y ${top + d.y0}–${top + d.y1}`);
+            const dd = path.join(E.RUN_DIR, 'diff'); fs.mkdirSync(dd, { recursive: true });
+            const D = timedS('pixel diff', () => diffImage(N, B, d.mask));
+            const enc = timedS('png encode', () => encodePNG(D));
+            timedS('file write', () => fs.writeFileSync(path.join(dd, `${file}-${String(ci).padStart(3, '0')}.png`), enc));
+          }
+        }
+      }
+    }
+    if (!kept) { const enc = timedS('png encode', () => encodePNG(N)); timedS('file write', () => fs.writeFileSync(dest, enc)); }
+    // The text, hidden, for the ground under it: only when this screen holds
+    // a line not yet measured.
+    const pending = info.runs.some((run, ri) => { const cy = run.y + run.h / 2; return !done.has(ri) && cy >= top && cy < top + clip.height; });
+    let G = null;
+    if (pending) {
+      await t.evaluate(HIDE_TEXT);
+      G = (await t.shot(clip)).img;
+      await t.evaluate(SHOW_TEXT);
+    }
+    lastN = N; lastG = G;
+    timedS('contrast measurement', () => info.runs.forEach((run, ri) => {
+      const cy = run.y + run.h / 2;
+      if (done.has(ri) || cy < top || cy >= top + clip.height) return;
+      done.add(ri);
+      const m = measureRun(run, N, G, top, clip.x); if (!m) return;
+      if (!res.lowest || m.ratio < res.lowest.ratio) res.lowest = { ...m, key: run.key, text: run.text };
+      if (run.watch >= 0) { const label = WATCH[run.watch][0]; if (!res.watch[label] || m.ratio < res.watch[label].ratio) res.watch[label] = { ratio: m.ratio, fg: m.fg, ground: m.ground }; }
+      if (m.ratio < MIN_CONTRAST - 0.005) res.contrast.push({ ...m, key: run.key, text: run.text, y: Math.round(run.y) });
+    }));
+  }
+  if (region) Object.defineProperty(res, 'last', { value: { N: lastN, G: lastG, clip: region } });   // for the graphics, not the report
+  if (base && base.chunks !== uniq.length) res.changed.push(`${base.chunks} screens → ${uniq.length}`);
+  if (base && base.height !== info.height) res.changed.push(`height ${base.height} → ${info.height}px`);
+  res.metaShot = { chunks: uniq.length, height: info.height };
+  // Probes against the baseline's readings. With --quick, a probe below the
+  // screens taken is not read, and not missed.
+  res.probeChanges = []; res.probeNew = 0;
+  for (const pt of info.probes || []) {
+    const v = res.probes[pt.name], def = PROBES.find((p) => p.name === pt.name && p.page === (key === 'egg' ? 'index' : key.split('~')[0]));
+    const was = base && base.probes ? base.probes[pt.name] : null;
+    if (E.QUICK && !pt.missing && !v && pt.y >= reach) continue;
+    // A part that is not at this width (the stacked photograph on a wide
+    // screen) is a change only if the baseline found it here.
+    if (pt.missing || !v) { if (was) res.probeChanges.push(`${pt.name}: not found`); continue; }
+    if (!was) { res.probeNew++; continue; }
+    if (was.some((c, i) => Math.abs(c - v[i]) > ((def && def.tol) || 2))) res.probeChanges.push(`${pt.name} ${hex(...was)} → ${hex(...v)}`);
+  }
+  if (Object.keys(res.probes).length) res.metaShot.probes = res.probes;
+  for (const c of res.contrast) c.id = `${id} ${c.key} ${c.text}`;
+  return res;
+}
+
+// Pixels that differ from the baseline's: inside a raster image, Chrome's
+// resampling can move a pixel by up to ~30 levels between sessions; a real
+// change to an image moves far more. Elsewhere anything over 2 levels counts.
+// Whole pixels are compared four bytes at a time; only the ones that differ
+// are looked at channel by channel.
+function pixelDiff(N, B, images, top) {
+  const W = N.w, H = N.h, nd = N.data, bd = B.data;
+  const n32 = new Uint32Array(nd.buffer, nd.byteOffset, W * H), b32 = new Uint32Array(bd.buffer, bd.byteOffset, W * H);
+  let mask = null;
+  const inImage = (p) => {
+    if (!mask) { mask = new Uint8Array(W * H); for (const [l, t, r, bt] of images) for (let y = Math.max(0, t - top); y < Math.min(H, bt - top); y++) mask.fill(1, y * W + Math.max(0, l), y * W + Math.min(W, r)); }
+    return mask[p];
+  };
+  let n = 0, noise = 0, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+  const marks = new Uint8Array(W * H);   // 1: a counted difference, 2: noise
+  for (let p = 0; p < W * H; p++) {
+    if (n32[p] === b32[p]) continue;
+    const i = p * 4;
+    const dmax = Math.max(Math.abs(nd[i] - bd[i]), Math.abs(nd[i + 1] - bd[i + 1]), Math.abs(nd[i + 2] - bd[i + 2]));
+    if (dmax <= 2) continue;
+    if (dmax <= 32 && inImage(p)) { noise++; marks[p] = 2; continue; }
+    n++; marks[p] = 1; const x = p % W, y = (p / W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+  }
+  return { n, noise, x0, y0, x1, y1, mask: marks };
+}
+// The diff image: counted differences red, noise as captured, the rest faded.
+function diffImage(N, B, marks) {
+  const D = { w: N.w, h: N.h, data: Buffer.from(N.data) }, d = D.data;
+  for (let p = 0, i = 0; p < N.w * N.h; p++, i += 4) {
+    if (marks[p] === 2) continue;
+    if (marks[p] === 1) { d[i] = 255; d[i + 1] = 0; d[i + 2] = 0; }
+    else { d[i] = 128 + (d[i] >> 1); d[i + 1] = 128 + (d[i + 1] >> 1); d[i + 2] = 128 + (d[i + 2] >> 1); }
+  }
+  return D;
+}
+
+// ── identity ───────────────────────────────────────────────────
+// What a run checked: the commit, the Quarto that built it, the build itself
+// (tools/build-hash.mjs) and this check (its three files), so --baseline can
+// tell whether the last run was of this build, by this check.
+function identityOf() {
+  const git = (...a) => { try { return execFileSync('git', ['-C', ROOT, ...a], { encoding: 'utf8' }).trim(); } catch { return null; } };
+  let quarto = null; try { quarto = execFileSync('quarto', ['--version'], { encoding: 'utf8' }).trim(); } catch { /* not installed */ }
+  const check = crypto.createHash('sha256');
+  for (const f of ['tools/check', 'tools/check.mjs', 'tools/build-hash.mjs']) check.update(`${f}\0`).update(fs.readFileSync(path.join(ROOT, f)));
+  return { commit: git('rev-parse', 'HEAD'), short: git('rev-parse', '--short', 'HEAD'), quarto, build: buildHash(SITE), check: check.digest('hex').slice(0, 16) };
+}
+// The baseline goes to baseline-prev, the one before it is deleted, and `from`
+// becomes the baseline. Nothing else in the store is touched.
+function rotateBaseline(from) {
+  fs.rmSync(PREV_DIR, { recursive: true, force: true });
+  if (fs.existsSync(BASE_DIR)) fs.renameSync(BASE_DIR, PREV_DIR);
+  fs.renameSync(from, BASE_DIR);
+}
+// --baseline without capturing again: the last run becomes the baseline when
+// it was a full run of both schemes, passed (nothing failed but differences
+// from the baseline, which saving one approves), and checked this build with
+// this check under this Quarto. Returns why not, or null when promoted.
+function promote(identity) {
+  let last = null; try { last = JSON.parse(fs.readFileSync(path.join(LAST_DIR, 'meta.json'), 'utf8')); } catch { return 'there is no last full run'; }
+  const id = last.identity, run = last.run;
+  if (!id || !run) return 'the last run was made before runs were identified';
+  if (!run.full) return 'the last run was not a full run of both schemes';
+  if (!run.clean) return `the last run failed (${run.failures.join(', ')})`;
+  if (id.build !== identity.build) return 'the last run checked a different build';
+  if (id.check !== identity.check) return 'the last run was made by a different version of tools/check';
+  if (id.quarto !== identity.quarto) return `the last run was built with Quarto ${id.quarto}, this one with ${identity.quarto}`;
+  fs.rmSync(path.join(LAST_DIR, 'diff'), { recursive: true, force: true });
+  rotateBaseline(LAST_DIR);
+  const when = `${last.when.slice(0, 16).replace('T', ' ')} UTC`;
+  console.log(`tools/check --baseline: promoted the last run (${id.short}, ${when}) to the baseline, without capturing again`);
+  console.log(`  it was a full run of both schemes, it passed, and it checked this build (${identity.build.slice(0, 15)}) with this check and Quarto ${identity.quarto}`);
+  console.log(`  its report: ${path.relative(ROOT, path.join(BASE_DIR, 'report.txt'))}; the previous baseline is ${path.relative(ROOT, PREV_DIR)}/`);
+  return null;
+}
+
+// ── workers ────────────────────────────────────────────────────
+// Each worker thread drives one Chrome and runs the units it is sent, one at a
+// time, each in a fresh tab of its own context.
+async function workerMain() {
+  E = workerData;
+  const chrome = await launchChrome();
+  const fonts = { served: 0, saved: 0, errors: [] };
+  parentPort.on('message', async (m) => {
+    try {
+      if (m.type === 'setup') { Object.assign(E, m.setup); parentPort.postMessage({ type: 'ready' }); return; }
+      if (m.type === 'unit') {
+        const t = await chrome.newTab({ count: m.unit.kind !== 'rules' });
+        const t0 = pnow(), out = await runUnit(t, m.unit);
+        if (m.unit.kind !== 'rules') { out.errors = t.errors; out.fonts = t.fonts; out.ms = pnow() - t0; }
+        await t.close();
+        parentPort.postMessage({ type: 'done', index: m.index, out });
+        return;
+      }
+      if (m.type === 'finish') { await chrome.close(); parentPort.postMessage({ type: 'finished', prof: PROF, pid: chrome.pid }); }
+    } catch (e) { parentPort.postMessage({ type: 'error', message: e.message, stack: e.stack }); }
+  });
+  parentPort.postMessage({ type: 'up', pid: chrome.pid });
+}
+
 async function main() {
+  const started = pnow();
   if (!fs.existsSync(SITE)) throw new Error('no _site: render first');
+  if (SAVE && QUICK) throw new Error('--quick never saves a baseline; run the full check, then --baseline');
+  if (SAVE && partial) throw new Error('a baseline must cover every page and width');
+  const identity = identityOf();
+  if (SAVE && SCHEMES.length === 2) {
+    const why = promote(identity);
+    if (!why) process.exit(0);
+    process.stderr.write(`tools/check --baseline: capturing afresh, since ${why}\n`);
+  }
   if (!SAVE && !fs.existsSync(path.join(BASE_DIR, 'meta.json'))) throw new Error('no baseline yet: run tools/check --baseline');
   const baseMeta = SAVE ? null : JSON.parse(fs.readFileSync(path.join(BASE_DIR, 'meta.json'), 'utf8'));
   let pages = findPages(SITE).sort((a, b) => (a === 'index.html' ? -1 : b === 'index.html' ? 1 : a.localeCompare(b)));
   if (pageFilter) pages = pages.filter((p) => pageFilter.some((f) => keyOfPage(p).includes(f)));
-  if (SAVE && partial) throw new Error('a baseline must cover every page and width');
   // A scheme the baseline has no captures of is not compared, and says so.
   const baseHas = (scheme) => Boolean(baseMeta) && Object.keys(baseMeta.shots).some((k) => schemeOf(k) === scheme);
   const compared = SCHEMES.filter(baseHas), uncompared = SAVE ? [] : SCHEMES.filter((s) => !baseHas(s));
@@ -719,333 +1281,64 @@ async function main() {
   fs.rmSync(RUN_DIR, { recursive: true, force: true }); fs.mkdirSync(RUN_DIR, { recursive: true });
 
   const server = await serve(), BASE = `http://127.0.0.1:${server.address().port}`;
-  const b = await launchChrome();
-  const errors = [];
-  b.on((m) => {
-    if (m.method === 'Runtime.exceptionThrown') errors.push(`${current}: ${m.params.exceptionDetails.exception?.description?.split('\n')[0] || m.params.exceptionDetails.text}`);
-    if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push(`${current}: console.error ${m.params.args.map((a) => a.value ?? a.description).join(' ').slice(0, 160)}`);
-  });
-  // Per scheme: the site's compiled rules, and the reordered pairs to test.
-  let current = '', parts = [], used = new Set();
-  const rulesBy = {}, pairsBy = {}, clashesBy = {};
-  const results = [], meta = { when: new Date().toISOString(), commit: execFileSync('git', ['-C', ROOT, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim(), shots: {}, contrast: [] };
-  const fontWarnings = new Set();
-
-  // `scroll`: true for the whole page a screen at a time, false for the first
-  // screen, or a region of the page ({ x, y, width, height }) already in view.
-  const capture = async (key, w, vh, info, scroll, scheme) => {
-    const id = sid(key, w, scheme), file = id.replace(/\//g, '__');
-    const dir = path.join(RUN_DIR, 'shots', file); fs.mkdirSync(dir, { recursive: true });
-    const region = typeof scroll === 'object' ? scroll : null; if (region) scroll = false;
-    const tops = []; if (scroll) { for (let y = 0; y < info.height; y += vh) tops.push(Math.min(y, Math.max(0, info.height - vh))); } else tops.push(region ? region.y : 0);
-    const uniq = [...new Set(tops)], res = { id, key, w, scheme, height: info.height, overflow: info.overflow, offenders: info.offenders, diff: 0, noise: 0, changed: [], contrast: [], lowest: null, chunks: uniq.length };
-    const done = new Set(), base = compared.includes(scheme) && baseMeta.shots[id];
-    res.unbased = compared.includes(scheme) && !base;
-    let lastN = null, lastG = null;
-    res.probes = {}; res.watch = {};
-    for (let ci = 0; ci < uniq.length; ci++) {
-      const top = uniq[ci];
-      // The page's own scroll handlers (the contents' highlight, Quarto's margin
-      // logic) run after the scroll; let them finish before either capture.
-      if (scroll) await b.evaluate(`window.scrollTo(0, ${top}); new Promise((r) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(r)), 120))`);
-      const clip = region || { x: 0, y: scroll ? top : 0, width: w, height: Math.min(vh, info.height - top) || vh };
-      const N = await b.shot(clip);
-      for (const pt of info.probes || []) if (!pt.missing && !(pt.name in res.probes)) { const v = readProbe(pt, N, clip.y, clip.x); if (v) res.probes[pt.name] = v; }
-      fs.writeFileSync(path.join(dir, String(ci).padStart(3, '0') + '.png'), encodePNG(N));
-      if (base && ci < base.chunks) {
-        const bf = path.join(BASE_DIR, 'shots', file, String(ci).padStart(3, '0') + '.png');
-        if (fs.existsSync(bf)) {
-          const B = decodePNG(fs.readFileSync(bf));
-          if (B.w !== N.w || B.h !== N.h) { res.diff += N.w * N.h; res.changed.push(`screen ${ci + 1}: size ${B.w}×${B.h} → ${N.w}×${N.h}`); }
-          else {
-            let n = 0, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1; const D = { w: N.w, h: N.h, data: Buffer.from(N.data) };
-            // Inside a raster image, Chrome's resampling can move a pixel by up
-            // to ~30 levels between sessions; a real change to an image moves
-            // far more. Elsewhere anything over 2 levels counts.
-            const mask = new Uint8Array(N.w * N.h);
-            for (const [l, t, r, bt] of info.images || []) for (let y = Math.max(0, t - top); y < Math.min(N.h, bt - top); y++) mask.fill(1, y * N.w + Math.max(0, l), y * N.w + Math.min(N.w, r));
-            for (let i = 0; i < N.data.length; i += 4) {
-              const dmax = Math.max(Math.abs(N.data[i] - B.data[i]), Math.abs(N.data[i + 1] - B.data[i + 1]), Math.abs(N.data[i + 2] - B.data[i + 2]));
-              if (dmax > 2 && mask[i / 4] && dmax <= 32) { res.noise++; continue; }
-              if (dmax > 2) {
-                n++; const p = i / 4, x = p % N.w, y = (p / N.w) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
-                D.data[i] = 255; D.data[i + 1] = 0; D.data[i + 2] = 0;
-              } else { D.data[i] = 128 + (D.data[i] >> 1); D.data[i + 1] = 128 + (D.data[i + 1] >> 1); D.data[i + 2] = 128 + (D.data[i + 2] >> 1); }
-            }
-            if (n) {
-              res.diff += n; res.changed.push(`screen ${ci + 1}: ${n}px in x ${x0}–${x1}, y ${top + y0}–${top + y1}`);
-              const dd = path.join(RUN_DIR, 'diff'); fs.mkdirSync(dd, { recursive: true });
-              fs.writeFileSync(path.join(dd, `${file}-${String(ci).padStart(3, '0')}.png`), encodePNG(D));
-            }
-          }
-        }
-      }
-      await b.evaluate(HIDE_TEXT);
-      const G = await b.shot(clip);
-      lastN = N; lastG = G;
-      await b.evaluate(SHOW_TEXT);
-      info.runs.forEach((run, ri) => {
-        const cy = run.y + run.h / 2;
-        if (done.has(ri) || cy < top || cy >= top + clip.height) return;
-        done.add(ri);
-        const m = measureRun(run, N, G, top, clip.x); if (!m) return;
-        if (!res.lowest || m.ratio < res.lowest.ratio) res.lowest = { ...m, key: run.key, text: run.text };
-        if (run.watch >= 0) { const label = WATCH[run.watch][0]; if (!res.watch[label] || m.ratio < res.watch[label].ratio) res.watch[label] = { ratio: m.ratio, fg: m.fg, ground: m.ground }; }
-        if (m.ratio < MIN_CONTRAST - 0.005) res.contrast.push({ ...m, key: run.key, text: run.text, y: Math.round(run.y) });
-      });
-    }
-    if (region) Object.defineProperty(res, 'last', { value: { N: lastN, G: lastG, clip: region } });   // for the graphics, not the report
-    if (base && base.chunks !== uniq.length) res.changed.push(`${base.chunks} screens → ${uniq.length}`);
-    if (base && base.height !== info.height) res.changed.push(`height ${base.height} → ${info.height}px`);
-    meta.shots[id] = { chunks: uniq.length, height: info.height };
-    // Probes against the baseline's readings.
-    res.probeChanges = []; res.probeNew = 0;
-    for (const pt of info.probes || []) {
-      const v = res.probes[pt.name], def = PROBES.find((p) => p.name === pt.name && p.page === (key === 'egg' ? 'index' : key.split('~')[0]));
-      const was = base && base.probes ? base.probes[pt.name] : null;
-      // A part that is not at this width (the stacked photograph on a wide
-      // screen) is a change only if the baseline found it here.
-      if (pt.missing || !v) { if (was) res.probeChanges.push(`${pt.name}: not found`); continue; }
-      if (!was) { res.probeNew++; continue; }
-      if (was.some((c, i) => Math.abs(c - v[i]) > ((def && def.tol) || 2))) res.probeChanges.push(`${pt.name} ${hex(...was)} → ${hex(...v)}`);
-    }
-    if (Object.keys(res.probes).length) meta.shots[id].probes = res.probes;
-    for (const c of res.contrast) c.id = `${id} ${c.key} ${c.text}`;
-    meta.contrast.push(...res.contrast.map((c) => c.id));
-    return res;
-  };
-
+  const statePages = {}; for (const name of new Set([...STATES, ...OVERLAYS].map((t) => t.page).concat('index', ARTICLE))) { const rel = pages.find((p) => keyOfPage(p) === name); if (rel) statePages[name] = rel; }
+  const pillRan = Boolean(statePages[ARTICLE]) && viewports.some(([w]) => w < 768);
+  const units = unitList(pages, statePages, pillRan);
+  // Longest first, so no worker is left with the lichess article at the end:
+  // a page's cost is its screens in the baseline (or a guess), a state
+  // group's its states.
+  const cost = (u) => u.kind === 'page' ? 3 + ((baseMeta && baseMeta.shots[sid(keyOfPage(u.rel), u.w, u.scheme)] || {}).chunks || 4) * (QUICK ? 0 : 1) + (QUICK ? 3 : 0)
+    : u.kind === 'states' ? 2 * STATES.filter((x) => x.page === u.page).reduce((n, x) => n + x.states.length, 0) : u.kind === 'overlay' ? 4 : 12;
+  const queue = units.map((u, i) => i).sort((a, b) => cost(units[b]) - cost(units[a]) || a - b);
+  const jobs = Math.min(JOBS, units.length);
+  const env = { BASE, RUN_DIR, BASE_DIR, SAVE, QUICK, compared, baseShots: baseMeta ? baseMeta.shots : {}, statePages, partTests: [], pairsBy: {} };
+  const workers = [];
+  const fail = (e) => { for (const w of workers) w.terminate(); server.close(); throw e; };
+  const ask = (w, msg, type) => new Promise((res, rej) => { const h = (m) => { if (m.type === 'error') { w.off('message', h); rej(new Error(m.message)); } else if (m.type === type) { w.off('message', h); res(m); } }; w.on('message', h); w.postMessage(msg); });
+  for (let i = 0; i < jobs; i++) {
+    const w = new Worker(fileURLToPath(import.meta.url), { workerData: env, argv: process.argv.slice(2) });
+    // A worker that dies takes its unit with it: the run cannot complete.
+    w.on('error', (e) => { console.error(`tools/check: a worker failed: ${e.message}`); process.exit(2); });
+    workers.push(w);
+  }
+  await Promise.all(workers.map((w) => new Promise((res, rej) => { w.once('message', (m) => (m.type === 'up' ? res() : rej(new Error(m.message)))); w.once('error', rej); }))).catch(fail);
+  // The site's compiled rules, per scheme, from the first page at the first
+  // width; the selectors the pages test come from the first scheme's.
+  const rulesBy = (await ask(workers[0], { type: 'unit', index: -1, unit: { kind: 'rules', rel: pages[0], w: viewports[0][0], vh: viewports[0][1] } }, 'done').catch(fail)).out;
+  let parts = [];
+  const pairsBy = {};
   for (const scheme of SCHEMES) {
-    await b.setScheme(scheme);
-    const tag = scheme === 'dark' ? ' dark' : '';
-    const clash = (i, where) => { const c = clashesBy[scheme] || (clashesBy[scheme] = new Map()); c.set(i, (c.get(i) || []).concat(where)); };
-    for (const [w, vh] of viewports) {
-      for (const rel of pages) {
-        const key = keyOfPage(rel); current = `${key} @${w}${tag}`;
-        process.stderr.write(`  ${current}\n`);
-        await b.s('Emulation.setDeviceMetricsOverride', { width: w, height: vh, deviceScaleFactor: 1, mobile: false });
-        await b.navigate(`${BASE}/${rel}`);
-        const prep = await b.evaluate(PREP); prep.fontErrors.forEach((f) => fontWarnings.add(f));
-        if (!(scheme in rulesBy)) {
-          const rules = rulesBy[scheme] = await b.evaluate(`(${siteRules})(${JSON.stringify(scheme)})`);
-          if (!parts.length && rules) parts = rules.flatMap((r) => testable(r.sel));
-          const old = path.join(BASE_DIR, rulesFile(scheme, 'json'));
-          pairsBy[scheme] = !SAVE && rules && compared.includes(scheme) && fs.existsSync(old) ? reorderedPairs(JSON.parse(fs.readFileSync(old, 'utf8')), rules) : [];
-        }
-        const pairs = pairsBy[scheme];
-        if (pairs.length) for (const i of await b.evaluate(`(${meets})(${JSON.stringify(pairs)})`)) clash(i, `${key} @${w}`);
-        const info = await b.evaluate(`(${collect})(null, ${JSON.stringify(parts.map((p) => p.test))}, ${JSON.stringify(WATCH.map((x) => x[1]))})`);
-        info.matched.forEach((i) => used.add(i));
-        info.probes = await b.evaluate(`(${probePoints})(${JSON.stringify(probesFor(key, 'page'))})`);
-        results.push(await capture(key, w, vh, info, true, scheme));
-        if (rel === 'index.html') {
-          current = `egg @${w}${tag}`;
-          await b.navigate(`${BASE}/${rel}`); await b.evaluate(PREP);
-          await b.evaluate(`(async () => { for (const m of document.querySelectorAll('.brand-mark')) m.click();
-            for (let i = 0; i < 100 && !document.querySelector('dialog.egg[open]'); i++) await new Promise((r) => setTimeout(r, 50));
-            const img = document.querySelector('dialog.egg img'); if (img) { if (!img.complete) await new Promise((r) => { img.onload = img.onerror = r; }); if (img.decode) await img.decode().catch(() => {}); }
-            await new Promise((r) => setTimeout(r, 300)); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); })()`);
-          const egg = await b.evaluate(`(${collect})('dialog.egg', ${JSON.stringify(parts.map((p) => p.test))})`);
-          egg.probes = await b.evaluate(`(${probePoints})(${JSON.stringify(probesFor('index', 'egg'))})`);
-          egg.matched.forEach((i) => used.add(i));
-          if (pairs.length) for (const i of await b.evaluate(`(${meets})(${JSON.stringify(pairs)})`)) clash(i, `egg @${w}`);
-          results.push(await capture('egg', w, vh, { ...egg, height: vh, images: egg.images }, false, scheme));
-        }
-      }
-    }
+    const rules = rulesBy[scheme];
+    if (!parts.length && rules) parts = rules.flatMap((r) => testable(r.sel));
+    const old = path.join(BASE_DIR, rulesFile(scheme, 'json'));
+    pairsBy[scheme] = !SAVE && rules && compared.includes(scheme) && fs.existsSync(old) ? reorderedPairs(JSON.parse(fs.readFileSync(old, 'utf8')), rules) : [];
   }
-  // States and overlays (see STATES)
-  const graphics = [], missing = new Map(), stateWidths = viewports.filter(([w]) => STATE_WIDTHS.includes(w));
-  const statePages = (name) => pages.find((p) => keyOfPage(p) === name);
-  if (stateWidths.length) { await b.s('DOM.enable'); await b.s('CSS.enable'); }
-  const measureGraphics = async (stateId, scheme, specs, res) => {
-    if (!specs.length || !res.last) return;
-    const { N, clip } = res.last, boxes = await b.evaluate(`(${markGraphics})(${JSON.stringify(specs)})`);
-    for (let gi = 0; gi < specs.length; gi++) {
-      if (!boxes[gi].length) continue;
-      const css = specs[gi][2].split(';').filter((d) => d.trim()).map((d) => `${d.trim()} !important`).join(';');
-      await b.evaluate(`(() => { const st = document.createElement('style'); st.id = '__hideg'; st.textContent = '[data-check-g~="${gi}"]{${css}}'; document.head.appendChild(st); return ${settle(0)}; })()`);
-      const H = await b.shot(clip);
-      await b.evaluate(`(() => { document.getElementById('__hideg').remove(); return ${settle(0)}; })()`);
-      boxes[gi].forEach((box, k) => {
-        const m = measureGraphic(box, N, H, clip.y, clip.x);
-        graphics.push({ ...m, scheme, id: `${stateId}${scheme === 'dark' ? ' dark' : ''}: ${specs[gi][0]}${boxes[gi].length > 1 ? ` ${k + 1}` : ''}` });
-      });
-    }
-  };
-  // Clip to the part (and its popup), padded for rings and lifts, inside the screen.
-  const regionOf = (at, pad = 12) => {
-    const bx = at.pop ? [Math.min(at.box[0], at.pop[0]), Math.min(at.box[1], at.pop[1]), Math.max(at.box[2], at.pop[2]), Math.max(at.box[3], at.pop[3])] : at.box;
-    const x = Math.max(at.sx, Math.floor(bx[0] - pad)), y = Math.max(at.sy, Math.floor(bx[1] - pad));
-    return { x, y, width: Math.min(at.sx + at.vw, Math.ceil(bx[2] + pad)) - x, height: Math.min(at.sy + at.vh, Math.ceil(bx[3] + pad)) - y };
-  };
-  for (const scheme of SCHEMES) {
-    if (!stateWidths.length) break;
-    await b.setScheme(scheme);
-    const tag = scheme === 'dark' ? ' dark' : '';
-    for (const [w, vh] of stateWidths) {
-      await b.s('Emulation.setDeviceMetricsOverride', { width: w, height: vh, deviceScaleFactor: 1, mobile: false });
-      for (const page of [...new Set(STATES.map((t) => t.page))]) {
-        const rel = statePages(page); if (!rel) continue;
-        let loaded = false, extra = null;
-        for (const t of STATES.filter((x) => x.page === page)) {
-          for (const state of t.states) {
-            const key = `${page}~${t.name}~${state}`; current = `${key} @${w}${tag}`;
-            // A fresh page for the egg, the menu and the Contents button, and after them.
-            const needs = t.egg ? 'egg' : t.menu ? 'menu' : t.pill ? 'pill' : null;
-            if (!loaded || (extra && needs !== extra)) { await b.navigate(`${BASE}/${rel}`); await b.evaluate(PREP); loaded = true; extra = null; }
-            await b.s('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 0, y: 0 });
-            await b.evaluate(RESET);
-            if (needs === 'egg' && extra !== 'egg') { await b.evaluate(OPEN.egg); extra = 'egg'; }
-            if (needs === 'pill' && extra !== 'pill') { await b.evaluate(SHOW_PILL); extra = 'pill'; }
-            let found = await b.evaluate(`(${markTarget})(${JSON.stringify(t.sel)})`);
-            if (!found && needs === 'menu' && extra !== 'menu' && await b.evaluate(OPEN.menu)) { extra = 'menu'; found = await b.evaluate(`(${markTarget})(${JSON.stringify(t.sel)})`); }
-            if (!found) { missing.set(t.name, (missing.get(t.name) || []).concat(`@${w}`)); continue; }
-            process.stderr.write(`  ${current}\n`);
-            await b.evaluate(settle(60));
-            let at = await b.evaluate(`(${whereTarget})()`), forced = null;
-            if (state === 'hover') {
-              await b.s('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.cx, y: at.cy });
-              await b.evaluate(t.popup ? `(async () => { for (let i = 0; i < 30 && ![...document.querySelectorAll('[data-tippy-root] .tippy-box')].some((p) => p.getBoundingClientRect().height > 0); i++) await new Promise((r) => setTimeout(r, 50)); await ${settle(200)}; })()` : settle(60));
-            } else if (state === 'focus') {
-              const { root } = await b.s('DOM.getDocument', { depth: 0 });
-              const { nodeId } = await b.s('DOM.querySelector', { nodeId: root.nodeId, selector: '[data-check]' });
-              forced = nodeId; await b.s('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['focus', 'focus-visible'] });
-              await b.evaluate(settle(60));
-            } else if (state === 'open') {
-              await b.evaluate(`(async () => { const h = document.querySelector('[data-check] .callout-header'); if (h) h.click();
-                for (let i = 0; i < 40 && !document.querySelector('[data-check] .callout-collapse.show'); i++) await new Promise((r) => setTimeout(r, 25));
-                await ${settle(60)}; })()`);
-            } else if (state === 'lit') {
-              await b.evaluate(`(() => { document.querySelectorAll('.brand-mark').forEach((m) => m.setAttribute('aria-pressed', 'true')); return ${settle(60)}; })()`);
-            }
-            at = await b.evaluate(`(${whereTarget})()`);
-            const info = await b.evaluate(`(${collect})('[data-check], [data-tippy-root]', ${JSON.stringify(parts.map((p) => p.test))})`);
-            info.matched.forEach((i) => used.add(i));
-            const res = await capture(key, w, vh, { ...info, height: vh, overflow: 0, offenders: [] }, regionOf(at), scheme);
-            results.push(res);
-            await measureGraphics(`${page} ${t.name} ${state} @${w}`, scheme, [...(t.graphics || []).filter((g) => !g[3] || g[3].includes(state)), ...(state === 'focus' ? [RING] : [])], res);
-            if (forced) await b.s('CSS.forcePseudoState', { nodeId: forced, forcedPseudoClasses: [] });
-          }
-        }
-      }
-      for (const o of OVERLAYS) {
-        if (o.widths && !o.widths.includes(w)) continue;
-        const rel = statePages(o.page); if (!rel) continue;
-        const key = `${o.page}~${o.name}`; current = `${key} @${w}${tag}`;
-        await b.navigate(`${BASE}/${rel}`); await b.evaluate(PREP);
-        const ok = await b.evaluate(o.open === 'lightbox' ? OPEN.lightbox(o.sel) : OPEN[o.open]);
-        if (!ok) { missing.set(key, (missing.get(key) || []).concat(`@${w}`)); continue; }
-        if (o.open === 'search') {
-          // A query with matches, so the results and their highlights show.
-          await b.s('Input.insertText', { text: 'chess' });
-          await b.evaluate(`(async () => { for (let i = 0; i < 60 && !document.querySelector('.aa-DetachedOverlay .aa-Item'); i++) await new Promise((r) => setTimeout(r, 50)); await ${settle(300)}; })()`);
-        }
-        process.stderr.write(`  ${current}\n`);
-        const sy = await b.evaluate('scrollY');
-        const info = await b.evaluate(`(${collect})(${JSON.stringify(o.root)}, ${JSON.stringify(parts.map((p) => p.test))})`);
-        info.matched.forEach((i) => used.add(i));
-        info.probes = await b.evaluate(`(${probePoints})(${JSON.stringify(probesFor(o.page, o.name))})`);
-        const res = await capture(key, w, vh, { ...info, height: vh, overflow: 0, offenders: [] }, { x: 0, y: sy, width: w, height: vh }, scheme);
-        results.push(res);
-        await b.evaluate(`document.querySelectorAll('[data-check]').forEach((e) => e.removeAttribute('data-check'))`);
-        await measureGraphics(`${o.page} ${o.name} @${w}`, scheme, o.graphics || [], res);
-      }
-    }
+  await Promise.all(workers.map((w) => ask(w, { type: 'setup', setup: { partTests: parts.map((p) => p.test), pairsBy } }, 'ready'))).catch(fail);
+  // Units to workers, each sent the next one as it finishes.
+  const outs = new Array(units.length); let next = 0;
+  await Promise.all(workers.map(async (w) => { while (next < queue.length) { const i = queue[next++]; outs[i] = (await ask(w, { type: 'unit', index: i, unit: units[i] }, 'done')).out; } })).catch(fail);
+  const finished = await Promise.all(workers.map((w) => ask(w, { type: 'finish' }, 'finished')));
+  server.close();
+  for (const f of finished) for (const [k, v] of Object.entries(f.prof)) { const e = PROF[k] || (PROF[k] = { ms: 0, n: 0 }); e.ms += v.ms; e.n += v.n; }
+
+  // Back in the order of the unit list.
+  const results = [], used = new Set(), clashesBy = {}, errors = [], fontWarnings = new Set(), missing = new Map(), graphics = [];
+  const fonts = { served: 0, saved: 0, errors: [] };
+  let switchTest = [], pillTest = [], surfaces = [];
+  for (const o of outs) {
+    results.push(...o.results); o.used.forEach((i) => used.add(i));
+    for (const [scheme, i, where] of o.clashes) { const c = clashesBy[scheme] || (clashesBy[scheme] = new Map()); c.set(i, (c.get(i) || []).concat(where)); }
+    errors.push(...o.errors); o.fontWarnings.forEach((f) => fontWarnings.add(f));
+    for (const [k, v] of o.missing) missing.set(k, (missing.get(k) || []).concat(v));
+    graphics.push(...o.graphics);
+    fonts.served += o.fonts.served; fonts.saved += o.fonts.saved; fonts.errors.push(...o.fonts.errors);
+    if (o.tests && o.tests.switchTest) switchTest = o.tests.switchTest;
+    if (o.tests && o.tests.pillTest) pillTest = o.tests.pillTest;
+    if (o.tests && o.tests.surfaces) surfaces = o.tests.surfaces;
   }
-  // The light/dark switch (assets/html/scheme-toggle.html), which works
-  // Quarto's own: it flips the scheme, remembers a choice against the device,
-  // forgets one that matches it, and the site then follows the device again.
-  const switchTest = [];
-  if (statePages('index')) {
-    current = 'the light/dark switch';
-    await b.s('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
-    await b.setScheme('light');
-    await b.navigate(`${BASE}/${statePages('index')}`);
-    const look = `({ dark: document.body.classList.contains('quarto-dark'), stored: localStorage.getItem('quarto-color-scheme'), label: (document.querySelector('.quarto-navbar-tools .scheme-toggle') || { getAttribute: () => null }).getAttribute('aria-label') })`;
-    const click = `(async () => { const s = document.querySelector('.quarto-navbar-tools .scheme-toggle'); if (s) s.click(); await new Promise((r) => setTimeout(r, 100)); return ${look}; })()`;
-    const expect = (what, got, want) => { if (Object.keys(want).some((k) => got[k] !== want[k])) switchTest.push(`${what}: ${JSON.stringify(got)}`); };
-    await b.evaluate('localStorage.clear()');
-    expect('light device, first visit', await b.evaluate(look), { dark: false, stored: null, label: 'Dark mode' });
-    expect('click: dark, remembered', await b.evaluate(click), { dark: true, stored: 'alternate', label: 'Light mode' });
-    await b.navigate(`${BASE}/${statePages('index')}`);
-    expect('reload: still dark', await b.evaluate(look), { dark: true, stored: 'alternate' });
-    expect('click: light, the device\'s, forgotten', await b.evaluate(click), { dark: false, stored: null, label: 'Dark mode' });
-    await b.setScheme('dark'); await b.evaluate(settle(100));
-    expect('device turns dark: followed', await b.evaluate(look), { dark: true, stored: null, label: 'Light mode' });
-    await b.evaluate('localStorage.clear()');
-  }
-  // The Contents button on a phone (assets/html/contents-sheet.html), which a
-  // capture cannot show hidden: at the top of an article it is hidden and out
-  // of the tab order, past the title block it shows, back at the top it goes
-  // again; and it fades, unless the reader has asked for less motion.
-  const pillTest = [], pillRan = Boolean(statePages(ARTICLE)) && viewports.some(([w]) => w < 768);
-  if (pillRan) {
-    current = 'the Contents button';
-    await b.s('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
-    await b.setScheme('light');
-    await b.navigate(`${BASE}/${statePages(ARTICLE)}`);
-    const look = `(async () => { await new Promise((r) => setTimeout(r, 400));
-      const p = document.querySelector('.contents-pill'); if (!p) return { exists: false };
-      const s = getComputedStyle(p); p.focus(); const focusable = document.activeElement === p; p.blur();
-      return { exists: true, shown: s.visibility === 'visible' && s.opacity === '1', focusable, fade: s.transitionDuration }; })()`;
-    const expect = (what, got, want) => { if (Object.keys(want).some((k) => got[k] !== want[k])) pillTest.push(`${what}: ${JSON.stringify(got)}`); };
-    expect('at the top', await b.evaluate(look), { exists: true, shown: false, focusable: false });
-    await b.evaluate(PAST_TITLE);
-    const past = await b.evaluate(look);
-    expect('past the title block', past, { shown: true, focusable: true });
-    if (past.fade === '0s') pillTest.push('no fade without reduced motion');
-    await b.evaluate(`window.scrollTo({ top: 0, behavior: 'instant' })`);
-    expect('back at the top', await b.evaluate(look), { shown: false, focusable: false });
-    await b.s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
-    const still = await b.evaluate(`getComputedStyle(document.querySelector('.contents-pill')).transitionDuration`);
-    if (still !== '0s') pillTest.push(`with reduced motion it still fades (${still})`);
-    await b.setScheme('light');
-  }
-  // The browser's side of the schemes, on the home page at 1280, in the four
-  // cases: the device light or dark, with nothing saved or the other scheme
-  // chosen. What the page declares (the color-scheme meta and :root) is the
-  // scheme it shows; theme-color is that scheme's ground; Chrome's automatic
-  // darkening changes nothing on top; and printing takes the light colours.
-  const surfaces = [];
-  if (statePages('index')) {
-    current = 'browser surfaces';
-    const page = `${BASE}/${statePages('index')}`, full = { x: 0, y: 0, width: 1280, height: 800 };
-    await b.s('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
-    const look = `({ dark: document.body.classList.contains('quarto-dark'), meta: (document.querySelector('meta[name="color-scheme"]') || {}).content || null,
-      root: getComputedStyle(document.documentElement).colorScheme, theme: (document.querySelector('meta[name="theme-color"]') || {}).content || null,
-      bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim().toUpperCase(), text: getComputedStyle(document.body).color })`;
-    let lightRef = null;
-    for (const device of ['light', 'dark']) for (const chosen of [null, device === 'light' ? 'dark' : 'light']) {
-      const name = `device ${device}${chosen ? `, ${chosen} chosen` : ''}`;
-      await b.setScheme(device);
-      await b.navigate(page);
-      await b.evaluate(chosen ? `localStorage.setItem('quarto-color-scheme', '${chosen === 'dark' ? 'alternate' : 'default'}')` : 'localStorage.clear()');
-      await b.navigate(page); await b.evaluate(PREP);
-      const l = await b.evaluate(look), shows = l.dark ? 'dark' : 'light', want = l.dark ? 'only dark' : 'only light';
-      const same = (x, y) => (x || '').split(/\s+/).sort().join(' ') === y.split(' ').sort().join(' ');   // "only light" is computed "light only"
-      if (shows !== (chosen || device)) surfaces.push(`${name}: shows ${shows}`);
-      if (!same(l.meta, want) || !same(l.root, want)) surfaces.push(`${name}: shows ${shows}, declares meta "${l.meta}", :root "${l.root}"`);
-      if (!l.theme || l.theme.toUpperCase() !== l.bg) surfaces.push(`${name}: theme-color ${l.theme} for a ${l.bg} page`);
-      if (!l.dark && !lightRef) lightRef = l;
-      // Chrome's auto-dark, on and off: the screen must not change.
-      const A = await b.shot(full);
-      await b.s('Emulation.setAutoDarkModeOverride', { enabled: true }); await b.evaluate(settle(200));
-      const B = await b.shot(full);
-      await b.s('Emulation.setAutoDarkModeOverride', {}); await b.evaluate(settle(100));
-      let n = 0;
-      for (let i = 0; i < A.data.length; i += 4) if (Math.max(Math.abs(A.data[i] - B.data[i]), Math.abs(A.data[i + 1] - B.data[i + 1]), Math.abs(A.data[i + 2] - B.data[i + 2])) > 8) n++;
-      if (n > A.w * A.h * 0.002) surfaces.push(`${name}: Chrome's auto-dark changes ${n}px`);
-      // Printing: the light colours, whatever shows.
-      await b.s('Emulation.setEmulatedMedia', { media: 'print', features: [{ name: 'prefers-color-scheme', value: device }] });
-      await b.evaluate(settle(100));
-      const pr = await b.evaluate(look);
-      await b.setScheme(device);
-      if (lightRef && (pr.bg !== lightRef.bg || pr.text !== lightRef.text)) surfaces.push(`${name}: prints with ground ${pr.bg} and text ${pr.text}, not light's`);
-    }
-    await b.evaluate('localStorage.clear()');
-  }
-  await b.close(); server.close();
+  const meta = { when: new Date().toISOString(), commit: identity.short, identity, shots: {}, contrast: [] };
+  for (const r of results) { meta.shots[r.id] = r.metaShot; meta.contrast.push(...r.contrast.map((c) => c.id)); }
+  const b = { fonts };
 
   // CSS: each scheme's own rules against the baseline's
   const flatOf = (rules) => (rules || []).flatMap((r) => r.decls.map((d) => `${r.ctx.join(' ')} ${r.sel} { ${d} }`.trim()));
@@ -1075,13 +1368,13 @@ async function main() {
     const was = typeof old.rules === 'number' ? { light: old.rules } : old.rules || {};   // older baselines: one number, light's
     if (was[other]) meta.rules[other] = was[other];
   }
-  fs.writeFileSync(path.join(RUN_DIR, 'meta.json'), JSON.stringify(meta));
 
   // ── report ──
   const L = []; const say = (s = '') => L.push(s);
   const order = pages.map(keyOfPage); order.splice(1, 0, 'egg');
   const where = (r) => `${r.key} @${r.w}${r.scheme === 'dark' ? ' dark' : ''}`;
-  say(`tools/check ${SAVE ? `(saving the baseline${SCHEMES.length === 1 ? `, ${SCHEMES[0]} only` : ''})` : `against the baseline from ${baseMeta.commit}, ${baseMeta.when.slice(0, 16).replace('T', ' ')} UTC`} — ${meta.commit} — ${SCHEMES.join(' and ')}`);
+  say(`tools/check${QUICK ? ' --quick' : ''} ${SAVE ? `(saving the baseline${SCHEMES.length === 1 ? `, ${SCHEMES[0]} only` : ''})` : `against the baseline from ${baseMeta.commit}, ${baseMeta.when.slice(0, 16).replace('T', ' ')} UTC`} — ${meta.commit} — ${SCHEMES.join(' and ')}`);
+  if (QUICK) say(`quick: the first ${QUICK_SCREENS} screens of each page at ${viewports.map(([w]) => w).join(', ')}, with the states, overlays and tests at those widths; not a full check`);
   if (fontWarnings.size) say(`!! web fonts failed to load: ${[...fontWarnings].join(', ')}; the pixels are not comparable`);
   const fontDir = path.join(STORE, 'fonts'), fontShown = path.relative(ROOT, fontDir).startsWith('..') ? fontDir : path.relative(ROOT, fontDir);   // a worktree's store is elsewhere
   say(`fonts: from the saved copy in ${fontShown}/ (${b.fonts.served} requests served${b.fonts.saved ? `, ${b.fonts.saved} files fetched and saved this run` : ''})`);
@@ -1168,7 +1461,7 @@ async function main() {
     say(''); say(`site selectors that matched nothing in any capture: ${unused.length}`);
     for (const u of [...new Set(unused)]) say(`  ${u}`);
   }
-  if (statePages('index')) {
+  if (statePages.index) {
     say(''); say(switchTest.length ? 'the light/dark switch' : 'the light/dark switch: flips, remembers, forgets a choice that matches the device, then follows the device');
     for (const f of switchTest) say(`  ${f}`);
   }
@@ -1176,7 +1469,7 @@ async function main() {
     say(''); say(pillTest.length ? 'the Contents button' : 'the Contents button: hidden at the top of an article and out of the tab order, shown past its title block, hidden again back at the top; fades, but not with reduced motion');
     for (const f of pillTest) say(`  ${f}`);
   }
-  if (statePages('index')) {
+  if (statePages.index) {
     say(''); say(surfaces.length ? 'browser surfaces' : 'browser surfaces: in all four cases (device light or dark, nothing saved or the other chosen) the page declares the scheme it shows, theme-color is its ground, auto-dark changes nothing, and printing is light');
     for (const f of surfaces) say(`  ${f}`);
   }
@@ -1193,12 +1486,38 @@ async function main() {
   const tl = themeLists();
   say(`  theme lists: ${tl.ok ? '' : '!! '}${tl.desc}`);
 
+  // What failed, apart from differences from the baseline (which saving one
+  // approves): a run with none of these can become the baseline as it is.
+  const failures = [];
+  if (clashCount) failures.push('cascade');
+  if (over.length) failures.push('sideways overflow');
+  if (!SAVE && fresh.length) failures.push('text contrast');
+  if (!SAVE && freshG.length) failures.push('graphics contrast');
+  if (errors.length) failures.push('script errors');
+  if (fontWarnings.size || b.fonts.errors.length) failures.push('fonts');
+  if (!themeLists().ok) failures.push('theme lists');
+  if (switchTest.length) failures.push('the light/dark switch');
+  if (pillTest.length) failures.push('the Contents button');
+  if (surfaces.length) failures.push('browser surfaces');
+  const differs = !SAVE && Boolean(results.some((r) => r.diff) || newPages.length || gonePages.length || probeRows.length);
+  meta.run = { full: FULL, quick: QUICK, schemes: SCHEMES, clean: !failures.length, differs, failures };
+  const secs = Math.round((pnow() - started) / 1000);
+  say(''); say(`time: ${secs >= 60 ? `${Math.floor(secs / 60)} min ${secs % 60} s` : `${secs} s`}, ${jobs} worker${jobs === 1 ? '' : 's'}`);
   const report = L.join('\n').replaceAll(path.relative(ROOT, RUN_DIR), path.relative(ROOT, FINAL_DIR));
+  fs.writeFileSync(path.join(RUN_DIR, 'meta.json'), JSON.stringify(meta));
   fs.writeFileSync(path.join(RUN_DIR, 'report.txt'), report + '\n');
-  fs.rmSync(FINAL_DIR, { recursive: true, force: true }); fs.renameSync(RUN_DIR, FINAL_DIR);
+  const unitMs = units.map((u, i) => ({ unit: u.kind === 'page' ? `${keyOfPage(u.rel)} @${u.w} ${u.scheme}` : u.kind === 'states' ? `${u.page} states @${u.w} ${u.scheme}` : u.kind === 'overlay' ? `${OVERLAYS[u.oi].page}~${OVERLAYS[u.oi].name} @${u.w} ${u.scheme}` : u.kind, ms: Math.round(outs[i].ms) }));
+  fs.writeFileSync(path.join(RUN_DIR, 'profile.json'), JSON.stringify({ wallMs: Math.round(pnow() - started), jobs, phases: PROF, units: unitMs }, null, 1));
+  if (SAVE) rotateBaseline(RUN_DIR);
+  else { fs.rmSync(FINAL_DIR, { recursive: true, force: true }); fs.renameSync(RUN_DIR, FINAL_DIR); }
   console.log(report);
-  const failed = (!SAVE && (results.some((r) => r.diff) || newPages.length || gonePages.length || probeRows.length)) || clashCount || over.length || (!SAVE && (fresh.length || freshG.length)) || errors.length || fontWarnings.size || b.fonts.errors.length || !themeLists().ok || switchTest.length || pillTest.length || surfaces.length;
+  if (PROFILE) {
+    process.stderr.write(`\nprofile (summed over ${jobs} workers; wall ${(pnow() - started) / 1000 | 0} s)\n`);
+    for (const [k, v] of Object.entries(PROF).sort((a, z) => z[1].ms - a[1].ms)) process.stderr.write(`  ${k.padEnd(34)} ${(v.ms / 1000).toFixed(1).padStart(8)} s  ${String(v.n).padStart(7)}×\n`);
+  }
+  const failed = differs || failures.length;
   process.exit(failed ? 1 : 0);
 }
 
-main().catch((e) => { console.error('tools/check:', e.message); process.exit(2); });
+if (isMainThread) main().catch((e) => { console.error('tools/check:', e.message); process.exit(2); });
+else workerMain().catch((e) => { parentPort.postMessage({ type: 'error', message: e.message, stack: e.stack }); });

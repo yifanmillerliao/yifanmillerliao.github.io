@@ -4,6 +4,8 @@
 #   tools/release.sh                        check everything, ask, then push and publish
 #   tools/release.sh --dry-run              everything up to the question; never pushes or publishes
 #   tools/release.sh --dry-run --ref NAME   the same for a branch or commit not yet on main
+#   tools/release.sh --full-check           run step 4's pixel check even when the
+#                                           build is the one the baseline approved
 #
 # The site is built in a fresh git worktree of main, in a temporary folder, so
 # only committed files can reach it: untracked drafts, notes and originals in
@@ -18,7 +20,10 @@
 #   2. Quarto is the pinned version, and _quarto.yml pins the same one;
 #   3. the worktree renders, and the build holds no originals or archives;
 #   4. tools/check passes against the baseline, both colour schemes, and the
-#      baseline has both (about fifteen minutes);
+#      baseline has both. When the build is byte for byte the one the baseline
+#      was saved from (tools/build-hash.mjs; the baseline was a full, passing
+#      run of both schemes), there is nothing new to see, and the pixel run is
+#      skipped, saying so; --full-check runs it anyway;
 #   5. the pre-release audit passes (tools/local/audit.py, kept out of the
 #      repository);
 #   6. it lists what will change on the live site, and asks.
@@ -34,10 +39,11 @@ QUARTO_VERSION=1.9.38   # the pinned Quarto; upgrade it here and in _quarto.yml 
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 cd "$REPO"
 
-dry=0 ref=main
+dry=0 ref=main full_check=0
 while (( $# )); do
   case "$1" in
     --dry-run) dry=1 ;;
+    --full-check) full_check=1 ;;
     --ref) ref=${2:?--ref needs a branch or commit}; shift ;;
     -h|--help) sed -n '2,/^$/s/^# \{0,1\}//p' "$0"; exit 0 ;;
     *) echo "tools/release.sh: unknown option $1 (see --help)" >&2; exit 2 ;;
@@ -117,24 +123,40 @@ originals=$(cd "$work/site/_site" && find . -type f \( -path './photos-source/*'
 
 # ── 4. tools/check ───────────────────────────────────────────────
 step "4. tools/check against this folder's baseline"
-echo "   running, light and dark (about fifteen minutes; progress in $logs/check.log)"
-if CHECK_STORE="$REPO/_check" "$work/site/tools/check" --no-render >"$logs/check.log" 2>&1; then
-  check_ok=1
-else
-  check_ok=0
+# The build the baseline approved needs no second look: the same files, byte
+# for byte, as the full, passing run the baseline was saved from.
+approved=""
+if (( full_check )); then
+  echo "   --full-check: running the pixel check whatever the build"
+elif [[ -f $REPO/tools/build-hash.mjs ]]; then
+  if approved=$(node "$REPO/tools/build-hash.mjs" --approved "$work/site/_site" "$REPO/_check/baseline/meta.json"); then
+    echo "   pixel run skipped: $approved"
+    echo "   (the same files byte for byte; tools/release.sh --full-check runs it anyway)"
+  else
+    echo "   $approved, so the full check runs"
+    approved=""
+  fi
 fi
-# This run's verdicts: the report up to its figures, without the list of
-# unused selectors (only its count).
-if grep -q '^tools/check ' "$logs/check.log"; then
-  awk '/^tools\/check /{p=1} /^figures$/{p=0} /^script errors/{skip=0} p && !skip {print} /^site selectors that matched nothing/{skip=1}' "$logs/check.log" | sed 's/^/   /'
-else
-  tail -20 "$logs/check.log" | sed 's/^/   /'
-fi
-(( check_ok )) || stop "tools/check found differences from the baseline (_check/last/report.txt; diff images in _check/last/diff/)"
-# A scheme the baseline lacks is reported, not failed, by tools/check; a
-# release needs both compared.
-if grep -q 'the baseline has no .* captures' "$logs/check.log"; then
-  stop "the baseline lacks a colour scheme, so the release build was not compared in it"
+if [[ -z $approved ]]; then
+  echo "   running, light and dark (a few minutes; progress in $logs/check.log)"
+  if CHECK_STORE="$REPO/_check" "$work/site/tools/check" --no-render >"$logs/check.log" 2>&1; then
+    check_ok=1
+  else
+    check_ok=0
+  fi
+  # This run's verdicts: the report up to its figures, without the list of
+  # unused selectors (only its count).
+  if grep -q '^tools/check ' "$logs/check.log"; then
+    awk '/^tools\/check /{p=1} /^figures$/{p=0} /^script errors/{skip=0} p && !skip {print} /^site selectors that matched nothing/{skip=1}' "$logs/check.log" | sed 's/^/   /'
+  else
+    tail -20 "$logs/check.log" | sed 's/^/   /'
+  fi
+  (( check_ok )) || stop "tools/check found differences from the baseline (_check/last/report.txt; diff images in _check/last/diff/)"
+  # A scheme the baseline lacks is reported, not failed, by tools/check; a
+  # release needs both compared.
+  if grep -q 'the baseline has no .* captures' "$logs/check.log"; then
+    stop "the baseline lacks a colour scheme, so the release build was not compared in it"
+  fi
 fi
 
 # ── 5. audit ─────────────────────────────────────────────────────

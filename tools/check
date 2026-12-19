@@ -1,24 +1,46 @@
 #!/usr/bin/env bash
-# The site's one check. Renders the site, then loads every page at eight widths
-# in both colour schemes in headless Chrome and compares it with the saved
-# baseline: pixels, sideways overflow, and text under 4.5:1 contrast. Also opens
-# the easter egg, compares each scheme's compiled CSS rules, lists selectors
-# that match nothing, and prints size figures for the stylesheets and scripts.
+# The site's one check. Renders the site, then loads every page at eleven
+# widths in both colour schemes in headless Chrome and compares it with the
+# saved baseline: pixels, sideways overflow, text under 4.5:1, graphics under
+# 3:1, probes on plates and photographs, the parts in their states and the
+# overlays, the behaviour tests, script errors, each scheme's compiled CSS
+# rules and the cascade, and size figures for the stylesheets and scripts.
 #
-#   tools/check                compare with the baseline; exit 1 on any difference
-#   tools/check --baseline     save this run as the new baseline
+# Three commands, by when:
+#   tools/check --quick        while working: every page in both schemes at
+#                              1280, 861 and 390, its first three screens,
+#                              with the states, overlays, tests and DOM checks
+#                              in full; a minute or two. Never saves a baseline.
+#   tools/check                once the work is finished: the full check, every
+#                              page, width, scheme, state, overlay and probe;
+#                              exit 1 on any difference. Its run is kept in
+#                              _check/last.
+#   tools/check --baseline     after Miller approves what the full check showed:
+#                              makes that last run the baseline without capturing
+#                              again, when it was a full, passing run of this
+#                              very build (tools/build-hash.mjs); otherwise it
+#                              captures afresh. The baseline it replaces is kept
+#                              as _check/baseline-prev (one, replaced each time);
+#                              never copy a baseline by hand.
+#
+# Other options:
 #   tools/check --no-render    use _site as it is
 #   tools/check --scheme dark  one scheme only (light or dark); with --baseline,
 #                              replaces that scheme's half of the baseline
-#   tools/check --pages index,about --widths 1280,390    a quicker, partial run
+#   tools/check --pages index,about --widths 1280,390    a partial run (kept in
+#                              _check/partial)
+#   tools/check --jobs N       N workers, each with a Chrome (default in
+#                              tools/check.mjs; CHECK_JOBS too); results do not
+#                              depend on it
+#   tools/check --profile      also print where the time went
 #
 # The web fonts come from a saved copy in _check/fonts/, made on the first run, so
 # every run draws the same glyphs; delete it to fetch the fonts afresh.
 #
-# Baselines and the last run's captures and diff images live in _check/, which
-# is local-only (CHECK_STORE=<folder> keeps them elsewhere; tools/release.sh
-# uses it to compare a worktree's build with this folder's baseline). Needs Node 22 or later and Google Chrome (set CHROME to use
-# another binary).
+# Baselines and the runs' captures and diff images live in _check/, which is
+# local-only (CHECK_STORE=<folder> keeps them elsewhere; tools/release.sh uses
+# it to compare a worktree's build with this folder's baseline). Needs Node 22
+# or later and Google Chrome (set CHROME to use another binary).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
