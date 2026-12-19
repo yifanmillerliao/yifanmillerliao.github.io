@@ -100,14 +100,14 @@ execute:
   freeze: auto
 
 # The legend bar after an article's title block, on every article with a
-# collapsible box: it says what the chart mark on those boxes means
+# collapsible box: it says what the x̄ mark on those boxes means
 # (filters/callout-legend.lua puts it there; its look is in callouts.scss).
 filters:
   - at: pre-ast
     path: filters/callout-legend.lua
 # The legend's words. Miller's to edit: this sentence is a placeholder for his
 # own, and this is the only place it is kept.
-callout-legend: "Boxes marked with this chart icon go into technical detail for readers with a quantitative background. You can skip them; the article reads fine without them."
+callout-legend: "Boxes marked with this x̄ symbol go into technical detail for readers with a quantitative background. You can skip them; the article reads fine without them."
 
 lightbox:
   # `match: auto` is the standing decision: every figure opens in the lightbox,

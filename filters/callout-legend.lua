@@ -1,5 +1,5 @@
 --[[
-The legend for the chart mark. On a page with at least one collapsible box
+The legend for the x̄ mark. On a page with at least one collapsible box
 (a callout with collapse="true"), a static bar goes after the title block, in
 the look of a shut box, saying what the mark means. Its words are
 `callout-legend` in _quarto.yml, the one place they are kept; its look is in
@@ -37,7 +37,7 @@ function Pandoc(doc)
   local words = doc.meta["callout-legend"]
   if words == nil or not has_collapsible(doc.blocks) then return nil end
   local html = '<div class="callout-legend" role="note">'
-    .. '<span class="callout-legend__mark" role="img" aria-label="chart icon"></span>'
+    .. '<span class="callout-legend__mark" role="img" aria-label="x-bar symbol"></span>'
     .. '<p class="callout-legend__text">' .. escape_html(pandoc.utils.stringify(words)) .. "</p>"
     .. "</div>"
   table.insert(doc.blocks, 1, pandoc.RawBlock("html", html))
