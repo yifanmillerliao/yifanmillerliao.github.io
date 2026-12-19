@@ -7,10 +7,9 @@ description: "Lichess publishes millions of rated games each month, but engine e
 image: images/card_thumbnail.png
 image-alt: "A chessboard dissolving into an engine-evaluation chart: the line rises and falls across a game, with coloured dots marking blunders, mistakes, and strong moves"
 categories:
+  - Online Chess
   - Selection Bias
   - Inverse Probability Weighting
-  - Clustered Data
-  - Online Chess
 order: 1
 abstract: |
   Lichess publishes complete monthly records of its rated games, while engine evaluations are available only for games that users chose to analyze. Some research uses these pre-existing evaluations rather than rerunning an engine over millions of games, which raises a basic sampling question: do evaluated games represent the full population? I examine all 14,306,375 standard rated games from November 2017, of which 7.54% contained engine evaluations.
