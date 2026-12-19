@@ -8,10 +8,9 @@ image: images/thumbnail.png
 image-alt: "Chromosome 7 drawn with its bands and its four commonly deleted regions marked, beside a correlogram of the residual gene scores in chromosome order, in which the neighbor correlation at lag 1 just clears the dashed significance bounds."
 categories:
   - Genomics
-  - Spatial Dependence
   - Permutation Tests
-  - R
-order: 2
+  - Spatial Dependence
+order: 3
 format:
   html:
     toc: true

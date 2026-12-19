@@ -1,0 +1,496 @@
+---
+title: "Does ChatGPT Turn Writers into Editors?"
+subtitle: "When AI saves time on drafting, where does that time go?"
+author: "Miller Liao"
+date: 2026-12-19
+description: "Spending a larger share of your time editing doesn't necessarily mean spending more time editing. I use survey responses and writing logs to explore how ChatGPT changes the way people write."
+image: images/thumbnail.png
+image-alt: "The left half of a pixel-art computer with a draft on its screen, fading into a flow chart of reported writing time in the 15-minute condition: with ChatGPT, drafting falls from 59% to 34% and editing rises from 15% to 42%."
+categories:
+  - ChatGPT
+  - Causal Inference
+  - Randomized Experiment
+order: 2
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    toc-title: "Contents"
+    fig-cap-location: bottom
+    smooth-scroll: true
+    link-external-newwindow: true
+bibliography: references.bib
+---
+
+**Writers offered ChatGPT reported spending a larger share of their time editing across all three experimental conditions, but only when they couldn't submit early did we find clear evidence of an increase in reported editing time (+3.6 minutes).**
+
+*This article builds on a **group project**[^group] for STAT 24630 (Causal Inference) at the University of Chicago. I extended the original analysis using minute by minute writing records from @noyzhang2023. [Data, code and contributions](#code).*
+
+## 1. Where does the saved time go?
+
+Suppose it normally takes you 30 minutes to write a report. With the help of our beloved ChatGPT, you can produce a first draft ten minutes faster. What would you do with those ten minutes?
+
+You could submit the report early and move on to your next task. Or, you could spend the extra time checking facts, refining your arguments and polishing the writing.
+
+In a randomized experiment on professional writing with/without ChatGPT, @noyzhang2023 found that participants offered ChatGPT spent about 40% less time on their tasks and received higher grades. They also found that participants reported spending a smaller share of their time drafting and a larger share editing.
+
+However, a larger editing share could arise in either of the scenarios above. Did participants actually spend more time editing, or did their editing share increase simply because they spent less time on the task overall?
+
+We investigated this question by examining both the share and duration of time devoted to each writing activity. 
+
+But there is another complication. How do people distinguish drafting from editing when working with AI generated text? If ChatGPT users and nonusers classify the same activities differently, their reported editing times could differ even if they spend the same amount of time editing. To investigate this concern, I extended our analysis using the authors' minute by minute writing records to examine how closely participants' reported time aligned with their observable writing behavior.
+
+## 2. The experiment
+
+Noy and Zhang recruited professionals from six occupational groups, including consultants, data analysts, grant writers and marketing operators. Each participant completed two short writing tasks related to their occupation.
+
+The first task established a baseline for how participants wrote without intervention. Between the two tasks, participants in the treatment group received instructions on how to access ChatGPT, guidance on its capabilities and permission to use it for the second task. Those in the control group were asked to register for Overleaf, a LATEX writing platform, as a placebo to account for the time and effort involved in registering for a new tool.
+
+After each task, participants reported how many minutes they spent brainstorming, drafting, editing and on other activities. These responses allow us to examine both how much time participants spent on each activity and what fraction of their total writing time it represented.
+
+### There are two layers of randomization
+
+A particularly useful feature of this experiment is that the researchers randomized both access to the ChatGPT intervention and the incentives participants faced.
+
+At the beginning of the experiment, participants were randomly assigned to one of three incentive conditions. Within each condition, they were randomly assigned to either the ChatGPT intervention or the control group.
+
+| Condition | Incentive structure | Participants |
+|:--|:--|--:|
+| Linear | \$1 per grade point | 162 |
+| Convex | \$1 per grade point, plus a \$3 bonus for a grade of 6 or 7 | 183 |
+| Fixed time | Exactly 15 minutes per task, with \$1 per grade point above 1 | 91 |
+
+: Incentive conditions in the original experiment. Participant counts include both treatment and control groups and refer to the 436 participants in our survey analysis. {#tbl-arms}
+
+Recall the two scenarios from the introduction. Under linear and convex pay, participants could choose to finish early or spend additional time improving their work. Under the fixed-time condition, the task page advanced automatically after 15 minutes, regardless of how quickly participants finished writing.
+
+This design gives us an opportunity to examine whether the way people allocate their time with ChatGPT depends on the incentives and time constraints they face.
+
+### What effect are we estimating?
+
+Our primary research question concerns the effect of **being assigned to the ChatGPT intervention**, regardless of whether participants actually used the tool.
+
+The distinction matters because being assigned to ChatGPT does not automatically mean that the task takers will use it. Here we have what's called **non-compliance**[^t-noncomp]: about 79% of participants in the treatment group reported using ChatGPT on the second task, compared with 9% of controls.
+
+Why not simply compare those who actually used ChatGPT, assigned or not, with those who didn't?
+
+The decision to use ChatGPT was voluntary. Participants who chose to use it may have differed from nonusers in their writing ability or familiarity with AI. A direct comparison could therefore capture some of these pre-existing differences.
+
+Assignment, however, was randomized. By comparing participants according to their original assignment, we estimate the **intention-to-treat (ITT) effect**[^t-itt] of the ChatGPT intervention, which includes both the opportunity to use the tool and the guidance provided by the researchers.
+
+::: {.callout-note collapse="true"}
+## Could we estimate the effect of actually using ChatGPT?
+
+Although participants chose whether to use ChatGPT, their randomized assignment substantially influenced that decision. Recall that 79% of the treatment group reported using ChatGPT, compared with just 9% of controls.
+
+Could we use this experimentally induced difference in usage to estimate the effect of ChatGPT use itself?
+
+This is the intuition behind an **instrumental variable (IV)**[^t-ivar] approach. Under **certain assumptions**[^t-iv], we can divide the effect of assignment on a writing outcome by its effect on the probability of using ChatGPT:
+
+$$
+\tau_{\mathrm{CACE}}
+=
+\frac{\mathrm{ITT}_Y}{\mathrm{ITT}_W}
+=
+\frac{\text{Effect of assignment on the writing outcome}}
+{\text{Effect of assignment on ChatGPT use}}.
+$$
+
+This gives us the **complier average causal effect (CACE)**[^t-cace], which is the average effect of using ChatGPT among participants who would use it only if assigned to the intervention.
+
+However, one of the assumptions required for this approach is particularly questionable in our setting.
+
+The **exclusion restriction**[^t-excl] requires that assignment affect writing behavior only through actual ChatGPT use. But participants in the treatment group also received guidance on ChatGPT's capabilities. Could learning about these capabilities change how someone approaches a writing task, even if they ultimately decide not to use the tool?
+
+We cannot confidently rule out this possibility. We therefore focus on the effect of offering ChatGPT, which is also directly relevant to organizations deciding whether to introduce AI tools to their employees.
+:::
+
+We estimate this effect separately within each incentive condition, adjusting for participants' first-task behavior, occupation and **writing prompt order**[^t-order].
+
+::: {.callout-note collapse="true"}
+## How we estimate the treatment effects
+
+**Analysis sample.** Of the 453 participants in the survey dataset, 17 had missing phase durations or reported zero total writing time on at least one task, making their time shares undefined. We use the remaining 436 participants for both the share and duration analyses so that we can compare the two measures using the same group of people.
+
+**Outcome measures.** We examine three writing activities, brainstorming, drafting and editing, each measured in minutes and as a percentage of total reported writing time. The denominator includes all four reported categories, including Other.
+
+We calculate these percentages separately for each participant before estimating the treatment effects. This gives each participant equal weight when calculating average shares, regardless of how long they spent on the task.
+
+**Regression adjustment.** Because assignment was randomized within each incentive condition, a natural starting point is to compare the average outcome of participants assigned to the ChatGPT intervention with that of controls.
+
+We can estimate the difference between treatment and control with a simple linear regression:
+
+$$
+Y_{i2} = \alpha + \tau Z_i + \varepsilon_i,
+$$
+
+where $Y_{i2}$ is participant $i$s outcome on the second task and $Z_i$ indicates assignment to the ChatGPT intervention. We find that the **ordinary least squares**[^t-ols] estimate of $\tau$ is exactly the difference in group means.
+
+Why adjust for additional variables if assignment was already randomized?
+
+Randomization ensures that treatment and control groups are comparable on average across repeated random assignments. In any particular experiment, however, the two groups may still differ in their baseline characteristics purely by chance.
+
+For example, participants assigned to ChatGPT might happen to spend more time editing even before receiving the intervention. If individual writing habits persist across tasks, some of the observed difference in second-task editing time could reflect this pre-existing imbalance.
+
+Regression adjustment allows us to account for such differences by estimating how baseline characteristics are associated with the outcome. When these characteristics are predictive, adjustment can reduce unexplained variation and improve the precision of our treatment effect estimates.
+
+We therefore extend the regression to include the corresponding first-task outcome, occupation and randomized prompt order:
+
+$$
+Y_{i2} =
+\alpha + \tau Z_i + \beta Y_{i1}
++ \boldsymbol{\gamma}^{\mathsf T} X_i + \varepsilon_i,
+$$
+
+where $Y_{i1}$ is the corresponding outcome on the first task and $X_i$ includes occupation and prompt order.
+
+We fit this model separately within each incentive condition. The estimated coefficient $\hat{\tau}$ represents the adjusted difference between the two assignment groups, measured in minutes or percentage points depending on the outcome.
+
+Random assignment provides the basis for causal identification, while regression adjustment can improve the precision of our estimates.
+
+**Uncertainty and multiple testing.** With three writing activities, two measures of time and three incentive conditions, we estimate $3 \times 2 \times 3 = 18$ individual treatment effects.
+
+Testing each effect separately at the 5% significance level would increase the chance of obtaining at least one false positive. We therefore use **HC3 heteroskedasticity-robust standard errors**[^t-hc3] and a **Bonferroni correction**[^t-bonferroni] to construct simultaneous 95% confidence intervals across all 18 effects.
+
+**Differences across incentive conditions.** A statistically significant effect in one condition and an insignificant effect in another does not necessarily mean that the two effects differ signifcantly.
+
+To test for these differences directly, we conduct six **joint robust F-tests**[^t-ftest], one for each combination of writing activity and time measure. Each test examines whether the treatment effects are equal across the three incentive conditions. We apply a separate Bonferroni correction across these six tests because they address a distinct research question.
+:::
+
+## 3. From drafting to editing?
+
+### A shift in how people allocate their time
+
+Across all three kinds of incentives, participants who are offered ChatGPT reported spending a smaller share of their time drafting and a larger share editing.
+
+The shift was substantial. Our adjusted estimates suggest that the share of time spent drafting fell by 19 to 26 **percentage points**[^t-pp], while the share spent editing rose by 10 to 24 percentage points.
+
+![How participants divided their reported writing time on the second task. Across all three conditions, drafting accounted for a smaller share and editing for a larger share among participants offered ChatGPT. Each bar shows the average of individual participants' time shares.](images/reported_shares.png){#fig-shares fig-alt="Six horizontal bars showing the percentage of writing time devoted to brainstorming, drafting, editing and other activities. The ChatGPT group reports a smaller drafting share and a larger editing share in every condition."}
+
+At first glance, these findings seem to support the idea that ChatGPT takes over much of the drafting process, leaving people to revise and refine the generated text.
+
+But did people actually spend more time editing?
+
+### A larger share because of a shorter task
+
+Consider the convex condition in @fig-shares, where participants received an additional financial reward for producing high-quality work.
+
+Participants in the control group spent an average of 26% of their reported writing time editing. Among those offered ChatGPT, that figure rose to 36%. In other words, editing went from taking up roughly a quarter of the writing process to more than a third. Looking at these percentages alone, we might expect participants offered ChatGPT to have spent more time revising their work.
+
+Yet when we look at minutes, the pattern reverses. Participants offered ChatGPT reported spending an average of **5.4 minutes editing, compared with 7.3 minutes in the control group**. This means that they devoted a larger share of their time to editing, yet spent almost two fewer minutes doing it.
+
+How could both be true?
+
+![The same writing activities measured in minutes. Notice how much shorter the reported writing sessions are under linear and convex pay. Under the fixed-time condition, the two groups report similar total durations but allocate their time quite differently. Bars show unadjusted group means.](images/reported_minutes.png){#fig-minutes fig-alt="Stacked horizontal bars showing average reported minutes by writing phase. Under convex pay, total time falls from 27.3 to 16.1 minutes and editing time falls from 7.3 to 5.4 minutes. Under fixed time, editing rises from 2.2 to 6.2 minutes."}
+
+The answer is clear when we compare @fig-shares with @fig-minutes. Under convex pay, average reported task duration fell from 27.3 minutes to 16.1 minutes. Although participants offered ChatGPT spent fewer minutes editing on average, their total writing time fell even more sharply.
+
+As a result editing accounted for a larger share of a much shorter task.
+
+### What happens when people cannot finish early?
+
+Now see the bottom panel of @fig-minutes. In the fixed-time condition, participants could produce a draft sooner, but they could not submit their work before the 15 minutes had elapsed.
+
+Notice that the two bars are now almost identical in length, and what changes considerably is how that time is divided between drafting and editing.
+
+And after accounting for baseline differences, we estimate that participants offered ChatGPT reported spending **4 fewer minutes drafting and 3.6 more minutes editing**.
+
+By comparison, drafting time fell by roughly seven minutes under both linear and convex pay, but neither condition showed clear evidence of an increase in editing time.
+
+So we found a pretty consistent pattern: when participants could finish early, the time saved on drafting appears to have translated largely into shorter writing sessions. When they could not, participants reported devoting more time to editing.
+
+::: {.callout-note collapse="true"}
+## Estimated treatment effects and statistical uncertainty
+
+The previous two figures show unadjusted group averages. To estimate the treatment effects, we account for baseline writing behavior, occupation and prompt order using the regression models described in Section 2.
+
+![Estimated effects of assignment to the ChatGPT intervention on reported drafting and editing. The left panel shows changes in percentage points and the right panel shows changes in minutes. Horizontal lines represent simultaneous 95% confidence intervals adjusted across all 18 survey effects.](images/reported_effects.png){#fig-effects fig-alt="Coefficient plots showing reductions in drafting shares and minutes across all conditions. Editing shares increase throughout, while the confidence interval for editing minutes excludes zero only in the fixed-time condition."}
+
+| Condition | Effect on editing minutes | Simultaneous 95% CI |
+|:--|--:|:--|
+| Linear | +0.9 | [−1.4, 3.1] |
+| Convex | −1.5 | [−3.6, 0.6] |
+| Fixed time | +3.6 | [1.3, 5.9] |
+
+: Estimated assignment effects on self-reported editing duration, with Bonferroni-adjusted confidence intervals. {#tbl-editing}
+
+Although participants offered ChatGPT reported fewer editing minutes on average under convex pay, the adjusted confidence interval includes zero. We therefore cannot confidently conclude that offering ChatGPT reduced editing time in this condition.
+
+To examine whether the effects on editing duration differ across incentive conditions, we test the null hypothesis
+
+$$
+H_0:
+\tau_{\text{linear}}
+=
+\tau_{\text{convex}}
+=
+\tau_{\text{fixed time}}.
+$$
+
+A joint robust F-test rejects this hypothesis (Bonferroni-adjusted $p < 0.001$).
+
+We find no statistically significant differences across incentive conditions in the effects on editing shares. The evidence for heterogeneity is therefore stronger when we examine absolute durations than when we examine relative time allocation.
+:::
+
+But there was one thing about our analysis that kept bothering me. Everything we knew about how participants spent their time came from what they told us.
+
+When I tried to imagine filling out the survey myself, I realized that some of these questions were surprisingly difficult to answer.
+
+Suppose ChatGPT generated a first draft for me and I spent ten minutes rewriting most of it. Would I count those ten minutes as drafting or editing? Where would I put the time I spent writing prompts or waiting for ChatGPT to respond?
+
+## 4. What counts as editing?
+
+One detail in our results made me particularly curious. Under convex pay, participants in the control group classified an average of just 0.9% of their writing time as Other. Among those offered ChatGPT, that num ber rose to 17.2 %, around a sixth of their reported writing time was spent on activities that didn't quite fit into any of the three writing categories.
+
+Perhaps working with ChatGPT introduced new activities that the original categories couldn't easily capture. But I also wondered whether it changed how people classified activities they were already familiar with.
+
+For example, if I were rewriting a paragraph I had originally written myself, I might consider it part of the drafting process. If ChatGPT had written that same paragraph, I might call it editing.
+
+This possibility made me reconsider our earlier findings. How much of the increase in reported editing time reflected a change in what people did, and how much reflected a change in what they called it?
+
+It turned out that the researchers had recorded activity in the writing text box every minute, which means that we don't have to technically believe the writers' claims, but can test their reported time with data.
+
+## 5. A closer look at the writing process
+
+The replication files contain a record of how each participant's text developed over the course of the task, which gives us much more information. Approximately once a minute, the experiment computer recorded the number of words in the text box and measure of how many words had been modified.
+
+I was particularly interested in the fixed time condition. This was where the particpants have to sit the full 15 minutes regardless whether they finish early, and where we found the largest increase in reported editing time. I wanted to see what those additional minutes actually looked like.
+
+Of the 91 participants in our original analysis of this condition, 88 had usable writing records for both tasks.
+
+### Surprisingly different behavior both reported as "five minutes of editing"
+
+These are two participants from the ChatGPT group. Both reported spending five minutes editing their second task. Both also had something close to their final word count in the text box by the fourth minute.
+
+Their writing records, however, look quite different:
+
+![Two participants offered ChatGPT who each reported five minutes of editing. The word count for Participant A remained at 276 from minute four onward, while Participant B's word count continued to fluctuate. These two examples were selected to illustrate different writing patterns.](images/two_writers.png){#fig-two-writers fig-alt="Two line charts showing word counts over a 15-minute task. Participant A reaches 276 words at minute four and remains there through the last snapshot. Participant B reaches 357 words at minute four and subsequently fluctuates between 294 and 359 words."}
+
+From the fourth minute onward, Participant A's text box contained exactly 276 words at every recorded snapshot. The log also recorded no further word modifications. Participant B continued adding and removing text throughout much of the remaining session.
+
+Yet both participants reported spending exactly five minutes editing.
+
+It is entirely possible that Participant A spent those five minutes carefully rereading the draft. They might also have worked on the text elsewhere before bringing it into the task window.
+
+What interested me was how little I could infer about either participant's editing process from the survey response alone.
+
+Hence,I wanted to see how these writing patterns differed more broadly between the two assignment groups.
+
+### When does a draft emerge?
+
+My first question was whether participants offered ChatGPT actually produced something resembling a full length draft (or in other words, ChatGPT generated first drafts) earlier in writing.
+
+The records tell us how many words were in the text box at each minute, but there is no timestamp indicating when someone considered their first draft complete. I therefore needed a definition of what is complete.
+
+I used the first recorded minute at which the text reached **90% of its final word count**. For example, if someone submitted a 300 word report, I would look for the first minute at which their text contained at least 270 words.
+
+The idea is to allow some room for additions during revision. Of course, a document can reach its final length long before the writer considers it finished. (I will also examine alternative thresholds)
+
+By the fifth minute, **39% of participants offered ChatGPT** had already reached this threshold, compared with **11% of controls**.
+
+![Writing activity during the fixed 15-minute task. Each row represents one participant, ordered by when their text first reached 90% of its final word count. Orange cells indicate subsequent minutes. Darker cells indicate more than three recorded word modifications, and white cells indicate missing snapshots.](images/minute_log.png){#fig-log fig-alt="Minute-by-minute writing activity for 47 controls and 41 participants offered ChatGPT. Orange cells appear earlier and extend across more of the session in the ChatGPT group. By minute five, 39 percent of the ChatGPT group and 11 percent of controls have reached 90 percent of their final word count."}
+
+Notice how much earlier the orange region begins for many participants in the ChatGPT group.
+
+After accounting for baseline differences, I estimate that participants offered ChatGPT reached the 90% threshold **3.8 minutes earlier** on average. For a task lasting only 15 minutes, that is roughly a quarter of the entire session.
+
+### What happened during those extra time ChatGPT saved?
+
+At this point, two things caught my attention: Participants offered ChatGPT reported spending **3.6 additional minutes editing**. The writing records showed that they had approximately **3.8 additional minutes available** after reaching the word count threshold.
+
+The two estimates looked... similar, is that it? ChatGPT helped participants produce a draft earlier, and they spent nearly all the time they saved editing it?
+
+But then I wondered how much of that additional time we could actually observe in the writing records. After all, if participants were spending several additional minutes revising their drafts, we might expect to see more changes to the text itself.
+
+Look back at @fig-log. Each orange cell represents a minute after a participant reached 90% of their final word count. But notice that some of these cells are considerably darker than others.
+
+The darker cells indicate minutes during which the experiment recorded more than three word modifications. The lighter cells indicate minutes with three or fewer.
+
+For example, consider the following two writing records.
+
+![A closer look at the two participants introduced earlier. Each cell shows the number of recorded word modifications during a one-minute interval. Both participants reported five minutes of editing, but their text-box records show different patterns of activity.](images/activity_example.png){#fig-activity-example fig-alt="Two rows of ten minute-level observations. Participant A has no recorded word modifications after minute four. Participant B has four intervals with more than three recorded modifications."}
+
+Both participants reported five minutes of editing. Yet Participant A has no recorded intervals above this threshold after minute four, while Participant B has four.
+
+I counted these darker cells for each of the 88 participants and estimated how assignment to ChatGPT affected their number, using the same regression approach as before.
+
+The result surprised me: although participants offered ChatGPT had approximately 3.8 additional minutes available after reaching the word count threshold, the estimated increase in the number of more than three recorded word modifications was only **0.5**.
+
+| Measure | Estimated effect | 95% CI |
+|:--|--:|:--|
+| Self-reported editing time | +3.6 min | [2.0, 5.1] |
+| Time available after reaching 90% of final length | +3.8 min | [2.0, 5.5] |
+| One-minute intervals with more than three recorded word modifications after the threshold | +0.5 | [−0.5, 1.6] |
+
+: Estimated effects of assignment to the ChatGPT intervention among the same 88 participants in the fixed-time condition. The estimates are exploratory, with ordinary 95% confidence intervals. {#tbl-log}
+
+There is considerable uncertainty around this last estimate. Still, the writing records tell a less straightforward story than the first two numbers suggested.
+
+Participants appeared to have considerably more time available to revise their drafts. What they actually did with that time, whether it was pondering, or reading what the AI just wrote, was much harder to determine.
+
+### What can the writing records actually tell us?
+
+Think back to Participant A, who reported spending five minutes editing despite showing no further recorded text modifications after the fourth minute.
+
+If I were in their position, I could easily spend five minutes rereading a draft or checking whether the arguments made sense and eventually deciding that nothing needed to change. I could also spend those five minutes working in the ChatGPT window or typing prompts. Or I could simply be sitting there chilling.
+
+All three scenarios could leave exactly the same trace in the writing records. When I first went looking for these records, I hoped they would help me determine how accurately participants had described their writing activities. I ended up running into another measurement problem.
+
+The survey tells us how participants understood and described their own work. The writing records tell us what happened inside a particular text box, of course we can try to cross-validate and guess what is going on, but in the end neither gives us a complete picture of what participants were doing.
+
+So where does this leave us?
+
+I am considerably more confident that participants offered ChatGPT produced something close to a full-length draft earlier. Both the survey responses and the writing records support this interpretation.
+
+I am less confident about what happened afterwards. The logs show little clear evidence of an increase in the number of intervals with higher recorded writing activity. How much additional time participants spent reading, evaluating and improving their drafts remains an open question.
+
+::: {.callout-note collapse="true"}
+## How much do these findings depend on my definitions? Robustness check
+
+Two decisions in this analysis were somewhat subjective. How close to its final length should a document be before I consider it a draft? And how much recorded text activity should count as evidence of revision?
+
+I repeated the analysis under several alternative definitions to see how much these choices mattered.
+
+**When does a draft emerge?**
+
+I first varied the word-count threshold from 80% to 95% of the final document length.
+
+| Word-count threshold | Additional time after threshold | 95% CI |
+|:--|--:|:--|
+| 80% | +3.7 min | [2.0, 5.4] |
+| 90% | +3.8 min | [2.0, 5.5] |
+| 95% | +3.5 min | [1.8, 5.2] |
+
+: Estimated additional time remaining after participants offered ChatGPT first reached each word-count threshold, relative to controls. {#tbl-thresholds}
+
+The estimates remain fairly consistent across all three definitions.
+
+There is another potential problem with using the first time a document reaches a given length. Someone could paste an entire AI-generated draft into the text box, decide they dislike it, delete it and start again.
+
+Under my original definition, that participant would already have reached the draft threshold.
+
+I therefore tried a stricter definition, requiring the document to remain at or above 90% of its final word count at every subsequent recorded snapshot. This changed the estimated threshold time for 11 of the 88 participants.
+
+Under this definition, participants offered ChatGPT still reached the threshold an estimated 3.2 minutes earlier (95% CI, 1.4 to 5.1 minutes earlier).
+
+**How much recorded activity is enough?**
+
+I also varied the activity threshold, counting one-minute intervals with more than 0, 3 or 10 recorded word modifications.
+
+Combining these with the three original word-count thresholds gives nine different specifications. Across all nine, the estimated increase ranged from 0.1 to 1.0 qualifying intervals per participant. All corresponding 95% confidence intervals included zero.
+
+**Estimation and data limitations.**
+
+I used the same regression adjustment strategy as in Section 2, controlling for the corresponding first-task measure, occupation and prompt order, with HC3 standard errors.
+
+I developed these measures after examining the original survey results. I therefore treat this analysis as exploratory and report individual 95% confidence intervals without adjusting for multiple comparisons.
+
+Some submitted texts appear truncated in the replication files. I used the larger of the submitted word count and the last recorded word count as the final document length. The last available snapshot also typically precedes the end of the task by approximately one minute.
+
+**What these checks establish.**
+
+Changing the thresholds gives broadly similar results. However, even if every reasonable definition produced exactly the same estimates, we would still face the question of whether recorded text modifications adequately capture the activity we call editing.
+:::
+
+## 6. Limitations and robustness
+
+There are a few limitations that, sadly, we simply cannot find a simple solution to with the data at hand. That is how it works with statistics. We have limited observations to try to describe the infinite world.
+
+**Who remained in the experiment?**
+
+The original study reported that 11% of participants in the ChatGPT group dropped out, compared with 6% in the control group. We also excluded some participants because of missing survey responses or incomplete writing records.
+
+Suppose, for example, that participants who struggled to use ChatGPT were more likely to leave the experiment. Those who remained might then disproportionately represent people who were comfortable working with the tool.Random assignment helps ensure that the two groups are initially comparable. Whether they remain comparable after participants drop out is a separate question.
+
+**What can we actually measure?**
+
+As the writing records illustrate, observable text modifications capture only part of the writing process. Neither the survey nor the logs directly measure the cognitive effort involved in reviewing and improving a draft.
+
+**How much confidence should we place in the log analysis?**
+
+I developed the log-based measures after examining our original survey findings. The fixed-time comparison also contains only 88 participants, which limits our ability to detect smaller effects.
+
+I therefore view this part of the project as an exploratory investigation. In particular, the absence of a statistically significant increase in recorded writing activity does not rule out a meaningful increase in actual editing.
+
+**Would we see the same patterns today?**
+
+The experiment took place in early 2023, when participants were using GPT-3.5 (as opposed to Lord 6.3 Astra) to complete relatively short, occupational writing tasks.
+
+Writing a research paper over several weeks for example, with a more recent AI system could involve very different working habits. The findings are most directly applicable to the kinds of tasks and working conditions studied here.
+
+::: {.callout-note collapse="true"}
+## How robust are the original survey findings?
+
+In our original group project, we examined 19 specifications, including the main analysis, to investigate how sensitive our findings were to different analytical decisions.
+
+These included changes to the baseline covariates, statistical inference procedures, sample restrictions and weighting schemes.
+
+Across all 19 specifications, all nine estimated effects on writing-time shares retained their original directions. Five remained statistically significant throughout, even after adjusting for multiple testing.
+
+| Outcome | Linear | Convex | Fixed time |
+|:--|:--:|:--:|:--:|
+| Drafting share | ↓ | ↓ | ↓ |
+| Editing share | ↑ | ↑* | ↑ |
+
+: Direction of estimated assignment effects across all 19 specifications. The asterisk indicates that the estimated increase in editing share under convex pay was not statistically significant in every specification. {#tbl-robustness}
+
+The reduction in drafting share was particularly consistent. Evidence for an increase in editing share was somewhat more sensitive to our analytical choices under convex pay.
+
+One limitation of these checks is that all 19 specifications rely on the same self-reported measurements. Even if every specification produced identical estimates, we would still need to consider how participants interpreted the writing categories in the first place.
+:::
+
+## 7. Data, code and credits {#code}
+
+**Data.** This analysis uses the replication materials for @noyzhang2023, available through the [Open Science Framework](https://osf.io/xd7qw/). The original survey analysis used a participant-level dataset provided for STAT 24630 at the University of Chicago. The subsequent analysis draws on the minute-level writing records in the authors' replication files.
+
+**Code.** The analysis uses SQL to construct task-level measures from minute-by-minute records, R for estimation and inference, and Python for visualization. The code is available on request.
+
+**Original project.** This analysis builds on a group project completed with Robert Chen, Katherine Chen and Richard Yin for STAT 24630 (Causal Inference) at the University of Chicago.
+
+**My contribution.** I developed the analytical framework for examining writing time shares alongside absolute durations and helped design the inference procedure. Robert led the linear regression causal estimand modeling, and we jointly developed the initial analysis code. I also prepared the main figures and tables, wrote parts of the findings, limitations and conclusion, and worked with Robert on the final revision.
+
+**Independent extension.** In my individual reflection on the project, I identified the interpretation of self-reported writing activities as a particularly fragile assumption. After the course, I revisited the original replication data to investigate this concern using minute-by-minute writing records.
+
+
+**AI assistance.** AI tools assisted with the original group's analysis code. For the subsequent extension, I used AI assistance to generate part of the R code, and produce visualizations.
+
+[^group]: A joint project with Robert Chen, Katherine Chen and Richard Yin. Special thanks to Robert Chen, who led the regression modeling of our causal estimand, built the initial analysis code with me and worked with me on the final revision of the report.
+
+[^t-iv]: The standard IV identification assumptions include:
+
+    1\. Random assignment: Assignment is independent of potential outcomes and potential treatment uptake.
+
+    2\. Relevance: Assignment affects the probability of treatment uptake.
+
+    3\. Monotonicity: Assignment does not discourage anyone who would otherwise have used ChatGPT from using it.
+
+    4\. Exclusion restriction: Assignment affects outcomes only through treatment uptake.
+
+    5\. SUTVA: Treatments are well defined and participants do not interfere with one another.
+
+[^t-noncomp]: When people do not do what their assigned group was meant to do. Here, some participants offered ChatGPT never used it, and some controls used it anyway.
+
+[^t-itt]: The effect of being offered something, whether or not people actually use it. Everyone is compared by the group they were randomly assigned to, so a participant offered ChatGPT who never opened it still counts as "offered".
+
+[^t-ivar]: Something that changes whether people take a treatment but affects the outcome in no other way. Here, the random offer of ChatGPT pushes people toward using it, and the method uses that push to estimate the effect of actually using it.
+
+[^t-cace]: The effect of actually using ChatGPT, among "compliers": people who would use it if offered and would not use it otherwise. It says nothing about people who would use it either way, or never.
+
+[^t-excl]: The assumption that the offer changes writing only by changing whether people use ChatGPT. It fails if anything else that came with the offer, such as the guidance on what ChatGPT can do, changed how people wrote.
+
+[^t-order]: Each participant wrote two tasks, and which of the two writing prompts came first was decided at random. Adjusting for it removes any difference that comes from one prompt being easier than the other.
+
+[^t-ols]: The standard way to fit a regression line: it chooses the line that makes the squared distances between the data points and the line as small as possible. With a single yes-or-no variable, the fitted difference is simply the gap between the two groups' averages.
+
+[^t-pp]: The difference between two percentages. Going from 20% to 30% is a rise of 10 percentage points, which is a 50% increase.
+
+[^t-hc3]: Standard errors that do not assume every participant's outcome is equally variable. The HC3 version also accounts for how strongly each observation pulls on the fitted regression, which makes it more cautious in samples of a few hundred people like this one.
+
+[^t-bonferroni]: A correction for testing many effects at once. Each test is held to a stricter standard: with 18 effects, each interval is built at the $1 - 0.05/18$ level instead of $0.95$. This keeps the chance that any of the 18 intervals misses its true value at roughly 5% or below.
+
+[^t-ftest]: A test of several hypotheses at once. Here it asks whether the effect of the ChatGPT intervention is the same in all three incentive conditions, testing the differences between them jointly rather than one pair at a time. "Robust" means it uses the same HC3 standard errors as the individual estimates.
+
+## References
+
+::: {#refs}
+:::
