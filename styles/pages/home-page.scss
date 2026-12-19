@@ -416,6 +416,58 @@ $photo-shade-layer: radial-gradient(120% 55% at 100% 100%,
   }
 }
 
+// ── Home: the projects, the last row fading ─────────────────
+// Home shows the first projects in their listing order, at most four
+// (index.qmd, max-items). The last row fades into the page, its cards still
+// links, and the way to all of them sits over the fade:
+//   - one column (phones; the desktop's side-by-side cards): two full cards,
+//     the third fading;
+//   - two columns (600–1159): a full row, then two fading (with three
+//     projects, one fading card and an empty slot; the grid is kept).
+// The fade is a mask on the card, to transparent, not a layer over it.
+// Everything is inside .home-projects, so the Projects page is untouched.
+$home-fade-cut: 220px;   // a side-by-side card (from 1160) cut at about half its height
+// Half gone a quarter of the way down, gone by four fifths, so the link
+// below sits on the page's own ground.
+@mixin home-fade {
+  -webkit-mask-image: linear-gradient(to bottom, black, 25%, transparent 80%);
+  mask-image: linear-gradient(to bottom, black, 25%, transparent 80%);
+}
+.home-projects .list.grid > [data-index]:nth-child(3) { @include home-fade; }
+.home-projects .list.grid > [data-index]:nth-child(n + 4) { display: none; }
+@include from($bp-desktop) {
+  .home-projects .list.grid > [data-index]:nth-child(3) { max-height: $home-fade-cut; overflow: hidden; }
+}
+// Below 1160 a card stacks, its cover on top: a fading card shows its cover,
+// about half the card; the rest stays in the page for screen readers, in a
+// row of no height.
+@include below($bp-desktop) {
+  .home-projects .list.grid > [data-index]:nth-child(n + 3) .quarto-grid-item { grid-template-rows: auto 0; }
+}
+@include between($bp-phone, $bp-desktop) {
+  .home-projects .list.grid > [data-index]:nth-child(n + 4) { display: block; @include home-fade; }
+}
+// The way to all the projects, in the photo strip's link style (terracotta:
+// it takes you somewhere), pulled up over the fading row to where it has
+// faded out, about three quarters down. A stacked cover is its column's
+// width over 1.32, and a percentage margin is a share of the width, so the
+// pull follows it.
+.home-projects__more {
+  position: relative;
+  z-index: 2;
+  margin-top: calc(-.3 * #{$home-fade-cut});
+  text-align: center;
+  font-size: $text-meta;
+  font-weight: 600;
+  p { margin: 0; }
+}
+@include between($bp-phone, $bp-desktop) {
+  .home-projects__more { margin-top: calc(-.3 * (100% - #{$space-24}) / 2 / 1.32); }
+}
+@include below($bp-phone) {
+  .home-projects__more { margin-top: calc(-.3 * 100% / 1.32); }
+}
+
 // ── Home: photo strip ────────────────────────────────────────
 // The first six photographs in photos.yml, written into _photo-strip.qmd by
 // tools/build_photos.py. Nothing is cropped at any width: each item grows in
