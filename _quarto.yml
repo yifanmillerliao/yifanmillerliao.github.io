@@ -35,6 +35,11 @@ project:
     # Loaded by a script when the marks' dialog opens, so no page names it
     # and Quarto would not copy it on its own.
     - "assets/img/egg/chicken.webp"
+    # The tab icon, linked from assets/html/favicon.html; listed so it is
+    # always copied, whatever links it.
+    - "favicon.svg"
+    - "favicon.ico"
+    - "apple-touch-icon.png"
 
 website:
   title: "Miller Liao"
@@ -157,12 +162,18 @@ format:
         - styles/quarto-overrides.scss
         - styles/tokens-dark.scss
     respect-user-color-scheme: true
+    # The tab title, "page · Miller Liao" (one line changed in Quarto's own
+    # partial; re-check it after a Quarto upgrade).
+    template-partials:
+      - assets/partials/metadata.html
     toc: true
     code-fold: true
     include-in-header:
       - assets/html/fonts.html
       # The scheme declared to the browser, before the page is drawn.
       - assets/html/scheme-head.html
+      # The tab icon (favicon.svg, favicon.ico, apple-touch-icon.png).
+      - assets/html/favicon.html
     # The four marks, once, for the navbar and the About page to use by reference.
     include-before-body: assets/html/marks.html
     # One script per feature, each removable on its own.

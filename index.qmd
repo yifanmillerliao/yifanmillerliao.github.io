@@ -1,5 +1,5 @@
 ---
-pagetitle: "Miller Liao — Statistics & Physics, University of Chicago"
+pagetitle: "Miller Liao"
 page-layout: full
 toc: false
 listing:

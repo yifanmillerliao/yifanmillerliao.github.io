@@ -1,6 +1,6 @@
 ---
 title: "Photography"
-pagetitle: "Photography — Miller Liao"
+pagetitle: "Photography"
 page-layout: full
 toc: false
 body-classes: page-photos

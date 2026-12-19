@@ -1,5 +1,5 @@
 ---
-pagetitle: "Projects — Miller Liao"
+pagetitle: "Projects"
 page-layout: full
 toc: false
 format:
