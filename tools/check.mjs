@@ -536,13 +536,19 @@ function probePoints(list) {
   });
 }
 const probesFor = (page, on) => PROBES.filter((p) => p.page === page && (p.on || 'page') === on);
-// The mean of the 5×5 patch at a probe's point, if this capture holds it.
+// The mean of the 5×5 patch at a probe's point, if this capture holds it. A
+// point within 2px of a screen's edge is read from the part of the patch the
+// screen holds (at least 15 of its 25 pixels), or a point on the line between
+// two screens would be read by neither.
 function readProbe(pt, N, top, left) {
   const x = pt.x - left, y = pt.y - top;
-  if (x < 2 || y < 2 || x > N.w - 3 || y > N.h - 3) return null;
-  const sum = [0, 0, 0];
-  for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const k = ((y + j) * N.w + x + i) * 4; sum[0] += N.data[k]; sum[1] += N.data[k + 1]; sum[2] += N.data[k + 2]; }
-  return sum.map((v) => Math.round(v / 25));
+  if (x < 0 || y < 0 || x >= N.w || y >= N.h) return null;
+  const sum = [0, 0, 0]; let n = 0;
+  for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) {
+    const yy = y + j, xx = x + i; if (yy < 0 || yy >= N.h || xx < 0 || xx >= N.w) continue;
+    const k = (yy * N.w + xx) * 4; sum[0] += N.data[k]; sum[1] += N.data[k + 1]; sum[2] += N.data[k + 2]; n++;
+  }
+  return n >= 15 ? sum.map((v) => Math.round(v / n)) : null;
 }
 
 // ── states ─────────────────────────────────────────────────────
@@ -570,7 +576,7 @@ const ICON = (sel) => ['icon', sel, 'visibility: hidden'];
 const STATES = [
   { page: 'index', name: 'mark', sel: '.brand-mark', states: ['base', 'hover', 'focus'], graphics: [['box', null, 'border-color: transparent'], ICON('svg')] },
   { page: 'index', name: 'marks', sel: '.brand-marks', states: ['lit'], graphics: [['lit box', '.brand-mark', 'background-color: transparent; border-color: transparent'], ['lit drawing', '.brand-mark svg', 'visibility: hidden']] },
-  { page: 'index', name: 'search', sel: '#quarto-search .aa-DetachedSearchButton', states: ['base', 'hover', 'focus'], graphics: [ICON('svg')] },
+  { page: 'index', name: 'search', sel: '#quarto-search .aa-DetachedSearchButton', states: ['base', 'hover', 'focus'], graphics: [ICON('.aa-DetachedSearchButtonIcon')] },   // drawn by a mask on the icon's box (quarto-overrides.scss)
   { page: 'index', name: 'menu-button', sel: '.navbar-toggler', states: ['base', 'focus'], graphics: [ICON('.navbar-toggler-icon')] },
   { page: 'index', name: 'switch', sel: '.quarto-navbar-tools .scheme-toggle', states: ['base', 'hover', 'focus'], graphics: [ICON('svg')] },
   { page: 'index', name: 'button', sel: '.cta:not(.cta--quiet)', states: ['base', 'hover', 'focus'] },
