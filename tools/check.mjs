@@ -42,7 +42,8 @@
 // the same site give the same pixels. An article's Contents button (fixed at
 // the bottom right on phones) would sit over different text in every screen
 // of a page capture, so it is hidden there, and captured as a part instead,
-// with its sheet as an overlay.
+// just past the title block where it first shows, with its sheet as an
+// overlay; that it is hidden above that point is tested on its own.
 
 import { spawn, execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -639,7 +640,19 @@ const RESET = `(async () => {
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 })()`;
 const settle = (ms) => `new Promise((r) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(r)), ${ms}))`;
-const SHOW_PILL = `(() => { const s = document.getElementById('__pill'); if (s) s.remove(); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); })()`;
+// The Contents button shows once the title block, down to its author and date
+// row, is off the top of the screen: the page is scrolled to just past that
+// row, and the button captured there, where a reader first meets it.
+const PAST_TITLE = `(async () => {
+  const m = document.querySelector('#title-block-header .quarto-title-meta') || document.getElementById('title-block-header');
+  window.scrollTo({ top: m ? Math.ceil(m.getBoundingClientRect().bottom + scrollY) + 1 : 0, behavior: 'instant' });
+  const p = document.querySelector('.contents-pill');
+  for (let i = 0; i < 40 && p && getComputedStyle(p).visibility === 'hidden'; i++) await new Promise((r) => setTimeout(r, 25));
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+})()`;
+const SHOW_PILL = `(async () => { const s = document.getElementById('__pill'); if (s) s.remove(); await ${PAST_TITLE}; })()`;
+// The sheet is opened by script at the top of the page, where the button
+// itself is hidden: the sheet covers the foot of the screen either way.
 const OPEN = {
   contents: `(async () => { const s = document.getElementById('__pill'); if (s) s.remove();
     const p = document.querySelector('.contents-pill'); if (!p || !p.offsetWidth) return false; p.click();
@@ -956,6 +969,33 @@ async function main() {
     expect('device turns dark: followed', await b.evaluate(look), { dark: true, stored: null, label: 'Light mode' });
     await b.evaluate('localStorage.clear()');
   }
+  // The Contents button on a phone (assets/html/contents-sheet.html), which a
+  // capture cannot show hidden: at the top of an article it is hidden and out
+  // of the tab order, past the title block it shows, back at the top it goes
+  // again; and it fades, unless the reader has asked for less motion.
+  const pillTest = [], pillRan = Boolean(statePages(ARTICLE)) && viewports.some(([w]) => w < 768);
+  if (pillRan) {
+    current = 'the Contents button';
+    await b.s('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
+    await b.setScheme('light');
+    await b.navigate(`${BASE}/${statePages(ARTICLE)}`);
+    const look = `(async () => { await new Promise((r) => setTimeout(r, 400));
+      const p = document.querySelector('.contents-pill'); if (!p) return { exists: false };
+      const s = getComputedStyle(p); p.focus(); const focusable = document.activeElement === p; p.blur();
+      return { exists: true, shown: s.visibility === 'visible' && s.opacity === '1', focusable, fade: s.transitionDuration }; })()`;
+    const expect = (what, got, want) => { if (Object.keys(want).some((k) => got[k] !== want[k])) pillTest.push(`${what}: ${JSON.stringify(got)}`); };
+    expect('at the top', await b.evaluate(look), { exists: true, shown: false, focusable: false });
+    await b.evaluate(PAST_TITLE);
+    const past = await b.evaluate(look);
+    expect('past the title block', past, { shown: true, focusable: true });
+    if (past.fade === '0s') pillTest.push('no fade without reduced motion');
+    await b.evaluate(`window.scrollTo({ top: 0, behavior: 'instant' })`);
+    expect('back at the top', await b.evaluate(look), { shown: false, focusable: false });
+    await b.s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
+    const still = await b.evaluate(`getComputedStyle(document.querySelector('.contents-pill')).transitionDuration`);
+    if (still !== '0s') pillTest.push(`with reduced motion it still fades (${still})`);
+    await b.setScheme('light');
+  }
   // The browser's side of the schemes, on the home page at 1280, in the four
   // cases: the device light or dark, with nothing saved or the other scheme
   // chosen. What the page declares (the color-scheme meta and :root) is the
@@ -1126,6 +1166,10 @@ async function main() {
     say(''); say(switchTest.length ? 'the light/dark switch' : 'the light/dark switch: flips, remembers, forgets a choice that matches the device, then follows the device');
     for (const f of switchTest) say(`  ${f}`);
   }
+  if (pillRan) {
+    say(''); say(pillTest.length ? 'the Contents button' : 'the Contents button: hidden at the top of an article and out of the tab order, shown past its title block, hidden again back at the top; fades, but not with reduced motion');
+    for (const f of pillTest) say(`  ${f}`);
+  }
   if (statePages('index')) {
     say(''); say(surfaces.length ? 'browser surfaces' : 'browser surfaces: in all four cases (device light or dark, nothing saved or the other chosen) the page declares the scheme it shows, theme-color is its ground, auto-dark changes nothing, and printing is light');
     for (const f of surfaces) say(`  ${f}`);
@@ -1147,7 +1191,7 @@ async function main() {
   fs.writeFileSync(path.join(RUN_DIR, 'report.txt'), report + '\n');
   fs.rmSync(FINAL_DIR, { recursive: true, force: true }); fs.renameSync(RUN_DIR, FINAL_DIR);
   console.log(report);
-  const failed = (!SAVE && (results.some((r) => r.diff) || newPages.length || gonePages.length || probeRows.length)) || clashCount || over.length || (!SAVE && (fresh.length || freshG.length)) || errors.length || fontWarnings.size || b.fonts.errors.length || !themeLists().ok || switchTest.length || surfaces.length;
+  const failed = (!SAVE && (results.some((r) => r.diff) || newPages.length || gonePages.length || probeRows.length)) || clashCount || over.length || (!SAVE && (fresh.length || freshG.length)) || errors.length || fontWarnings.size || b.fonts.errors.length || !themeLists().ok || switchTest.length || pillTest.length || surfaces.length;
   process.exit(failed ? 1 : 0);
 }
 

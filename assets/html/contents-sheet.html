@@ -3,7 +3,8 @@
  * The contents on a phone. Below 768px Quarto hides the margin column, and the
  * article's contents (#TOC) with it. On a page that has contents, a pill at
  * the bottom right opens them as a sheet from the foot of the screen
- * (styles/components/contents-sheet.scss).
+ * (styles/components/contents-sheet.scss). The pill shows once the reader is
+ * past the title block.
  *
  * The pill's label is the contents' own title, and the entries are the margin
  * contents' own links, copied each time the sheet opens, with the current
@@ -108,6 +109,19 @@
   var wide = window.matchMedia("(min-width: 768px)");
   var onWide = function (event) { if (event.matches && sheet.open) sheet.close(); };
   if (wide.addEventListener) wide.addEventListener("change", onWide);
+
+  // At the top of the article the pill would sit over its opening lines, so
+  // it waits until the title block, down to the author and date row, has
+  // gone off the top of the screen, and goes again when that row comes back.
+  // Hidden, it is out of the tab order too.
+  var block = document.querySelector("#title-block-header .quarto-title-meta") || document.getElementById("title-block-header");
+  if (block && typeof IntersectionObserver === "function") {
+    pill.classList.add("contents-pill--away");
+    new IntersectionObserver(function (entries) {
+      var seen = entries[entries.length - 1];
+      pill.classList.toggle("contents-pill--away", seen.boundingClientRect.bottom > 0);
+    }).observe(block);
+  }
 
   document.body.appendChild(pill);
   document.body.appendChild(sheet);

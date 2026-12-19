@@ -92,7 +92,8 @@
   > :last-child { margin-left: auto; white-space: nowrap; }
 }
 
-// Three columns from 861, two below (photo-grid.html deals them).
+// Three columns from 861, two from 600, and on a phone one, each photograph
+// the width of the page (photo-grid.html deals them).
 @include below($bp-narrow) { .photo-grid { gap: $space-22; } .photo-col { gap: $space-48; } }
 @include below($bp-phone) { .photo-col { gap: $space-40; } }
 

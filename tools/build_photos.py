@@ -148,6 +148,13 @@ def esc(s):
     return (str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
             .replace('"', "&quot;"))
 
+# How wide a grid photograph is drawn, for srcset: a third of the page from
+# 861, half from 600. On a phone it is the page's width, about 350px, which at
+# 3x would ask for 1050 pixels and fetch every 2000px copy. The grid says
+# 266px there instead (800 / 3), less than the photograph's real width, so a
+# phone takes the 800px copy, about 2.3x at 350px, which is sharp enough.
+GRID_SIZES = "(min-width: 861px) 32vw, (min-width: 600px) 48vw, 266px"
+
 def write_partial(items):
     rows = []
     for it in items:
@@ -173,7 +180,7 @@ f'''<figure class="photo-item" id="{esc(it["id"])}">
   <a class="lightbox photo-item__link" href="{esc(it["full"])}" data-gallery="photos"
      data-desc-position="{pos}" data-glightbox="{esc("; ".join(gl))}">
     <img src="{esc(it["image"])}" srcset="{esc(it["image"])} {GRID_W}w, {esc(it["full"])} {FULL_W}w"
-         sizes="(min-width: 861px) 32vw, 48vw"
+         sizes="{GRID_SIZES}"
          width="{w}" height="{h}" style="aspect-ratio: {ratio}" loading="lazy" decoding="async"
          alt="{esc(it.get("alt",""))}">
   </a>

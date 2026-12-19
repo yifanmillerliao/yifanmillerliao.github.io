@@ -52,12 +52,10 @@
   .page-layout-full > main.content.column-page { grid-column: screen-start / screen-end; }
 }
 
-// On a phone, 20px between an article's tags and its description box
+// 20px between an article's tags and its description box
 // (components/article-header.scss). Quarto's own rule for it has this
 // selector and sets the margin to 0.
-@include below($bp-phone) {
-  #title-block-header.quarto-title-block.default .description { margin-top: $space-20; }
-}
+#title-block-header.quarto-title-block.default .description { margin-top: $space-20; }
 
 // A stacked project card's cover follows the card's width at its own shape
 // (components/cards.scss). Quarto writes the listing's image-height onto the

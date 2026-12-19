@@ -10,12 +10,16 @@
  * reorders the collection.
  *
  * Column count follows the site's tiers (styles/tokens.scss): three from
- * 861, two below, phones included. The figures are re-dealt on resize only
- * when the count actually changes.
+ * 861, two from 600, one on a phone. The widths are asked of matchMedia, as
+ * the stylesheet's breakpoints are: on a phone, window.innerWidth can still
+ * give the browser's wide default when this first runs, which dealt the
+ * desktop's three columns. The figures are re-dealt when the tier changes.
  */
 (function () {
+  var three = window.matchMedia("(min-width: 861px)");
+  var two = window.matchMedia("(min-width: 600px)");
   function columnCount() {
-    return window.innerWidth >= 861 ? 3 : 2;
+    return three.matches ? 3 : two.matches ? 2 : 1;
   }
 
   function layout(grid, items) {
@@ -65,10 +69,10 @@
     if (!items.length) return;
     layout(grid, items);
     revealHash();
-    var t;
-    window.addEventListener("resize", function () {
-      clearTimeout(t);
-      t = setTimeout(function () { layout(grid, items); }, 120);
+    var relayout = function () { layout(grid, items); };
+    [three, two].forEach(function (query) {
+      if (query.addEventListener) query.addEventListener("change", relayout);
+      else if (query.addListener) query.addListener(relayout);
     });
   }
 
