@@ -360,10 +360,15 @@ const PREP = `(async () => {
   if (window.MathJax && MathJax.startup && MathJax.startup.promise) {
     try { await MathJax.startup.promise; await document.fonts.ready; MathJax.startup.document.rerender(MathJax._.core.MathItem.STATE.METRICS); } catch (e) {}
   }
-  await Promise.all([...document.images].map((i) => (i.complete ? Promise.resolve() : new Promise((r) => { i.onload = i.onerror = r; })).then(() => i.decode ? i.decode().catch(() => {}) : 0)));
+  // Every image loaded; not decoded by script. An img.decode() puts a decode
+  // into Chrome's cache at a moment that depends on the machine's load, and
+  // the screen came out drawn from it or from raster's own decode (a
+  // photograph by up to 27 levels). Raster decodes what it draws in any case
+  // (--disable-checker-imaging), so loaded is enough, and the same each time.
+  await Promise.all([...document.images].map((i) => (i.complete ? Promise.resolve() : new Promise((r) => { i.onload = i.onerror = r; }))));
   const urls = new Set();
   for (const el of document.querySelectorAll('*')) { const bi = getComputedStyle(el).backgroundImage; if (bi && bi !== 'none') for (const m of bi.matchAll(/url\\("?([^")]+)"?\\)/g)) if (!m[1].startsWith('data:')) urls.add(m[1]); }
-  await Promise.all([...urls].map((u) => new Promise((r) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(r); i.onerror = r; i.src = u; })));
+  await Promise.all([...urls].map((u) => new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = u; })));
   // Everything is decoded now: paint the page afresh, so nothing of the first
   // paint (drawn while images were still arriving) is left on the screen.
   document.body.style.display = 'none'; document.body.offsetHeight; document.body.style.display = '';
@@ -761,11 +766,11 @@ const OPEN = {
     await ${settle(150)}; return true; })()`,
   egg: `(async () => { for (const m of document.querySelectorAll('.brand-mark')) m.click();
     for (let i = 0; i < 100 && !document.querySelector('dialog.egg[open]'); i++) await new Promise((r) => setTimeout(r, 50));
-    const img = document.querySelector('dialog.egg img'); if (img) { if (!img.complete) await new Promise((r) => { img.onload = img.onerror = r; }); if (img.decode) await img.decode().catch(() => {}); }
+    const img = document.querySelector('dialog.egg img'); if (img && !img.complete) await new Promise((r) => { img.onload = img.onerror = r; });
     await ${settle(300)}; return Boolean(document.querySelector('dialog.egg[open]')); })()`,
   lightbox: (sel) => `(async () => { const a = document.querySelector(${JSON.stringify(sel)}); if (!a) return false; a.click();
     let img = null; for (let i = 0; i < 100 && !(img = document.querySelector('.glightbox-container .gslide.current img')); i++) await new Promise((r) => setTimeout(r, 50));
-    if (img) { if (!img.complete) await new Promise((r) => { img.onload = img.onerror = r; }); if (img.decode) await img.decode().catch(() => {}); }
+    if (img && !img.complete) await new Promise((r) => { img.onload = img.onerror = r; });
     await ${settle(400)}; return Boolean(img); })()`,
   search: `(async () => { const btn = document.querySelector('#quarto-search .aa-DetachedSearchButton'); if (!btn) return false; btn.click();
     let input = null; for (let i = 0; i < 60 && !(input = document.querySelector('.aa-DetachedOverlay input.aa-Input')); i++) await new Promise((r) => setTimeout(r, 50));
@@ -874,7 +879,7 @@ async function runUnit(t, u) {
       await t.navigate(`${E.BASE}/${rel}`); await t.evaluate(PREP);
       await t.evaluate(`(async () => { for (const m of document.querySelectorAll('.brand-mark')) m.click();
         for (let i = 0; i < 100 && !document.querySelector('dialog.egg[open]'); i++) await new Promise((r) => setTimeout(r, 50));
-        const img = document.querySelector('dialog.egg img'); if (img) { if (!img.complete) await new Promise((r) => { img.onload = img.onerror = r; }); if (img.decode) await img.decode().catch(() => {}); }
+        const img = document.querySelector('dialog.egg img'); if (img && !img.complete) await new Promise((r) => { img.onload = img.onerror = r; });
         await new Promise((r) => setTimeout(r, 300)); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); })()`);
       const egg = await t.evaluate(`(${collect})('dialog.egg', ${partsJSON})`);
       egg.probes = await t.evaluate(`(${probePoints})(${JSON.stringify(probesFor('index', 'egg'))})`);
