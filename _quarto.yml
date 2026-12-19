@@ -18,6 +18,10 @@ project:
   # description are dropped (tools/tidy_share_tags.py).
   post-render:
     - tools/tidy_share_tags.py
+    # Lighter pages: MathJax only where there is math, the card covers as
+    # WebP, and an article's images sized and loaded lazily below the first
+    # (tools/page_weight.py).
+    - tools/page_weight.py
   render:
     - "*.qmd"
     - "projects/**/*.qmd"
