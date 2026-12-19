@@ -49,8 +49,21 @@ local function credit(list)
          '<span class="split__half">' .. html(list[2]) .. '</span></span>'
 end
 
+-- The photograph the screen will draw, fetched ahead of the stylesheet that
+-- names it: the 1000px copy below 600px, the 2400px one from 600 (the split in
+-- styles/pages/home-page.scss, $bp-phone; the media below are what its
+-- below() and from() write). WebP only: a browser without it skips these and
+-- takes the JPEG from the stylesheet. The address is the copy the stylesheet
+-- loads: Quarto puts a stylesheet's images beside it, under
+-- site_libs/bootstrap/ (Quarto 1.9.38); any other would fetch it twice.
+local PRELOAD = table.concat({
+  '<link rel="preload" as="image" href="site_libs/bootstrap/assets/img/hero-forest-mobile.webp" type="image/webp" media="(max-width: 599.98px)">',
+  '<link rel="preload" as="image" href="site_libs/bootstrap/assets/img/hero-forest.webp" type="image/webp" media="(min-width: 600px)">',
+}, "\n")
+
 return {
   ["home-hero"] = function(args, kwargs, meta)
+    quarto.doc.include_text("in-header", PRELOAD)
     local h = meta.hero or {}
     local out = { '<header class="home-hero">', '  <div class="home-hero__copy">' }
     local function add(line) out[#out + 1] = line end

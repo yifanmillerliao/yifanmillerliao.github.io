@@ -142,6 +142,14 @@ $hero-tilt: .99452;   // sin 96°
 $hero-ramp-desktop: (.95 -238.29px, .80 -87.39px, .42 41.96px, .12 171.31px, 0 300.65px);
 $hero-ramp-narrow:  (.95 -28px, .86 8px, .55 70px, .22 140px, 0 220px);
 
+// The hero photograph: WebP where the browser reads it, the JPEG where not
+// (and the JPEG alone first, for a browser without image-set's type()). The
+// WebP copies are made from the JPEGs: tools/page_weight.py --hero. The home
+// page fetches the one its width uses ahead (shortcodes/home-hero.lua).
+$hero-photo-jpeg: url("assets/img/hero-forest.jpg");
+$hero-photo: image-set(url("assets/img/hero-forest.webp") type("image/webp"), url("assets/img/hero-forest.jpg") type("image/jpeg"));
+$hero-photo-mobile-jpeg: url("assets/img/hero-forest-mobile.jpg");
+$hero-photo-mobile: image-set(url("assets/img/hero-forest-mobile.webp") type("image/webp"), url("assets/img/hero-forest-mobile.jpg") type("image/jpeg"));
 @include from($bp-narrow) {
   .home-hero {
     // 34rem is about 60 characters a line; the percentage keeps the column
@@ -152,7 +160,8 @@ $hero-ramp-narrow:  (.95 -28px, .86 8px, .55 70px, .22 140px, 0 220px);
     border-radius: var(--r-media);
     overflow: hidden;
     background-color: $panel;   // holds the text legible before the photo loads
-    background-image: url("assets/img/hero-forest.jpg");
+    background-image: $hero-photo-jpeg;
+    background-image: $hero-photo;
     background-repeat: no-repeat;
     background-position: 0% top;
     background-size: cover;
@@ -291,7 +300,8 @@ $photo-shade-layer: radial-gradient(120% 55% at 100% 100%,
     border: 1px solid var(--line);
     border-radius: var(--r-media);
     background-color: $photo-lift;   // the name stays legible before the photo loads
-    background-image: url("assets/img/hero-forest-mobile.jpg");
+    background-image: $hero-photo-mobile-jpeg;
+    background-image: $hero-photo-mobile;
     background-repeat: no-repeat;
   }
   .home-hero__photo::before {
@@ -372,7 +382,8 @@ $photo-shade-layer: radial-gradient(120% 55% at 100% 100%,
   .home-hero__photo {
     height: min(100cqi * 9 / 16, 45vh);
     height: min(100cqi * 9 / 16, 45svh);
-    background-image: url("assets/img/hero-forest.jpg");
+    background-image: $hero-photo-jpeg;
+    background-image: $hero-photo;
     background-size: 110% auto;
     background-position: 0% 60%;
   }
@@ -385,7 +396,7 @@ $photo-shade-layer: radial-gradient(120% 55% at 100% 100%,
 // none.
 @if $scheme == dark {
   @include from($bp-narrow) {
-    .home-hero { background-image: $hero-dim, url("assets/img/hero-forest.jpg"); }
+    .home-hero { background-image: $hero-dim, $hero-photo-jpeg; background-image: $hero-dim, $hero-photo; }
   }
   @include below($bp-narrow) {
     .home-hero__photo::before { background-image: $photo-lift-layer, $photo-shade-layer, $hero-dim; }
