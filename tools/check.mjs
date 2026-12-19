@@ -51,10 +51,11 @@
 // own and take the next unit as they finish one, longest first. Every unit
 // gets a fresh browser context, so what it draws does not depend on what was
 // drawn before it, and the results are put back in the order of the list:
-// the report and the captures are the same whatever the number of workers.
-// (The one exception is Chrome's own: under load, the anti-aliased corner of
-// a rounded photograph can come out one level apart, under the two levels the
-// comparison counts, so no report changes.)
+// the report and the captures are the same whatever the number of workers
+// (one worker and eight gave byte-identical captures, all 3,012). What made
+// that so, besides the fresh contexts: no img.decode() in PREP, one raster
+// thread, and a repaint once the page has settled and after each scroll
+// (see PREP, launchChrome and captureShots).
 //
 // The three commands (see tools/check): --quick while working, the full check
 // once the work is done, --baseline to approve it. A run records what it
