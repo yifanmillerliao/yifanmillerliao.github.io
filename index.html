@@ -46,9 +46,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-7dc211f2be606d896bd4599afe09d78f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-544f5f9e500817df39987ac4a3595b21.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-81ee3dc2d51979b2b97e82aad9cb1bda.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-544f5f9e500817df39987ac4a3595b21.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-311682423382ee5588155e69f71ce9f2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-da4a56335f8ce0a202221ce1953835f5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-311682423382ee5588155e69f71ce9f2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -105,9 +105,9 @@ ul.task-list li input[type="checkbox"] {
     }
   })
   </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;family=Spectral:wght@600&amp;family=Spectral+SC:wght@400&amp;display=swap" rel="stylesheet">
+<!-- The three faces, from the site itself (assets/fonts/: Google Fonts' files and stylesheet, addresses made local). Only the body face's regular latin file is fetched ahead; the rest load as a page needs them. -->
+<link rel="preload" href="./assets/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin="">
+<link rel="stylesheet" href="./assets/fonts/fonts.css">
 <!-- The colour scheme the page shows, declared to the browser before the page
      is drawn: "only light" while light shows, so a browser that darkens pages
      itself leaves it alone; "only dark" while dark shows. It follows the visitor's
@@ -135,9 +135,9 @@ ul.task-list li input[type="checkbox"] {
 <link rel="icon" href="./favicon.ico" sizes="32x32">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="preload" as="image" href="site_libs/bootstrap/assets/img/hero-forest-mobile.webp" type="image/webp" media="(max-width: 599.98px)">
+<link rel="preload" as="image" href="site_libs/bootstrap/assets/img/hero-forest.webp" type="image/webp" media="(min-width: 600px)">
 
-  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
 
 <script type="text/javascript">
 const typesetMath = (el) => {
@@ -457,11 +457,11 @@ window.Quarto = {
 <div class="home-projects">
 <div id="listing-project-listing" class="quarto-listing quarto-listing-container-grid">
 <div class="list grid quarto-listing-cols-1">
-<div class="g-col-1" data-index="0" data-categories="T25saW5lJTIwQ2hlc3MlMkNTZWxlY3Rpb24lMjBCaWFzJTJDSW52ZXJzZSUyMFByb2JhYmlsaXR5JTIwV2VpZ2h0aW5n" data-listing-date-sort="1787720400000" data-listing-file-modified-sort="1797701229761" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="59" data-listing-word-count-sort="11752">
+<div class="g-col-1" data-index="0" data-categories="T25saW5lJTIwQ2hlc3MlMkNTZWxlY3Rpb24lMjBCaWFzJTJDSW52ZXJzZSUyMFByb2JhYmlsaXR5JTIwV2VpZ2h0aW5n" data-listing-date-sort="1787720400000" data-listing-file-modified-sort="1797720506765" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="59" data-listing-word-count-sort="11752">
 <a href="./projects/lichess-evaluation-selection/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <p class="card-img-top">
-<img loading="lazy" src="./projects/lichess-evaluation-selection/images/card_thumbnail.png" class="thumbnail-image card-img" style="height: 240px;" alt="A chessboard dissolving into an engine-evaluation chart: the line rises and falls across a game, with coloured dots marking blunders, mistakes, and strong moves">
+<img loading="lazy" src="./projects/lichess-evaluation-selection/images/card_thumbnail.webp" class="thumbnail-image card-img" style="height: 240px;" alt="A chessboard dissolving into an engine-evaluation chart: the line rises and falls across a game, with coloured dots marking blunders, mistakes, and strong moves">
 </p>
 <div class="card-body post-contents">
 <h5 class="no-anchor card-title listing-title">
@@ -485,11 +485,11 @@ A selection-bias audit of 14.3 million Lichess games
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="1" data-categories="Q2hhdEdQVCUyQ0NhdXNhbCUyMEluZmVyZW5jZSUyQ1JhbmRvbWl6ZWQlMjBFeHBlcmltZW50" data-listing-date-sort="1797660000000" data-listing-file-modified-sort="1797701229754" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="30" data-listing-word-count-sort="5811">
+<div class="g-col-1" data-index="1" data-categories="Q2hhdEdQVCUyQ0NhdXNhbCUyMEluZmVyZW5jZSUyQ1JhbmRvbWl6ZWQlMjBFeHBlcmltZW50" data-listing-date-sort="1797660000000" data-listing-file-modified-sort="1797720506756" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="30" data-listing-word-count-sort="5811">
 <a href="./projects/chatgpt-writing-time/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <p class="card-img-top">
-<img loading="lazy" src="./projects/chatgpt-writing-time/images/thumbnail.png" class="thumbnail-image card-img" style="height: 240px;" alt="The left half of a pixel-art computer with a draft on its screen, fading into a flow chart of reported writing time in the 15-minute condition: with ChatGPT, drafting falls from 59% to 34% and editing rises from 15% to 42%.">
+<img loading="lazy" src="./projects/chatgpt-writing-time/images/thumbnail.webp" class="thumbnail-image card-img" style="height: 240px;" alt="The left half of a pixel-art computer with a draft on its screen, fading into a flow chart of reported writing time in the 15-minute condition: with ChatGPT, drafting falls from 59% to 34% and editing rises from 15% to 42%.">
 </p>
 <div class="card-body post-contents">
 <h5 class="no-anchor card-title listing-title">
@@ -513,11 +513,11 @@ When AI saves time on drafting, where does that time go?
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="2" data-categories="R2Vub21pY3MlMkNQZXJtdXRhdGlvbiUyMFRlc3RzJTJDU3BhdGlhbCUyMERlcGVuZGVuY2U=" data-listing-date-sort="1791954000000" data-listing-file-modified-sort="1797701229757" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="11" data-listing-word-count-sort="2141">
+<div class="g-col-1" data-index="2" data-categories="R2Vub21pY3MlMkNQZXJtdXRhdGlvbiUyMFRlc3RzJTJDU3BhdGlhbCUyMERlcGVuZGVuY2U=" data-listing-date-sort="1791954000000" data-listing-file-modified-sort="1797720506759" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="11" data-listing-word-count-sort="2141">
 <a href="./projects/chr7-crispr-screen-reanalysis/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <p class="card-img-top">
-<img loading="lazy" src="./projects/chr7-crispr-screen-reanalysis/images/thumbnail.png" class="thumbnail-image card-img" style="height: 240px;" alt="Chromosome 7 drawn with its bands and its four commonly deleted regions marked, beside a correlogram of the residual gene scores in chromosome order, in which the neighbor correlation at lag 1 just clears the dashed significance bounds.">
+<img loading="lazy" src="./projects/chr7-crispr-screen-reanalysis/images/thumbnail.webp" class="thumbnail-image card-img" style="height: 240px;" alt="Chromosome 7 drawn with its bands and its four commonly deleted regions marked, beside a correlogram of the residual gene scores in chromosome order, in which the neighbor correlation at lag 1 just clears the dashed significance bounds.">
 </p>
 <div class="card-body post-contents">
 <h5 class="no-anchor card-title listing-title">
