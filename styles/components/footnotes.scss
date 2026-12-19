@@ -31,6 +31,10 @@
       margin-right: $space-8;
     }
     p { display: inline; }
+    // A note of several paragraphs keeps them apart: the first runs on from
+    // its number, the rest start on their own lines, spaced as in the hover
+    // card below.
+    p + p { display: block; margin: $space-11 0 0; }
   }
 }
 // A reference's URL is one unbroken word, wider than a phone's column (the
@@ -47,6 +51,9 @@
   box-shadow: var(--lift-2);
   font-size: $text-ui;
   line-height: 1.51;
+  // Quarto puts the popup beside its number, so a note whose number sits in
+  // italics would inherit them; the note itself is upright.
+  font-style: normal;
   .tippy-content { padding: $space-16 $space-20; }
   p { margin: 0; color: $sage-ink; }
   p + p { margin-top: $space-11; }
