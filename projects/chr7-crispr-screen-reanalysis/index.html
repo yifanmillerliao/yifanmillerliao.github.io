@@ -10,7 +10,7 @@
 <meta name="dcterms.date" content="2026-10-14">
 <meta name="description" content="I found that neighboring genes on chromosome 7 are mildly correlated, but the central finding of a 2022 CRISPR screen, that genes inside commonly deleted regions show stronger tumor-suppressor activity, still holds when this local correlation is taken into account.">
 
-<title>Rechecking a Chromosome 7 CRISPR Screen – Miller Liao</title>
+<title>Rechecking a Chromosome 7 CRISPR Screen · Miller Liao</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -66,9 +66,9 @@ div.csl-indent {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-7dc211f2be606d896bd4599afe09d78f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-f6d783122d498757f2c58f96f73e2643.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-3e8880705bfb8c60519f7c605f891131.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-f6d783122d498757f2c58f96f73e2643.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-544f5f9e500817df39987ac4a3595b21.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-81ee3dc2d51979b2b97e82aad9cb1bda.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-544f5f9e500817df39987ac4a3595b21.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -125,6 +125,10 @@ div.csl-indent {
   for (var i = 0; i < links.length; i++) links[i].media = "screen";
 })();
 </script>
+<!-- The tab icon: favicon.svg, with favicon.ico (16 and 32) where SVG icons are not read, and apple-touch-icon.png for a phone's home screen; all three at the site root. -->
+<link rel="icon" href="../../favicon.ico" sizes="32x32">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
@@ -156,6 +160,20 @@ window.Quarto = {
 };
 </script>
 
+<meta property="og:title" content="Rechecking a Chromosome 7 CRISPR Screen – Miller Liao">
+<meta property="og:description" content="I found that neighboring genes on chromosome 7 are mildly correlated, but the central finding of a 2022 CRISPR screen, that genes inside commonly deleted regions show stronger tumor-suppressor activity, still holds when this local correlation is taken into account.">
+<meta property="og:image" content="https://yifanmillerliao.github.io/projects/chr7-crispr-screen-reanalysis/images/thumbnail.png">
+<meta property="og:site_name" content="Miller Liao">
+<meta property="og:image:height" content="910">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:alt" content="Chromosome 7 drawn with its bands and its four commonly deleted regions marked, beside a correlogram of the residual gene scores in chromosome order, in which the neighbor correlation at lag 1 just clears the dashed significance bounds.">
+<meta name="twitter:title" content="Rechecking a Chromosome 7 CRISPR Screen – Miller Liao">
+<meta name="twitter:description" content="I found that neighboring genes on chromosome 7 are mildly correlated, but the central finding of a 2022 CRISPR screen, that genes inside commonly deleted regions show stronger tumor-suppressor activity, still holds when this local correlation is taken into account.">
+<meta name="twitter:image" content="https://yifanmillerliao.github.io/projects/chr7-crispr-screen-reanalysis/images/thumbnail.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image-height" content="910">
+<meta name="twitter:image-width" content="1200">
+<meta name="twitter:image:alt" content="Chromosome 7 drawn with its bands and its four commonly deleted regions marked, beside a correlogram of the residual gene scores in chromosome order, in which the neighbor correlation at lag 1 just clears the dashed significance bounds.">
 </head>
 
 <body class="nav-fixed figures-on-white quarto-light"><script id="quarto-html-before-body" type="application/javascript">
@@ -434,9 +452,8 @@ window.Quarto = {
 <p class="subtitle lead">Does the deleted-region enrichment hold when neighboring genes are not treated as independent?</p>
   <div class="quarto-categories">
     <div class="quarto-category">Genomics</div>
-    <div class="quarto-category">Spatial Dependence</div>
     <div class="quarto-category">Permutation Tests</div>
-    <div class="quarto-category">R</div>
+    <div class="quarto-category">Spatial Dependence</div>
   </div>
   </div>
 
@@ -471,6 +488,7 @@ window.Quarto = {
 </header>
 
 
+<div class="callout-legend" role="note"><span class="callout-legend__mark" role="img" aria-label="x-bar symbol"></span><p class="callout-legend__text">Boxes marked with this x̄ symbol go into technical detail for readers with a quantitative background. You can skip them; the article reads fine without them.</p></div>
 <p>Standard statistical tests often assume independent observations. But when genes sit along the same chromosome, that assumption may not hold. This reanalysis examines whether accounting for such dependence changes the evidence for tumor-suppressor enrichment in chromosome 7’s commonly deleted regions. It does not: the enrichment still holds under a test that keeps neighboring genes together.</p>
 <p><em>Data: the supplementary material of the <span class="citation" data-cites="baeten2022">Baeten et al. (<a href="#ref-baeten2022" role="doc-biblioref">2022</a>)</span> paper. Code: R script, <a href="#code">available on request</a>.</em></p>
 <section id="a-finding-worth-another-look" class="level2">
@@ -1088,6 +1106,50 @@ document.addEventListener("click", function (e) {
   document.body.classList.add("has-contents-pill");
 })();
 </script>
+<script>
+/*
+ * Table edges: a wide table on a narrow screen scrolls inside its own frame
+ * (styles/components/article-tables.scss). This marks the frame while there
+ * is more table to reach at its start or its end, so the frame shows a faint
+ * shadow on that side, and gives the shadow the body rows' place, so it never
+ * lies under the headings. A table that fits gets no shadow. Without this
+ * script the tables still scroll, only unshadowed.
+ */
+(function () {
+  function edges(box) {
+    var table = box.querySelector("table"), body = table && table.tBodies[0];
+    if (body) {
+      var frame = box.getBoundingClientRect(), rows = body.getBoundingClientRect();
+      box.style.setProperty("--table-body-top", (rows.top - frame.top) + "px");
+      box.style.setProperty("--table-body-height", rows.height + "px");
+    }
+    var reach = box.scrollWidth - box.clientWidth;
+    box.classList.toggle("table-more-start", reach > 1 && box.scrollLeft > 1);
+    box.classList.toggle("table-more-end", reach > 1 && box.scrollLeft < reach - 1);
+  }
+
+  function init() {
+    var boxes = document.querySelectorAll("figure.quarto-float-tbl > div[aria-describedby]");
+    Array.prototype.forEach.call(boxes, function (box) {
+      edges(box);
+      box.addEventListener("scroll", function () { edges(box); }, { passive: true });
+      // A width change (a turned phone, the fonts arriving) moves the reach:
+      // the frame's own, or the table's inside it.
+      if (typeof ResizeObserver === "function") {
+        var watch = new ResizeObserver(function () { edges(box); });
+        watch.observe(box);
+        if (box.querySelector("table")) watch.observe(box.querySelector("table"));
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
@@ -1511,7 +1573,7 @@ document.addEventListener("click", function (e) {
       &nbsp;
     </div>
     <div class="nav-footer-right">
-<p>Updated 2026-12-18</p>
+<p>Updated 2026-12-19</p>
 </div>
   </div>
 </footer>

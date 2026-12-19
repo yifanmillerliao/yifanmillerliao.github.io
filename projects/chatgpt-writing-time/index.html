@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Miller Liao">
+<meta name="dcterms.date" content="2026-12-19">
+<meta name="description" content="Spending a larger share of your time editing doesn’t necessarily mean spending more time editing. I use survey responses and writing logs to explore how ChatGPT changes the way people write.">
+
+<title>Does ChatGPT Turn Writers into Editors? · Miller Liao</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-7dc211f2be606d896bd4599afe09d78f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-c8af445867406a9be745a4b5272ae24a.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-7dc211f2be606d896bd4599afe09d78f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-544f5f9e500817df39987ac4a3595b21.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-81ee3dc2d51979b2b97e82aad9cb1bda.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-544f5f9e500817df39987ac4a3595b21.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;family=Spectral:wght@600&amp;family=Spectral+SC:wght@400&amp;display=swap" rel="stylesheet">
+<!-- The colour scheme the page shows, declared to the browser before the page
+     is drawn: "only light" while light shows, so a browser that darkens pages
+     itself leaves it alone; "only dark" while dark shows. It follows the visitor's
+     saved choice, else the device, as Quarto's switch does, and the
+     stylesheet's :root says the same (tokens.scss, $color-scheme). Printing
+     always takes the light stylesheet.
+     assets/html/scheme-toggle.html keeps it in step afterwards. -->
+<meta name="color-scheme" content="only light">
+<script>
+(function () {
+  var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  try {
+    var saved = window.localStorage.getItem("quarto-color-scheme");
+    if (saved) dark = saved === "alternate";
+  } catch (e) {}
+  document.querySelector('meta[name="color-scheme"]').content = dark ? "only dark" : "only light";
+  // Printing takes the light stylesheet, whatever shows on screen: the dark
+  // one (and Quarto's dark code colours) apply to the screen only, so a page
+  // printed while dark is not cream text on white paper.
+  var links = document.querySelectorAll("link.quarto-color-alternate");
+  for (var i = 0; i < links.length; i++) links[i].media = "screen";
+})();
+</script>
+<!-- The tab icon: favicon.svg, with favicon.ico (16 and 32) where SVG icons are not read, and apple-touch-icon.png for a phone's home screen; all three at the site root. -->
+<link rel="icon" href="../../favicon.ico" sizes="32x32">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<meta property="og:title" content="Does ChatGPT Turn Writers into Editors? – Miller Liao">
+<meta property="og:description" content="Spending a larger share of your time editing doesn’t necessarily mean spending more time editing. I use survey responses and writing logs to explore how ChatGPT changes the way people write.">
+<meta property="og:image" content="https://yifanmillerliao.github.io/projects/chatgpt-writing-time/images/thumbnail.png">
+<meta property="og:site_name" content="Miller Liao">
+<meta property="og:image:height" content="910">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:alt" content="The left half of a pixel-art computer with a draft on its screen, fading into a flow chart of reported writing time in the 15-minute condition: with ChatGPT, drafting falls from 59% to 34% and editing rises from 15% to 42%.">
+<meta name="twitter:title" content="Does ChatGPT Turn Writers into Editors? – Miller Liao">
+<meta name="twitter:description" content="Spending a larger share of your time editing doesn’t necessarily mean spending more time editing. I use survey responses and writing logs to explore how ChatGPT changes the way people write.">
+<meta name="twitter:image" content="https://yifanmillerliao.github.io/projects/chatgpt-writing-time/images/thumbnail.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image-height" content="910">
+<meta name="twitter:image-width" content="1200">
+<meta name="twitter:image:alt" content="The left half of a pixel-art computer with a draft on its screen, fading into a flow chart of reported writing time in the 15-minute condition: with ChatGPT, drafting falls from 59% to 34% and editing rises from 15% to 42%.">
+</head>
+
+<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Miller Liao</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../photography.html"> 
+<span class="menu-text">Photography</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Contents</h2>
+   
+  <ul class="collapse">
+  <li><a href="#where-does-the-saved-time-go" id="toc-where-does-the-saved-time-go" class="nav-link active" data-scroll-target="#where-does-the-saved-time-go">1. Where does the saved time go?</a></li>
+  <li><a href="#the-experiment" id="toc-the-experiment" class="nav-link" data-scroll-target="#the-experiment">2. The experiment</a></li>
+  <li><a href="#from-drafting-to-editing" id="toc-from-drafting-to-editing" class="nav-link" data-scroll-target="#from-drafting-to-editing">3. From drafting to editing?</a></li>
+  <li><a href="#what-counts-as-editing" id="toc-what-counts-as-editing" class="nav-link" data-scroll-target="#what-counts-as-editing">4. What counts as editing?</a></li>
+  <li><a href="#a-closer-look-at-the-writing-process" id="toc-a-closer-look-at-the-writing-process" class="nav-link" data-scroll-target="#a-closer-look-at-the-writing-process">5. A closer look at the writing process</a></li>
+  <li><a href="#limitations-and-robustness" id="toc-limitations-and-robustness" class="nav-link" data-scroll-target="#limitations-and-robustness">6. Limitations and robustness</a></li>
+  <li><a href="#code" id="toc-code" class="nav-link" data-scroll-target="#code">7. Data, code and credits</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<!-- The four marks for what the site collects: statistics, photography, chess,
+     piano. One copy, used through <use href="#mark-…"> by the navbar
+     (assets/html/marks-egg.html) and by the About page. Same stroke
+     weight, same size, drawn in currentColor. Hidden with zero size rather
+     than display: none, which would stop <use> from drawing them. -->
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="mark-stats" viewbox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3.8 4v16h16.4"></path><path d="M6.4 16.9 19.6 7.4"></path>
+      <circle cx="7.9" cy="14.3" r="1.15"></circle><circle cx="11.3" cy="14.9" r="1.15"></circle>
+      <circle cx="13.9" cy="10.3" r="1.15"></circle><circle cx="18.2" cy="9.9" r="1.15"></circle>
+    </g>
+  </symbol>
+  <symbol id="mark-camera" viewbox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 8.6h2.9l1.5-2.2h7.2l1.5 2.2H20a1.6 1.6 0 0 1 1.6 1.6v6.6A1.6 1.6 0 0 1 20 18.6H4a1.6 1.6 0 0 1-1.6-1.6v-6.6A1.6 1.6 0 0 1 4 8.6Z"></path>
+      <circle cx="12" cy="13.4" r="3.1"></circle>
+    </g>
+  </symbol>
+  <symbol id="mark-king" viewbox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2.6v4M10 4.3h4"></path>
+      <path d="M12 6.6c-2.9 1.5-4.4 3.4-4.4 5.6 0 2.2 1.5 4 4.4 5.6 2.9-1.6 4.4-3.4 4.4-5.6 0-2.2-1.5-4.1-4.4-5.6Z"></path>
+      <path d="M8.4 17.8h7.2l1.1 2.6H7.3Z"></path>
+    </g>
+  </symbol>
+  <symbol id="mark-piano" viewbox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2.8" y="6.4" width="18.4" height="11.2" rx="1.4"></rect>
+      <path d="M8.9 12.6v5"></path><path d="M15.1 12.6v5"></path>
+      <path d="M7.7 6.4h2.4v6h-2.4zM13.9 6.4h2.4v6h-2.4z" fill="currentColor" stroke="none"></path>
+    </g>
+  </symbol>
+</svg>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Does ChatGPT Turn Writers into Editors?</h1>
+<p class="subtitle lead">When AI saves time on drafting, where does that time go?</p>
+  <div class="quarto-categories">
+    <div class="quarto-category">ChatGPT</div>
+    <div class="quarto-category">Causal Inference</div>
+    <div class="quarto-category">Randomized Experiment</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    Spending a larger share of your time editing doesn’t necessarily mean spending more time editing. I use survey responses and writing logs to explore how ChatGPT changes the way people write.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Miller Liao </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 19, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout-legend" role="note"><span class="callout-legend__mark" role="img" aria-label="x-bar symbol"></span><p class="callout-legend__text">Boxes marked with this x̄ symbol go into technical detail for readers with a quantitative background. You can skip them; the article reads fine without them.</p></div>
+<p><strong>Writers offered ChatGPT reported spending a larger share of their time editing across all three experimental conditions, but only when they couldn’t submit early did we find clear evidence of an increase in reported editing time (+3.6 minutes).</strong></p>
+<p><em>This article builds on a <strong>group project</strong><a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> for STAT 24630 (Causal Inference) at the University of Chicago. I extended the original analysis using minute by minute writing records from <span class="citation" data-cites="noyzhang2023">Noy and Zhang (<a href="#ref-noyzhang2023" role="doc-biblioref">2023</a>)</span>. <a href="#code">Data, code and contributions</a>.</em></p>
+<section id="where-does-the-saved-time-go" class="level2">
+<h2 class="anchored" data-anchor-id="where-does-the-saved-time-go">1. Where does the saved time go?</h2>
+<p>Suppose it normally takes you 30 minutes to write a report. With the help of our beloved ChatGPT, you can produce a first draft ten minutes faster. What would you do with those ten minutes?</p>
+<p>You could submit the report early and move on to your next task. Or, you could spend the extra time checking facts, refining your arguments and polishing the writing.</p>
+<p>In a randomized experiment on professional writing with/without ChatGPT, <span class="citation" data-cites="noyzhang2023">Noy and Zhang (<a href="#ref-noyzhang2023" role="doc-biblioref">2023</a>)</span> found that participants offered ChatGPT spent about 40% less time on their tasks and received higher grades. They also found that participants reported spending a smaller share of their time drafting and a larger share editing.</p>
+<p>However, a larger editing share could arise in either of the scenarios above. Did participants actually spend more time editing, or did their editing share increase simply because they spent less time on the task overall?</p>
+<p>We investigated this question by examining both the share and duration of time devoted to each writing activity.</p>
+<p>But there is another complication. How do people distinguish drafting from editing when working with AI generated text? If ChatGPT users and nonusers classify the same activities differently, their reported editing times could differ even if they spend the same amount of time editing. To investigate this concern, I extended our analysis using the authors’ minute by minute writing records to examine how closely participants’ reported time aligned with their observable writing behavior.</p>
+</section>
+<section id="the-experiment" class="level2">
+<h2 class="anchored" data-anchor-id="the-experiment">2. The experiment</h2>
+<p>Noy and Zhang recruited professionals from six occupational groups, including consultants, data analysts, grant writers and marketing operators. Each participant completed two short writing tasks related to their occupation.</p>
+<p>The first task established a baseline for how participants wrote without intervention. Between the two tasks, participants in the treatment group received instructions on how to access ChatGPT, guidance on its capabilities and permission to use it for the second task. Those in the control group were asked to register for Overleaf, a LATEX writing platform, as a placebo to account for the time and effort involved in registering for a new tool.</p>
+<p>After each task, participants reported how many minutes they spent brainstorming, drafting, editing and on other activities. These responses allow us to examine both how much time participants spent on each activity and what fraction of their total writing time it represented.</p>
+<section id="there-are-two-layers-of-randomization" class="level3">
+<h3 class="anchored" data-anchor-id="there-are-two-layers-of-randomization">There are two layers of randomization</h3>
+<p>A particularly useful feature of this experiment is that the researchers randomized both access to the ChatGPT intervention and the incentives participants faced.</p>
+<p>At the beginning of the experiment, participants were randomly assigned to one of three incentive conditions. Within each condition, they were randomly assigned to either the ChatGPT intervention or the control group.</p>
+<div id="tbl-arms" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-arms-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+TAB.&nbsp;1&nbsp;— Incentive conditions in the original experiment. Participant counts include both treatment and control groups and refer to the 436 participants in our survey analysis.
+</figcaption>
+<div aria-describedby="tbl-arms-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Condition</th>
+<th style="text-align: left;">Incentive structure</th>
+<th style="text-align: right;">Participants</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Linear</td>
+<td style="text-align: left;">$1 per grade point</td>
+<td style="text-align: right;">162</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Convex</td>
+<td style="text-align: left;">$1 per grade point, plus a $3 bonus for a grade of 6 or 7</td>
+<td style="text-align: right;">183</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Fixed time</td>
+<td style="text-align: left;">Exactly 15 minutes per task, with $1 per grade point above 1</td>
+<td style="text-align: right;">91</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Recall the two scenarios from the introduction. Under linear and convex pay, participants could choose to finish early or spend additional time improving their work. Under the fixed-time condition, the task page advanced automatically after 15 minutes, regardless of how quickly participants finished writing.</p>
+<p>This design gives us an opportunity to examine whether the way people allocate their time with ChatGPT depends on the incentives and time constraints they face.</p>
+</section>
+<section id="what-effect-are-we-estimating" class="level3">
+<h3 class="anchored" data-anchor-id="what-effect-are-we-estimating">What effect are we estimating?</h3>
+<p>Our primary research question concerns the effect of <strong>being assigned to the ChatGPT intervention</strong>, regardless of whether participants actually used the tool.</p>
+<p>The distinction matters because being assigned to ChatGPT does not automatically mean that the task takers will use it. Here we have what’s called <strong>non-compliance</strong><a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a>: about 79% of participants in the treatment group reported using ChatGPT on the second task, compared with 9% of controls.</p>
+<p>Why not simply compare those who actually used ChatGPT, assigned or not, with those who didn’t?</p>
+<p>The decision to use ChatGPT was voluntary. Participants who chose to use it may have differed from nonusers in their writing ability or familiarity with AI. A direct comparison could therefore capture some of these pre-existing differences.</p>
+<p>Assignment, however, was randomized. By comparing participants according to their original assignment, we estimate the <strong>intention-to-treat (ITT) effect</strong><a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a> of the ChatGPT intervention, which includes both the opportunity to use the tool and the guidance provided by the researchers.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Could we estimate the effect of actually using ChatGPT?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Although participants chose whether to use ChatGPT, their randomized assignment substantially influenced that decision. Recall that 79% of the treatment group reported using ChatGPT, compared with just 9% of controls.</p>
+<p>Could we use this experimentally induced difference in usage to estimate the effect of ChatGPT use itself?</p>
+<p>This is the intuition behind an <strong>instrumental variable (IV)</strong><a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a> approach. Under <strong>certain assumptions</strong><a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a>, we can divide the effect of assignment on a writing outcome by its effect on the probability of using ChatGPT:</p>
+<p><span class="math display">\[
+\tau_{\mathrm{CACE}}
+=
+\frac{\mathrm{ITT}_Y}{\mathrm{ITT}_W}
+=
+\frac{\text{Effect of assignment on the writing outcome}}
+{\text{Effect of assignment on ChatGPT use}}.
+\]</span></p>
+<p>This gives us the <strong>complier average causal effect (CACE)</strong><a href="#fn6" class="footnote-ref" id="fnref6" role="doc-noteref"><sup>6</sup></a>, which is the average effect of using ChatGPT among participants who would use it only if assigned to the intervention.</p>
+<p>However, one of the assumptions required for this approach is particularly questionable in our setting.</p>
+<p>The <strong>exclusion restriction</strong><a href="#fn7" class="footnote-ref" id="fnref7" role="doc-noteref"><sup>7</sup></a> requires that assignment affect writing behavior only through actual ChatGPT use. But participants in the treatment group also received guidance on ChatGPT’s capabilities. Could learning about these capabilities change how someone approaches a writing task, even if they ultimately decide not to use the tool?</p>
+<p>We cannot confidently rule out this possibility. We therefore focus on the effect of offering ChatGPT, which is also directly relevant to organizations deciding whether to introduce AI tools to their employees.</p>
+</div>
+</div>
+</div>
+<p>We estimate this effect separately within each incentive condition, adjusting for participants’ first-task behavior, occupation and <strong>writing prompt order</strong><a href="#fn8" class="footnote-ref" id="fnref8" role="doc-noteref"><sup>8</sup></a>.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>How we estimate the treatment effects
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Analysis sample.</strong> Of the 453 participants in the survey dataset, 17 had missing phase durations or reported zero total writing time on at least one task, making their time shares undefined. We use the remaining 436 participants for both the share and duration analyses so that we can compare the two measures using the same group of people.</p>
+<p><strong>Outcome measures.</strong> We examine three writing activities, brainstorming, drafting and editing, each measured in minutes and as a percentage of total reported writing time. The denominator includes all four reported categories, including Other.</p>
+<p>We calculate these percentages separately for each participant before estimating the treatment effects. This gives each participant equal weight when calculating average shares, regardless of how long they spent on the task.</p>
+<p><strong>Regression adjustment.</strong> Because assignment was randomized within each incentive condition, a natural starting point is to compare the average outcome of participants assigned to the ChatGPT intervention with that of controls.</p>
+<p>We can estimate the difference between treatment and control with a simple linear regression:</p>
+<p><span class="math display">\[
+Y_{i2} = \alpha + \tau Z_i + \varepsilon_i,
+\]</span></p>
+<p>where <span class="math inline">\(Y_{i2}\)</span> is participant <span class="math inline">\(i\)</span>s outcome on the second task and <span class="math inline">\(Z_i\)</span> indicates assignment to the ChatGPT intervention. We find that the <strong>ordinary least squares</strong><a href="#fn9" class="footnote-ref" id="fnref9" role="doc-noteref"><sup>9</sup></a> estimate of <span class="math inline">\(\tau\)</span> is exactly the difference in group means.</p>
+<p>Why adjust for additional variables if assignment was already randomized?</p>
+<p>Randomization ensures that treatment and control groups are comparable on average across repeated random assignments. In any particular experiment, however, the two groups may still differ in their baseline characteristics purely by chance.</p>
+<p>For example, participants assigned to ChatGPT might happen to spend more time editing even before receiving the intervention. If individual writing habits persist across tasks, some of the observed difference in second-task editing time could reflect this pre-existing imbalance.</p>
+<p>Regression adjustment allows us to account for such differences by estimating how baseline characteristics are associated with the outcome. When these characteristics are predictive, adjustment can reduce unexplained variation and improve the precision of our treatment effect estimates.</p>
+<p>We therefore extend the regression to include the corresponding first-task outcome, occupation and randomized prompt order:</p>
+<p><span class="math display">\[
+Y_{i2} =
+\alpha + \tau Z_i + \beta Y_{i1}
++ \boldsymbol{\gamma}^{\mathsf T} X_i + \varepsilon_i,
+\]</span></p>
+<p>where <span class="math inline">\(Y_{i1}\)</span> is the corresponding outcome on the first task and <span class="math inline">\(X_i\)</span> includes occupation and prompt order.</p>
+<p>We fit this model separately within each incentive condition. The estimated coefficient <span class="math inline">\(\hat{\tau}\)</span> represents the adjusted difference between the two assignment groups, measured in minutes or percentage points depending on the outcome.</p>
+<p>Random assignment provides the basis for causal identification, while regression adjustment can improve the precision of our estimates.</p>
+<p><strong>Uncertainty and multiple testing.</strong> With three writing activities, two measures of time and three incentive conditions, we estimate <span class="math inline">\(3 \times 2 \times 3 = 18\)</span> individual treatment effects.</p>
+<p>Testing each effect separately at the 5% significance level would increase the chance of obtaining at least one false positive. We therefore use <strong>HC3 heteroskedasticity-robust standard errors</strong><a href="#fn10" class="footnote-ref" id="fnref10" role="doc-noteref"><sup>10</sup></a> and a <strong>Bonferroni correction</strong><a href="#fn11" class="footnote-ref" id="fnref11" role="doc-noteref"><sup>11</sup></a> to construct simultaneous 95% confidence intervals across all 18 effects.</p>
+<p><strong>Differences across incentive conditions.</strong> A statistically significant effect in one condition and an insignificant effect in another does not necessarily mean that the two effects differ signifcantly.</p>
+<p>To test for these differences directly, we conduct six <strong>joint robust F-tests</strong><a href="#fn12" class="footnote-ref" id="fnref12" role="doc-noteref"><sup>12</sup></a>, one for each combination of writing activity and time measure. Each test examines whether the treatment effects are equal across the three incentive conditions. We apply a separate Bonferroni correction across these six tests because they address a distinct research question.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="from-drafting-to-editing" class="level2">
+<h2 class="anchored" data-anchor-id="from-drafting-to-editing">3. From drafting to editing?</h2>
+<section id="a-shift-in-how-people-allocate-their-time" class="level3">
+<h3 class="anchored" data-anchor-id="a-shift-in-how-people-allocate-their-time">A shift in how people allocate their time</h3>
+<p>Across all three kinds of incentives, participants who are offered ChatGPT reported spending a smaller share of their time drafting and a larger share editing.</p>
+<p>The shift was substantial. Our adjusted estimates suggest that the share of time spent drafting fell by 19 to 26 <strong>percentage points</strong><a href="#fn13" class="footnote-ref" id="fnref13" role="doc-noteref"><sup>13</sup></a>, while the share spent editing rose by 10 to 24 percentage points.</p>
+<div id="fig-shares" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Six horizontal bars showing the percentage of writing time devoted to brainstorming, drafting, editing and other activities. The ChatGPT group reports a smaller drafting share and a larger editing share in every condition.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-shares-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/reported_shares.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="FIG.&nbsp;1&nbsp;— How participants divided their reported writing time on the second task. Across all three conditions, drafting accounted for a smaller share and editing for a larger share among participants offered ChatGPT. Each bar shows the average of individual participants’ time shares."><img src="images/reported_shares.png" class="img-fluid figure-img" alt="Six horizontal bars showing the percentage of writing time devoted to brainstorming, drafting, editing and other activities. The ChatGPT group reports a smaller drafting share and a larger editing share in every condition."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-shares-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+FIG.&nbsp;1&nbsp;— How participants divided their reported writing time on the second task. Across all three conditions, drafting accounted for a smaller share and editing for a larger share among participants offered ChatGPT. Each bar shows the average of individual participants’ time shares.
+</figcaption>
+</figure>
+</div>
+<p>At first glance, these findings seem to support the idea that ChatGPT takes over much of the drafting process, leaving people to revise and refine the generated text.</p>
+<p>But did people actually spend more time editing?</p>
+</section>
+<section id="a-larger-share-because-of-a-shorter-task" class="level3">
+<h3 class="anchored" data-anchor-id="a-larger-share-because-of-a-shorter-task">A larger share because of a shorter task</h3>
+<p>Consider the convex condition in <a href="#fig-shares" class="quarto-xref">Figure&nbsp;1</a>, where participants received an additional financial reward for producing high-quality work.</p>
+<p>Participants in the control group spent an average of 26% of their reported writing time editing. Among those offered ChatGPT, that figure rose to 36%. In other words, editing went from taking up roughly a quarter of the writing process to more than a third. Looking at these percentages alone, we might expect participants offered ChatGPT to have spent more time revising their work.</p>
+<p>Yet when we look at minutes, the pattern reverses. Participants offered ChatGPT reported spending an average of <strong>5.4 minutes editing, compared with 7.3 minutes in the control group</strong>. This means that they devoted a larger share of their time to editing, yet spent almost two fewer minutes doing it.</p>
+<p>How could both be true?</p>
+<div id="fig-minutes" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Stacked horizontal bars showing average reported minutes by writing phase. Under convex pay, total time falls from 27.3 to 16.1 minutes and editing time falls from 7.3 to 5.4 minutes. Under fixed time, editing rises from 2.2 to 6.2 minutes.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-minutes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/reported_minutes.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="FIG.&nbsp;2&nbsp;— The same writing activities measured in minutes. Notice how much shorter the reported writing sessions are under linear and convex pay. Under the fixed-time condition, the two groups report similar total durations but allocate their time quite differently. Bars show unadjusted group means."><img src="images/reported_minutes.png" class="img-fluid figure-img" alt="Stacked horizontal bars showing average reported minutes by writing phase. Under convex pay, total time falls from 27.3 to 16.1 minutes and editing time falls from 7.3 to 5.4 minutes. Under fixed time, editing rises from 2.2 to 6.2 minutes."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-minutes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+FIG.&nbsp;2&nbsp;— The same writing activities measured in minutes. Notice how much shorter the reported writing sessions are under linear and convex pay. Under the fixed-time condition, the two groups report similar total durations but allocate their time quite differently. Bars show unadjusted group means.
+</figcaption>
+</figure>
+</div>
+<p>The answer is clear when we compare <a href="#fig-shares" class="quarto-xref">Figure&nbsp;1</a> with <a href="#fig-minutes" class="quarto-xref">Figure&nbsp;2</a>. Under convex pay, average reported task duration fell from 27.3 minutes to 16.1 minutes. Although participants offered ChatGPT spent fewer minutes editing on average, their total writing time fell even more sharply.</p>
+<p>As a result editing accounted for a larger share of a much shorter task.</p>
+</section>
+<section id="what-happens-when-people-cannot-finish-early" class="level3">
+<h3 class="anchored" data-anchor-id="what-happens-when-people-cannot-finish-early">What happens when people cannot finish early?</h3>
+<p>Now see the bottom panel of <a href="#fig-minutes" class="quarto-xref">Figure&nbsp;2</a>. In the fixed-time condition, participants could produce a draft sooner, but they could not submit their work before the 15 minutes had elapsed.</p>
+<p>Notice that the two bars are now almost identical in length, and what changes considerably is how that time is divided between drafting and editing.</p>
+<p>And after accounting for baseline differences, we estimate that participants offered ChatGPT reported spending <strong>4 fewer minutes drafting and 3.6 more minutes editing</strong>.</p>
+<p>By comparison, drafting time fell by roughly seven minutes under both linear and convex pay, but neither condition showed clear evidence of an increase in editing time.</p>
+<p>So we found a pretty consistent pattern: when participants could finish early, the time saved on drafting appears to have translated largely into shorter writing sessions. When they could not, participants reported devoting more time to editing.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Estimated treatment effects and statistical uncertainty
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The previous two figures show unadjusted group averages. To estimate the treatment effects, we account for baseline writing behavior, occupation and prompt order using the regression models described in Section 2.</p>
+<div id="fig-effects" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Coefficient plots showing reductions in drafting shares and minutes across all conditions. Editing shares increase throughout, while the confidence interval for editing minutes excludes zero only in the fixed-time condition.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-effects-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/reported_effects.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="FIG.&nbsp;3&nbsp;— Estimated effects of assignment to the ChatGPT intervention on reported drafting and editing. The left panel shows changes in percentage points and the right panel shows changes in minutes. Horizontal lines represent simultaneous 95% confidence intervals adjusted across all 18 survey effects."><img src="images/reported_effects.png" class="img-fluid figure-img" alt="Coefficient plots showing reductions in drafting shares and minutes across all conditions. Editing shares increase throughout, while the confidence interval for editing minutes excludes zero only in the fixed-time condition."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-effects-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+FIG.&nbsp;3&nbsp;— Estimated effects of assignment to the ChatGPT intervention on reported drafting and editing. The left panel shows changes in percentage points and the right panel shows changes in minutes. Horizontal lines represent simultaneous 95% confidence intervals adjusted across all 18 survey effects.
+</figcaption>
+</figure>
+</div>
+<div id="tbl-editing" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-editing-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+TAB.&nbsp;2&nbsp;— Estimated assignment effects on self-reported editing duration, with Bonferroni-adjusted confidence intervals.
+</figcaption>
+<div aria-describedby="tbl-editing-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Condition</th>
+<th style="text-align: right;">Effect on editing minutes</th>
+<th style="text-align: left;">Simultaneous 95% CI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Linear</td>
+<td style="text-align: right;">+0.9</td>
+<td style="text-align: left;">[−1.4, 3.1]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Convex</td>
+<td style="text-align: right;">−1.5</td>
+<td style="text-align: left;">[−3.6, 0.6]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Fixed time</td>
+<td style="text-align: right;">+3.6</td>
+<td style="text-align: left;">[1.3, 5.9]</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Although participants offered ChatGPT reported fewer editing minutes on average under convex pay, the adjusted confidence interval includes zero. We therefore cannot confidently conclude that offering ChatGPT reduced editing time in this condition.</p>
+<p>To examine whether the effects on editing duration differ across incentive conditions, we test the null hypothesis</p>
+<p><span class="math display">\[
+H_0:
+\tau_{\text{linear}}
+=
+\tau_{\text{convex}}
+=
+\tau_{\text{fixed time}}.
+\]</span></p>
+<p>A joint robust F-test rejects this hypothesis (Bonferroni-adjusted <span class="math inline">\(p &lt; 0.001\)</span>).</p>
+<p>We find no statistically significant differences across incentive conditions in the effects on editing shares. The evidence for heterogeneity is therefore stronger when we examine absolute durations than when we examine relative time allocation.</p>
+</div>
+</div>
+</div>
+<p>But there was one thing about our analysis that kept bothering me. Everything we knew about how participants spent their time came from what they told us.</p>
+<p>When I tried to imagine filling out the survey myself, I realized that some of these questions were surprisingly difficult to answer.</p>
+<p>Suppose ChatGPT generated a first draft for me and I spent ten minutes rewriting most of it. Would I count those ten minutes as drafting or editing? Where would I put the time I spent writing prompts or waiting for ChatGPT to respond?</p>
+</section>
+</section>
+<section id="what-counts-as-editing" class="level2">
+<h2 class="anchored" data-anchor-id="what-counts-as-editing">4. What counts as editing?</h2>
+<p>One detail in our results made me particularly curious. Under convex pay, participants in the control group classified an average of just 0.9% of their writing time as Other. Among those offered ChatGPT, that num ber rose to 17.2 %, around a sixth of their reported writing time was spent on activities that didn’t quite fit into any of the three writing categories.</p>
+<p>Perhaps working with ChatGPT introduced new activities that the original categories couldn’t easily capture. But I also wondered whether it changed how people classified activities they were already familiar with.</p>
+<p>For example, if I were rewriting a paragraph I had originally written myself, I might consider it part of the drafting process. If ChatGPT had written that same paragraph, I might call it editing.</p>
+<p>This possibility made me reconsider our earlier findings. How much of the increase in reported editing time reflected a change in what people did, and how much reflected a change in what they called it?</p>
+<p>It turned out that the researchers had recorded activity in the writing text box every minute, which means that we don’t have to technically believe the writers’ claims, but can test their reported time with data.</p>
+</section>
+<section id="a-closer-look-at-the-writing-process" class="level2">
+<h2 class="anchored" data-anchor-id="a-closer-look-at-the-writing-process">5. A closer look at the writing process</h2>
+<p>The replication files contain a record of how each participant’s text developed over the course of the task, which gives us much more information. Approximately once a minute, the experiment computer recorded the number of words in the text box and measure of how many words had been modified.</p>
+<p>I was particularly interested in the fixed time condition. This was where the particpants have to sit the full 15 minutes regardless whether they finish early, and where we found the largest increase in reported editing time. I wanted to see what those additional minutes actually looked like.</p>
+<p>Of the 91 participants in our original analysis of this condition, 88 had usable writing records for both tasks.</p>
+<section id="surprisingly-different-behavior-both-reported-as-five-minutes-of-editing" class="level3">
+<h3 class="anchored" data-anchor-id="surprisingly-different-behavior-both-reported-as-five-minutes-of-editing">Surprisingly different behavior both reported as “five minutes of editing”</h3>
+<p>These are two participants from the ChatGPT group. Both reported spending five minutes editing their second task. Both also had something close to their final word count in the text box by the fourth minute.</p>
+<p>Their writing records, however, look quite different:</p>
+<div id="fig-two-writers" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two line charts showing word counts over a 15-minute task. Participant A reaches 276 words at minute four and remains there through the last snapshot. Participant B reaches 357 words at minute four and subsequently fluctuates between 294 and 359 words.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-two-writers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/two_writers.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="FIG.&nbsp;4&nbsp;— Two participants offered ChatGPT who each reported five minutes of editing. The word count for Participant A remained at 276 from minute four onward, while Participant B’s word count continued to fluctuate. These two examples were selected to illustrate different writing patterns."><img src="images/two_writers.png" class="img-fluid figure-img" alt="Two line charts showing word counts over a 15-minute task. Participant A reaches 276 words at minute four and remains there through the last snapshot. Participant B reaches 357 words at minute four and subsequently fluctuates between 294 and 359 words."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-two-writers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+FIG.&nbsp;4&nbsp;— Two participants offered ChatGPT who each reported five minutes of editing. The word count for Participant A remained at 276 from minute four onward, while Participant B’s word count continued to fluctuate. These two examples were selected to illustrate different writing patterns.
+</figcaption>
+</figure>
+</div>
+<p>From the fourth minute onward, Participant A’s text box contained exactly 276 words at every recorded snapshot. The log also recorded no further word modifications. Participant B continued adding and removing text throughout much of the remaining session.</p>
+<p>Yet both participants reported spending exactly five minutes editing.</p>
+<p>It is entirely possible that Participant A spent those five minutes carefully rereading the draft. They might also have worked on the text elsewhere before bringing it into the task window.</p>
+<p>What interested me was how little I could infer about either participant’s editing process from the survey response alone.</p>
+<p>Hence,I wanted to see how these writing patterns differed more broadly between the two assignment groups.</p>
+</section>
+<section id="when-does-a-draft-emerge" class="level3">
+<h3 class="anchored" data-anchor-id="when-does-a-draft-emerge">When does a draft emerge?</h3>
+<p>My first question was whether participants offered ChatGPT actually produced something resembling a full length draft (or in other words, ChatGPT generated first drafts) earlier in writing.</p>
+<p>The records tell us how many words were in the text box at each minute, but there is no timestamp indicating when someone considered their first draft complete. I therefore needed a definition of what is complete.</p>
+<p>I used the first recorded minute at which the text reached <strong>90% of its final word count</strong>. For example, if someone submitted a 300 word report, I would look for the first minute at which their text contained at least 270 words.</p>
+<p>The idea is to allow some room for additions during revision. Of course, a document can reach its final length long before the writer considers it finished. (I will also examine alternative thresholds)</p>
+<p>By the fifth minute, <strong>39% of participants offered ChatGPT</strong> had already reached this threshold, compared with <strong>11% of controls</strong>.</p>
+<div id="fig-log" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Minute-by-minute writing activity for 47 controls and 41 participants offered ChatGPT. Orange cells appear earlier and extend across more of the session in the ChatGPT group. By minute five, 39 percent of the ChatGPT group and 11 percent of controls have reached 90 percent of their final word count.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-log-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/minute_log.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="FIG.&nbsp;5&nbsp;— Writing activity during the fixed 15-minute task. Each row represents one participant, ordered by when their text first reached 90% of its final word count. Orange cells indicate subsequent minutes. Darker cells indicate more than three recorded word modifications, and white cells indicate missing snapshots."><img src="images/minute_log.png" class="img-fluid figure-img" alt="Minute-by-minute writing activity for 47 controls and 41 participants offered ChatGPT. Orange cells appear earlier and extend across more of the session in the ChatGPT group. By minute five, 39 percent of the ChatGPT group and 11 percent of controls have reached 90 percent of their final word count."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-log-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+FIG.&nbsp;5&nbsp;— Writing activity during the fixed 15-minute task. Each row represents one participant, ordered by when their text first reached 90% of its final word count. Orange cells indicate subsequent minutes. Darker cells indicate more than three recorded word modifications, and white cells indicate missing snapshots.
+</figcaption>
+</figure>
+</div>
+<p>Notice how much earlier the orange region begins for many participants in the ChatGPT group.</p>
+<p>After accounting for baseline differences, I estimate that participants offered ChatGPT reached the 90% threshold <strong>3.8 minutes earlier</strong> on average. For a task lasting only 15 minutes, that is roughly a quarter of the entire session.</p>
+</section>
+<section id="what-happened-during-those-extra-time-chatgpt-saved" class="level3">
+<h3 class="anchored" data-anchor-id="what-happened-during-those-extra-time-chatgpt-saved">What happened during those extra time ChatGPT saved?</h3>
+<p>At this point, two things caught my attention: Participants offered ChatGPT reported spending <strong>3.6 additional minutes editing</strong>. The writing records showed that they had approximately <strong>3.8 additional minutes available</strong> after reaching the word count threshold.</p>
+<p>The two estimates looked… similar, is that it? ChatGPT helped participants produce a draft earlier, and they spent nearly all the time they saved editing it?</p>
+<p>But then I wondered how much of that additional time we could actually observe in the writing records. After all, if participants were spending several additional minutes revising their drafts, we might expect to see more changes to the text itself.</p>
+<p>Look back at <a href="#fig-log" class="quarto-xref">Figure&nbsp;5</a>. Each orange cell represents a minute after a participant reached 90% of their final word count. But notice that some of these cells are considerably darker than others.</p>
+<p>The darker cells indicate minutes during which the experiment recorded more than three word modifications. The lighter cells indicate minutes with three or fewer.</p>
+<p>For example, consider the following two writing records.</p>
+<div id="fig-activity-example" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two rows of ten minute-level observations. Participant A has no recorded word modifications after minute four. Participant B has four intervals with more than three recorded modifications.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-activity-example-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/activity_example.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="FIG.&nbsp;6&nbsp;— A closer look at the two participants introduced earlier. Each cell shows the number of recorded word modifications during a one-minute interval. Both participants reported five minutes of editing, but their text-box records show different patterns of activity."><img src="images/activity_example.png" class="img-fluid figure-img" alt="Two rows of ten minute-level observations. Participant A has no recorded word modifications after minute four. Participant B has four intervals with more than three recorded modifications."></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-activity-example-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+FIG.&nbsp;6&nbsp;— A closer look at the two participants introduced earlier. Each cell shows the number of recorded word modifications during a one-minute interval. Both participants reported five minutes of editing, but their text-box records show different patterns of activity.
+</figcaption>
+</figure>
+</div>
+<p>Both participants reported five minutes of editing. Yet Participant A has no recorded intervals above this threshold after minute four, while Participant B has four.</p>
+<p>I counted these darker cells for each of the 88 participants and estimated how assignment to ChatGPT affected their number, using the same regression approach as before.</p>
+<p>The result surprised me: although participants offered ChatGPT had approximately 3.8 additional minutes available after reaching the word count threshold, the estimated increase in the number of more than three recorded word modifications was only <strong>0.5</strong>.</p>
+<div id="tbl-log" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-log-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+TAB.&nbsp;3&nbsp;— Estimated effects of assignment to the ChatGPT intervention among the same 88 participants in the fixed-time condition. The estimates are exploratory, with ordinary 95% confidence intervals.
+</figcaption>
+<div aria-describedby="tbl-log-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Measure</th>
+<th style="text-align: right;">Estimated effect</th>
+<th style="text-align: left;">95% CI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Self-reported editing time</td>
+<td style="text-align: right;">+3.6 min</td>
+<td style="text-align: left;">[2.0, 5.1]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Time available after reaching 90% of final length</td>
+<td style="text-align: right;">+3.8 min</td>
+<td style="text-align: left;">[2.0, 5.5]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">One-minute intervals with more than three recorded word modifications after the threshold</td>
+<td style="text-align: right;">+0.5</td>
+<td style="text-align: left;">[−0.5, 1.6]</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>There is considerable uncertainty around this last estimate. Still, the writing records tell a less straightforward story than the first two numbers suggested.</p>
+<p>Participants appeared to have considerably more time available to revise their drafts. What they actually did with that time, whether it was pondering, or reading what the AI just wrote, was much harder to determine.</p>
+</section>
+<section id="what-can-the-writing-records-actually-tell-us" class="level3">
+<h3 class="anchored" data-anchor-id="what-can-the-writing-records-actually-tell-us">What can the writing records actually tell us?</h3>
+<p>Think back to Participant A, who reported spending five minutes editing despite showing no further recorded text modifications after the fourth minute.</p>
+<p>If I were in their position, I could easily spend five minutes rereading a draft or checking whether the arguments made sense and eventually deciding that nothing needed to change. I could also spend those five minutes working in the ChatGPT window or typing prompts. Or I could simply be sitting there chilling.</p>
+<p>All three scenarios could leave exactly the same trace in the writing records. When I first went looking for these records, I hoped they would help me determine how accurately participants had described their writing activities. I ended up running into another measurement problem.</p>
+<p>The survey tells us how participants understood and described their own work. The writing records tell us what happened inside a particular text box, of course we can try to cross-validate and guess what is going on, but in the end neither gives us a complete picture of what participants were doing.</p>
+<p>So where does this leave us?</p>
+<p>I am considerably more confident that participants offered ChatGPT produced something close to a full-length draft earlier. Both the survey responses and the writing records support this interpretation.</p>
+<p>I am less confident about what happened afterwards. The logs show little clear evidence of an increase in the number of intervals with higher recorded writing activity. How much additional time participants spent reading, evaluating and improving their drafts remains an open question.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>How much do these findings depend on my definitions? Robustness check
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Two decisions in this analysis were somewhat subjective. How close to its final length should a document be before I consider it a draft? And how much recorded text activity should count as evidence of revision?</p>
+<p>I repeated the analysis under several alternative definitions to see how much these choices mattered.</p>
+<p><strong>When does a draft emerge?</strong></p>
+<p>I first varied the word-count threshold from 80% to 95% of the final document length.</p>
+<div id="tbl-thresholds" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-thresholds-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+TAB.&nbsp;4&nbsp;— Estimated additional time remaining after participants offered ChatGPT first reached each word-count threshold, relative to controls.
+</figcaption>
+<div aria-describedby="tbl-thresholds-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Word-count threshold</th>
+<th style="text-align: right;">Additional time after threshold</th>
+<th style="text-align: left;">95% CI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">80%</td>
+<td style="text-align: right;">+3.7 min</td>
+<td style="text-align: left;">[2.0, 5.4]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">90%</td>
+<td style="text-align: right;">+3.8 min</td>
+<td style="text-align: left;">[2.0, 5.5]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">95%</td>
+<td style="text-align: right;">+3.5 min</td>
+<td style="text-align: left;">[1.8, 5.2]</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The estimates remain fairly consistent across all three definitions.</p>
+<p>There is another potential problem with using the first time a document reaches a given length. Someone could paste an entire AI-generated draft into the text box, decide they dislike it, delete it and start again.</p>
+<p>Under my original definition, that participant would already have reached the draft threshold.</p>
+<p>I therefore tried a stricter definition, requiring the document to remain at or above 90% of its final word count at every subsequent recorded snapshot. This changed the estimated threshold time for 11 of the 88 participants.</p>
+<p>Under this definition, participants offered ChatGPT still reached the threshold an estimated 3.2 minutes earlier (95% CI, 1.4 to 5.1 minutes earlier).</p>
+<p><strong>How much recorded activity is enough?</strong></p>
+<p>I also varied the activity threshold, counting one-minute intervals with more than 0, 3 or 10 recorded word modifications.</p>
+<p>Combining these with the three original word-count thresholds gives nine different specifications. Across all nine, the estimated increase ranged from 0.1 to 1.0 qualifying intervals per participant. All corresponding 95% confidence intervals included zero.</p>
+<p><strong>Estimation and data limitations.</strong></p>
+<p>I used the same regression adjustment strategy as in Section 2, controlling for the corresponding first-task measure, occupation and prompt order, with HC3 standard errors.</p>
+<p>I developed these measures after examining the original survey results. I therefore treat this analysis as exploratory and report individual 95% confidence intervals without adjusting for multiple comparisons.</p>
+<p>Some submitted texts appear truncated in the replication files. I used the larger of the submitted word count and the last recorded word count as the final document length. The last available snapshot also typically precedes the end of the task by approximately one minute.</p>
+<p><strong>What these checks establish.</strong></p>
+<p>Changing the thresholds gives broadly similar results. However, even if every reasonable definition produced exactly the same estimates, we would still face the question of whether recorded text modifications adequately capture the activity we call editing.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="limitations-and-robustness" class="level2">
+<h2 class="anchored" data-anchor-id="limitations-and-robustness">6. Limitations and robustness</h2>
+<p>There are a few limitations that, sadly, we simply cannot find a simple solution to with the data at hand. That is how it works with statistics. We have limited observations to try to describe the infinite world.</p>
+<p><strong>Who remained in the experiment?</strong></p>
+<p>The original study reported that 11% of participants in the ChatGPT group dropped out, compared with 6% in the control group. We also excluded some participants because of missing survey responses or incomplete writing records.</p>
+<p>Suppose, for example, that participants who struggled to use ChatGPT were more likely to leave the experiment. Those who remained might then disproportionately represent people who were comfortable working with the tool.Random assignment helps ensure that the two groups are initially comparable. Whether they remain comparable after participants drop out is a separate question.</p>
+<p><strong>What can we actually measure?</strong></p>
+<p>As the writing records illustrate, observable text modifications capture only part of the writing process. Neither the survey nor the logs directly measure the cognitive effort involved in reviewing and improving a draft.</p>
+<p><strong>How much confidence should we place in the log analysis?</strong></p>
+<p>I developed the log-based measures after examining our original survey findings. The fixed-time comparison also contains only 88 participants, which limits our ability to detect smaller effects.</p>
+<p>I therefore view this part of the project as an exploratory investigation. In particular, the absence of a statistically significant increase in recorded writing activity does not rule out a meaningful increase in actual editing.</p>
+<p><strong>Would we see the same patterns today?</strong></p>
+<p>The experiment took place in early 2023, when participants were using GPT-3.5 (as opposed to Lord 6.3 Astra) to complete relatively short, occupational writing tasks.</p>
+<p>Writing a research paper over several weeks for example, with a more recent AI system could involve very different working habits. The findings are most directly applicable to the kinds of tasks and working conditions studied here.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>How robust are the original survey findings?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>In our original group project, we examined 19 specifications, including the main analysis, to investigate how sensitive our findings were to different analytical decisions.</p>
+<p>These included changes to the baseline covariates, statistical inference procedures, sample restrictions and weighting schemes.</p>
+<p>Across all 19 specifications, all nine estimated effects on writing-time shares retained their original directions. Five remained statistically significant throughout, even after adjusting for multiple testing.</p>
+<div id="tbl-robustness" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-robustness-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+TAB.&nbsp;5&nbsp;— Direction of estimated assignment effects across all 19 specifications. The asterisk indicates that the estimated increase in editing share under convex pay was not statistically significant in every specification.
+</figcaption>
+<div aria-describedby="tbl-robustness-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Outcome</th>
+<th style="text-align: center;">Linear</th>
+<th style="text-align: center;">Convex</th>
+<th style="text-align: center;">Fixed time</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Drafting share</td>
+<td style="text-align: center;">↓</td>
+<td style="text-align: center;">↓</td>
+<td style="text-align: center;">↓</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Editing share</td>
+<td style="text-align: center;">↑</td>
+<td style="text-align: center;">↑*</td>
+<td style="text-align: center;">↑</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The reduction in drafting share was particularly consistent. Evidence for an increase in editing share was somewhat more sensitive to our analytical choices under convex pay.</p>
+<p>One limitation of these checks is that all 19 specifications rely on the same self-reported measurements. Even if every specification produced identical estimates, we would still need to consider how participants interpreted the writing categories in the first place.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="code" class="level2">
+<h2 class="anchored" data-anchor-id="code">7. Data, code and credits</h2>
+<p><strong>Data.</strong> This analysis uses the replication materials for <span class="citation" data-cites="noyzhang2023">Noy and Zhang (<a href="#ref-noyzhang2023" role="doc-biblioref">2023</a>)</span>, available through the <a href="https://osf.io/xd7qw/">Open Science Framework</a>. The original survey analysis used a participant-level dataset provided for STAT 24630 at the University of Chicago. The subsequent analysis draws on the minute-level writing records in the authors’ replication files.</p>
+<p><strong>Code.</strong> The analysis uses SQL to construct task-level measures from minute-by-minute records, R for estimation and inference, and Python for visualization. The code is available on request.</p>
+<p><strong>Original project.</strong> This analysis builds on a group project completed with Robert Chen, Katherine Chen and Richard Yin for STAT 24630 (Causal Inference) at the University of Chicago.</p>
+<p><strong>My contribution.</strong> I developed the analytical framework for examining writing time shares alongside absolute durations and helped design the inference procedure. Robert led the linear regression causal estimand modeling, and we jointly developed the initial analysis code. I also prepared the main figures and tables, wrote parts of the findings, limitations and conclusion, and worked with Robert on the final revision.</p>
+<p><strong>Independent extension.</strong> In my individual reflection on the project, I identified the interpretation of self-reported writing activities as a particularly fragile assumption. After the course, I revisited the original replication data to investigate this concern using minute-by-minute writing records.</p>
+<p><strong>AI assistance.</strong> AI tools assisted with the original group’s analysis code. For the subsequent extension, I used AI assistance to generate part of the R code, and produce visualizations.</p>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-noyzhang2023" class="csl-entry" role="listitem">
+Noy, Shakked, and Whitney Zhang. 2023. <span>“Experimental Evidence on the Productivity Effects of Generative Artificial Intelligence.”</span> <em>Science</em> 381 (6654): 187–92. <a href="https://doi.org/10.1126/science.adh2586">https://doi.org/10.1126/science.adh2586</a>.
+</div>
+</div>
+
+
+</section>
+
+
+<div id="quarto-appendix" class="default"><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+
+<ol>
+<li id="fn1"><p>A joint project with Robert Chen, Katherine Chen and Richard Yin. Special thanks to Robert Chen, who led the regression modeling of our causal estimand, built the initial analysis code with me and worked with me on the final revision of the report.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>When people do not do what their assigned group was meant to do. Here, some participants offered ChatGPT never used it, and some controls used it anyway.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p>The effect of being offered something, whether or not people actually use it. Everyone is compared by the group they were randomly assigned to, so a participant offered ChatGPT who never opened it still counts as “offered”.<a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn4"><p>Something that changes whether people take a treatment but affects the outcome in no other way. Here, the random offer of ChatGPT pushes people toward using it, and the method uses that push to estimate the effect of actually using it.<a href="#fnref4" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn5"><p>The standard IV identification assumptions include:</p>
+<p>1. Random assignment: Assignment is independent of potential outcomes and potential treatment uptake.</p>
+<p>2. Relevance: Assignment affects the probability of treatment uptake.</p>
+<p>3. Monotonicity: Assignment does not discourage anyone who would otherwise have used ChatGPT from using it.</p>
+<p>4. Exclusion restriction: Assignment affects outcomes only through treatment uptake.</p>
+<p>5. SUTVA: Treatments are well defined and participants do not interfere with one another.<a href="#fnref5" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn6"><p>The effect of actually using ChatGPT, among “compliers”: people who would use it if offered and would not use it otherwise. It says nothing about people who would use it either way, or never.<a href="#fnref6" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn7"><p>The assumption that the offer changes writing only by changing whether people use ChatGPT. It fails if anything else that came with the offer, such as the guidance on what ChatGPT can do, changed how people wrote.<a href="#fnref7" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn8"><p>Each participant wrote two tasks, and which of the two writing prompts came first was decided at random. Adjusting for it removes any difference that comes from one prompt being easier than the other.<a href="#fnref8" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn9"><p>The standard way to fit a regression line: it chooses the line that makes the squared distances between the data points and the line as small as possible. With a single yes-or-no variable, the fitted difference is simply the gap between the two groups’ averages.<a href="#fnref9" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn10"><p>Standard errors that do not assume every participant’s outcome is equally variable. The HC3 version also accounts for how strongly each observation pulls on the fitted regression, which makes it more cautious in samples of a few hundred people like this one.<a href="#fnref10" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn11"><p>A correction for testing many effects at once. Each test is held to a stricter standard: with 18 effects, each interval is built at the <span class="math inline">\(1 - 0.05/18\)</span> level instead of <span class="math inline">\(0.95\)</span>. This keeps the chance that any of the 18 intervals misses its true value at roughly 5% or below.<a href="#fnref11" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn12"><p>A test of several hypotheses at once. Here it asks whether the effect of the ChatGPT intervention is the same in all three incentive conditions, testing the differences between them jointly rather than one pair at a time. “Robust” means it uses the same HC3 standard errors as the individual estimates.<a href="#fnref12" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn13"><p>The difference between two percentages. Going from 20% to 30% is a rise of 10 percentage points, which is a 50% increase.<a href="#fnref13" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section></div></main> <!-- /main -->
+<script>
+/*
+ * The four marks beside the wordmark, and the small dialog (the egg) they
+ * open when all four are lit. Quarto's navbar template takes no markup, so the
+ * marks are put in here; their drawings are in assets/html/marks.html, and
+ * their look in styles/components/navbar-marks.scss and egg.scss.
+ */
+(function () {
+  /* Four marks for what the site collects: statistics, photography, chess,
+     piano. Quarto's navbar takes a wordmark and nothing else, so they go in
+     here, after the wordmark's link rather than inside it: the wordmark goes
+     home, the marks go nowhere. The drawings live once, in
+     assets/html/marks.html, and are drawn here by reference. Each is a boxed
+     toggle: pressed, the box fills with that mark's colour. */
+  var MARKS = [["stats", "Statistics"], ["camera", "Photography"], ["king", "Chess"], ["piano", "Piano"]];
+  function markButton(m) {
+    return '<button type="button" class="brand-mark" data-mark="' + m[0] + '" aria-pressed="false" aria-label="' + m[1] + '">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#mark-' + m[0] + '"></use></svg></button>';
+  }
+  function marks() { return Array.prototype.slice.call(document.querySelectorAll(".brand-mark")); }
+  function isLit(b) { return b.getAttribute("aria-pressed") === "true"; }
+
+  function addBrandMarks() {
+    var brand = document.querySelector(".navbar-brand");
+    if (!brand || document.querySelector(".brand-marks")) return;
+    brand.insertAdjacentHTML("afterend",
+      '<span class="brand-marks">' + MARKS.map(markButton).join("") + "</span>");
+    marks().forEach(function (b) { b.addEventListener("click", toggleMark); });
+  }
+
+  /* Light all four and the egg opens; closing it puts all four out again. */
+  var lastMark = null, eggTimer = 0;
+  function toggleMark(e) {
+    var b = e.currentTarget;
+    lastMark = b;
+    b.setAttribute("aria-pressed", isLit(b) ? "false" : "true");
+    clearTimeout(eggTimer);
+    // A beat before opening, so the fourth colour is seen to arrive.
+    if (marks().every(isLit)) {
+      eggTimer = setTimeout(function () { if (marks().every(isLit)) openEgg(); }, 350);
+    }
+  }
+
+  var CLOSE =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+  function eggDialog() {
+    var d = document.getElementById("egg");
+    if (d) return d;
+    d = document.createElement("dialog");
+    d.id = "egg";
+    d.className = "egg";
+    d.setAttribute("aria-labelledby", "egg-title");
+    d.innerHTML =
+      '<div class="egg__card">' +
+        '<button type="button" class="egg__close" aria-label="Close">' + CLOSE + "</button>" +
+        '<h2 class="egg__title" id="egg-title">Nice! You found something:</h2>' +
+        '<div class="egg__media"></div>' +
+        '<div class="egg__text">' +
+          '<p>Is finding <em>this</em> the reward? Or is <em>finding</em> this the reward?</p>' +
+          '<p>Funny, that\'s the same question I keep asking about what to do with my life.</p>' +
+          '<p>Anyways, while you are here, feel free to enjoy this piece of ... , uh, art.</p>' +
+        '</div>' +
+      "</div>";
+    document.body.appendChild(d);
+    d.querySelector(".egg__close").addEventListener("click", function () { d.close(); });
+    // A click on the scrim lands on the dialog element itself; one inside the
+    // card never does. Both ends of the click must be on the scrim, so a drag
+    // that starts in the card and ends outside it does not close it.
+    var downOnScrim = false;
+    d.addEventListener("pointerdown", function (e) { downOnScrim = e.target === d; });
+    d.addEventListener("click", function (e) {
+      if (e.target === d && downOnScrim) d.close();
+      downOnScrim = false;
+    });
+    // Esc, the scrim and the close button all end here.
+    d.addEventListener("close", function () {
+      document.documentElement.classList.remove("egg-open", "egg-gutter");
+      marks().forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+      if (lastMark) lastMark.focus();
+    });
+    return d;
+  }
+
+  function openEgg() {
+    var d = eggDialog(), media = d.querySelector(".egg__media");
+    if (!media.firstChild) {
+      // Fetched now, on the first opening, never with the page.
+      var offset = document.querySelector('meta[name="quarto:offset"]');
+      var img = document.createElement("img");
+      img.alt = "A chicken dancing";
+      img.width = 1400;
+      img.height = 781;
+      img.decoding = "async";
+      img.src = (offset ? offset.getAttribute("content") : "./") + "assets/img/egg/chicken.webp";
+      media.appendChild(img);
+    }
+    // Lock the page behind it. Where a scrollbar takes room (a classic one),
+    // keep its gutter, so the page does not shift sideways as it goes.
+    var root = document.documentElement;
+    root.classList.toggle("egg-gutter", window.innerWidth - root.clientWidth > 0);
+    root.classList.add("egg-open");
+    d.showModal();   // moves focus to the first control inside, the close button
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", addBrandMarks);
+  } else {
+    addBrandMarks();
+  }
+})();
+</script>
+<script>
+/*
+ * The light/dark switch. The site follows the device's scheme (Quarto's light
+ * and dark themes with respect-user-color-scheme, _quarto.yml); this lets a
+ * visitor keep the other one. It works Quarto's own switch,
+ * window.quartoToggleColorScheme (Quarto 1.9.38; re-check after an upgrade),
+ * and corrects what Quarto remembers: a choice that matches the device is
+ * forgotten, so from then on the site follows the device again. Quarto's own
+ * toggle is hidden (styles/quarto-overrides.scss); this one's look is in
+ * styles/components/scheme-toggle.scss.
+ * Two copies of one button: an icon beside search, and the last item of the
+ * opened menu on phones, where the navbar's row has no room for it.
+ */
+(function () {
+  var KEY = "quarto-color-scheme";   // Quarto's: "alternate" is dark, "default" light
+  var device = window.matchMedia("(prefers-color-scheme: dark)");
+  var ICONS = {
+    // Shown in light: the switch to dark.
+    moon: '<path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z"/>',
+    // Shown in dark: the switch to light.
+    sun: '<circle cx="12" cy="12" r="3.9"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5 7 7M17 17l1.5 1.5M5.5 18.5 7 17M17 7l1.5-1.5"/>'
+  };
+  function isDark() { return document.body.classList.contains("quarto-dark"); }
+  function icon(name) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" ' +
+      'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONS[name] + "</g></svg>";
+  }
+
+  function flip() {
+    var toDark = !isDark();
+    try {
+      // Quarto flips from what it remembers, which can be stale; tell it
+      // what is showing, let it flip and save, then forget the choice if it
+      // is what the device would show anyway.
+      if (location.protocol !== "file:") localStorage.setItem(KEY, toDark ? "default" : "alternate");
+      window.quartoToggleColorScheme();
+      if (location.protocol !== "file:" && toDark === device.matches) localStorage.removeItem(KEY);
+    } catch (e) {
+      if (typeof window.quartoToggleColorScheme === "function") window.quartoToggleColorScheme();
+    }
+  }
+
+  // What the page declares to the browser follows what it shows
+  // (assets/html/scheme-head.html set it before the page was drawn).
+  function declare() {
+    var meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.content = isDark() ? "only dark" : "only light";
+    // theme-color, for the browser's own bars: the page ground of the scheme
+    // showing, read from the stylesheet (--bg) so it comes from the tokens.
+    // Quarto turns the other stylesheet on asynchronously, so it is read
+    // again on the next frames and when that stylesheet has loaded.
+    groundColour();
+    requestAnimationFrame(function () { requestAnimationFrame(groundColour); });
+  }
+  function groundColour() {
+    var theme = document.querySelector('meta[name="theme-color"]');
+    if (!theme) {
+      theme = document.createElement("meta");
+      theme.name = "theme-color";
+      document.head.appendChild(theme);
+    }
+    theme.content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  }
+  var sheets = document.querySelectorAll("link.quarto-color-alternate");
+  for (var i = 0; i < sheets.length; i++) sheets[i].addEventListener("load", groundColour);
+
+  var buttons = [];
+  function show() {
+    declare();
+    var dark = isDark(), label = dark ? "Light mode" : "Dark mode";
+    buttons.forEach(function (b) {
+      b.innerHTML = icon(dark ? "sun" : "moon") + (b.dataset.text ? '<span class="menu-text">' + label + "</span>" : "");
+      b.setAttribute("aria-label", label);
+      if (!b.dataset.text) b.title = label;
+    });
+  }
+
+  function add() {
+    declare();
+    new MutationObserver(declare).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    var tools = document.querySelector(".navbar .quarto-navbar-tools");
+    var menu = document.querySelector(".navbar .navbar-nav");
+    if (!tools || typeof window.quartoToggleColorScheme !== "function" || document.querySelector(".scheme-toggle")) return;
+    var bar = document.createElement("button");
+    bar.type = "button";
+    bar.className = "scheme-toggle";
+    tools.insertBefore(bar, tools.firstChild);
+    buttons.push(bar);
+    if (menu) {
+      var li = document.createElement("li");
+      li.className = "nav-item scheme-item";
+      var item = document.createElement("button");
+      item.type = "button";
+      item.className = "nav-link scheme-toggle";
+      item.dataset.text = "1";
+      li.appendChild(item);
+      menu.appendChild(li);
+      buttons.push(item);
+    }
+    buttons.forEach(function (b) { b.addEventListener("click", flip); });
+    show();
+    // Whatever changes the scheme (this switch, or the device while nothing
+    // is remembered), Quarto sets it on the body's class.
+    new MutationObserver(show).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", add);
+  } else {
+    add();
+  }
+})();
+</script>
+<script>
+/*
+ * Figure and table labels: wraps "FIG. N" and "TAB. N" in a span, so only the
+ * label carries terracotta (.fignum, styles/components/figures.scss).
+ */
+(function () {
+  /* Quarto emits "FIG.<nbsp>3 — caption" as one text node. Split off the label
+     so the number can carry terracotta without touching the article source.
+     Tables get the same treatment, since the numbering is part of the look. */
+  function markFigureNumbers() {
+    var caps = document.querySelectorAll(
+      "figcaption.quarto-float-caption, figure > figcaption, table > caption");
+    Array.prototype.forEach.call(caps, function (cap) {
+      if (cap.querySelector(".fignum")) return;
+      var node = null;
+      for (var i = 0; i < cap.childNodes.length; i++) {
+        if (cap.childNodes[i].nodeType === 3 && cap.childNodes[i].nodeValue.trim()) {
+          node = cap.childNodes[i];
+          break;
+        }
+      }
+      if (!node) return;
+      var m = node.nodeValue.match(/^(\s*)((?:FIG|TAB)\.[\s ]*\d+)(\s*[—:-]?\s*)/i);
+      if (!m) return;
+      var span = document.createElement("span");
+      span.className = "fignum";
+      span.textContent = m[2].replace(/[\s ]+/g, " ");
+      node.nodeValue = node.nodeValue.slice(m[0].length);
+      cap.insertBefore(document.createTextNode(" — "), node);
+      cap.insertBefore(span, cap.firstChild);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", markFigureNumbers);
+  } else {
+    markFigureNumbers();
+  }
+})();
+</script>
+<script>
+/*
+ * Marks the page while the lightbox shows an article's figure (body class
+ * lightbox-figure), so dark mode can give the figure its light plate there
+ * (styles/components/lightbox.scss) and leave any photograph opened in a
+ * lightbox as it is. Set on the click that opens it, which glightbox also
+ * answers; a keyboard Enter on the link is a click too.
+ */
+document.addEventListener("click", function (e) {
+  var link = e.target.closest && e.target.closest("a.lightbox");
+  if (link) document.body.classList.toggle("lightbox-figure", Boolean(link.closest(".quarto-float-fig")));
+}, true);
+</script>
+<script>
+/*
+ * Glossary notes: lets a note's bolded term open its hover card, not only the
+ * superscript beside it (.term-hover, styles/components/footnotes.scss).
+ */
+(function () {
+  /* Ten glossary notes are written as <strong>term</strong><sup-ref>. Only the
+     superscript is hoverable by default, which is a small target for a word
+     the reader is actually stuck on. Extend each note's trigger to cover the
+     term itself. Quarto builds its tippy instances after this script runs, so
+     this waits for load rather than DOMContentLoaded. */
+  /* The term must be immediately before the reference, with nothing but
+     whitespace between. previousElementSibling is not enough: it skips over
+     text nodes, so a run-in bold heading earlier in the same paragraph would
+     be claimed by a note at the end of the sentence. The article has 42 bold
+     spans and only 11 are glossary terms. */
+  function adjacentStrong(ref) {
+    var n = ref.previousSibling;
+    while (n && n.nodeType === 3 && n.nodeValue.trim() === "") {
+      n = n.previousSibling;
+    }
+    return (n && n.nodeType === 1 && n.tagName === "STRONG") ? n : null;
+  }
+
+  function linkTermsToNotes() {
+    var refs = document.querySelectorAll('a[role="doc-noteref"]');
+    Array.prototype.forEach.call(refs, function (ref) {
+      var term = adjacentStrong(ref);
+      if (!term) return;
+      term.classList.add("term-hover");
+      if (!ref._tippy || typeof ref._tippy.setProps !== "function") return;
+      try {
+        ref._tippy.setProps({ triggerTarget: [term, ref] });
+      } catch (e) {
+        /* older tippy: the superscript stays the trigger, underline still hints */
+      }
+    });
+  }
+
+  if (document.readyState === "complete") {
+    linkTermsToNotes();
+  } else {
+    window.addEventListener("load", linkTermsToNotes);
+  }
+})();
+</script>
+<script>
+/*
+ * The contents on a phone. Below 768px Quarto hides the margin column, and the
+ * article's contents (#TOC) with it. On a page that has contents, a pill at
+ * the bottom right opens them as a sheet from the foot of the screen
+ * (styles/components/contents-sheet.scss). The pill shows once the reader is
+ * past the title block.
+ *
+ * The pill's label is the contents' own title, and the entries are the margin
+ * contents' own links, copied each time the sheet opens, with the current
+ * section marked as Quarto marks it there (.active). Choosing an entry closes
+ * the sheet and goes to its section; Esc, the close button or the dimmed page
+ * close it and give focus back to the pill.
+ */
+(function () {
+  var toc = document.getElementById("TOC");
+  var list = toc && toc.querySelector("ul");
+  var heading = toc && toc.querySelector("#toc-title, .toc-title, h2");
+  if (!list || !heading || typeof HTMLDialogElement !== "function") return;
+  var title = heading.textContent.trim();
+
+  var LIST =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M9 6.5h11M9 12h11M9 17.5h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' +
+    '<circle cx="4.5" cy="6.5" r="1.3" fill="currentColor"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor"/>' +
+    '<circle cx="4.5" cy="17.5" r="1.3" fill="currentColor"/></svg>';
+  var CLOSE =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+  var pill = document.createElement("button");
+  pill.type = "button";
+  pill.className = "contents-pill";
+  pill.setAttribute("aria-haspopup", "dialog");
+  pill.innerHTML = LIST + "<span></span>";
+  pill.lastChild.textContent = title;
+
+  var sheet = document.createElement("dialog");
+  sheet.className = "contents-sheet";
+  sheet.setAttribute("aria-labelledby", "contents-sheet-title");
+  sheet.innerHTML =
+    '<div class="contents-sheet__inner">' +
+    '<div class="contents-sheet__head">' +
+    '<div class="contents-sheet__title" id="contents-sheet-title"></div>' +
+    '<button type="button" class="contents-sheet__close" aria-label="Close">' + CLOSE + "</button>" +
+    "</div>" +
+    '<div class="contents-sheet__list"></div>' +
+    "</div>";
+  sheet.querySelector(".contents-sheet__title").textContent = title;
+  var body = sheet.querySelector(".contents-sheet__list");
+
+  // The margin contents' links, as they stand: no ids (they would repeat),
+  // none of Quarto's hooks (its scrollspy and collapse act on #TOC alone).
+  function fill() {
+    var copy = list.cloneNode(true);
+    copy.removeAttribute("class");
+    Array.prototype.forEach.call(copy.querySelectorAll("[id]"), function (el) { el.removeAttribute("id"); });
+    Array.prototype.forEach.call(copy.querySelectorAll("ul"), function (el) { el.removeAttribute("class"); });
+    var from = list.querySelectorAll("a"), to = copy.querySelectorAll("a");
+    for (var i = 0; i < to.length; i++) {
+      to[i].removeAttribute("data-scroll-target");
+      to[i].className = "";
+      if (from[i] && from[i].classList.contains("active")) {
+        to[i].className = "active";
+        to[i].setAttribute("aria-current", "location");
+      }
+    }
+    body.replaceChildren(copy);
+  }
+
+  var jumping = null;
+  pill.addEventListener("click", function () {
+    fill();
+    sheet.showModal();
+    var current = body.querySelector("a.active");
+    if (current) current.scrollIntoView({ block: "nearest" });
+  });
+  sheet.querySelector(".contents-sheet__close").addEventListener("click", function () { sheet.close(); });
+  // A click on the dimmed page lands on the dialog itself, outside its box.
+  sheet.addEventListener("click", function (event) { if (event.target === sheet) sheet.close(); });
+  // Quarto writes the contents' links out in full, with the folder's address
+  // (…/article/#section), so a link is this page's own when the paths match
+  // once a trailing index.html is set aside.
+  var page = function (path) { return path.replace(/index\.html$/, ""); };
+  body.addEventListener("click", function (event) {
+    var link = event.target.closest("a");
+    if (!link || !link.hash || page(link.pathname) !== page(location.pathname)) return;
+    event.preventDefault();
+    jumping = link.hash;
+    sheet.close();
+  });
+  // Closed: after an entry, go to its section and put focus on its heading,
+  // where reading picks up (in this order, since going to a fragment moves
+  // focus to the page itself); otherwise focus goes back to the pill.
+  sheet.addEventListener("close", function () {
+    var hash = jumping;
+    jumping = null;
+    var target = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (!target) { pill.focus(); return; }
+    if (location.hash === hash) target.scrollIntoView();
+    else location.hash = hash;
+    var h = target.matches("h1, h2, h3, h4") ? target : target.querySelector("h1, h2, h3, h4");
+    if (h) {
+      if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1");
+      h.focus({ preventScroll: true });
+    }
+  });
+  // Widened past the phone tier, the margin contents are back: close.
+  var wide = window.matchMedia("(min-width: 768px)");
+  var onWide = function (event) { if (event.matches && sheet.open) sheet.close(); };
+  if (wide.addEventListener) wide.addEventListener("change", onWide);
+
+  // At the top of the article the pill would sit over its opening lines, so
+  // it waits until the title block, down to the author and date row, has
+  // gone off the top of the screen, and goes again when that row comes back.
+  // Hidden, it is out of the tab order too.
+  var block = document.querySelector("#title-block-header .quarto-title-meta") || document.getElementById("title-block-header");
+  if (block && typeof IntersectionObserver === "function") {
+    pill.classList.add("contents-pill--away");
+    new IntersectionObserver(function (entries) {
+      var seen = entries[entries.length - 1];
+      pill.classList.toggle("contents-pill--away", seen.boundingClientRect.bottom > 0);
+    }).observe(block);
+  }
+
+  document.body.appendChild(pill);
+  document.body.appendChild(sheet);
+  document.body.classList.add("has-contents-pill");
+})();
+</script>
+<script>
+/*
+ * Table edges: a wide table on a narrow screen scrolls inside its own frame
+ * (styles/components/article-tables.scss). This marks the frame while there
+ * is more table to reach at its start or its end, so the frame shows a faint
+ * shadow on that side, and gives the shadow the body rows' place, so it never
+ * lies under the headings. A table that fits gets no shadow. Without this
+ * script the tables still scroll, only unshadowed.
+ */
+(function () {
+  function edges(box) {
+    var table = box.querySelector("table"), body = table && table.tBodies[0];
+    if (body) {
+      var frame = box.getBoundingClientRect(), rows = body.getBoundingClientRect();
+      box.style.setProperty("--table-body-top", (rows.top - frame.top) + "px");
+      box.style.setProperty("--table-body-height", rows.height + "px");
+    }
+    var reach = box.scrollWidth - box.clientWidth;
+    box.classList.toggle("table-more-start", reach > 1 && box.scrollLeft > 1);
+    box.classList.toggle("table-more-end", reach > 1 && box.scrollLeft < reach - 1);
+  }
+
+  function init() {
+    var boxes = document.querySelectorAll("figure.quarto-float-tbl > div[aria-describedby]");
+    Array.prototype.forEach.call(boxes, function (box) {
+      edges(box);
+      box.addEventListener("scroll", function () { edges(box); }, { passive: true });
+      // A width change (a turned phone, the fonts arriving) moves the reach:
+      // the frame's own, or the table's inside it.
+      if (typeof ResizeObserver === "function") {
+        var watch = new ResizeObserver(function () { edges(box); });
+        watch.observe(box);
+        if (box.querySelector("table")) watch.observe(box.querySelector("table"));
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/yifanmillerliao\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Miller Liao</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>Updated 2026-12-19</p>
+</div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"right","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
