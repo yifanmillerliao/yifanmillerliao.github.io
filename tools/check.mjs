@@ -129,7 +129,7 @@ const padd = (k, ms) => { const e = PROF[k] || (PROF[k] = { ms: 0, n: 0 }); e.ms
 const timed = async (k, f) => { const t0 = pnow(); try { return await f(); } finally { padd(k, pnow() - t0); } };
 const timedS = (k, f) => { const t0 = pnow(); try { return f(); } finally { padd(k, pnow() - t0); } };
 const evalPhase = (expr) => expr === PREP ? 'navigation (settle)' : expr === HIDE_TEXT || expr === SHOW_TEXT ? 'text hide/show'
-  : expr.startsWith('window.scrollTo(0, ') ? 'scroll settle' : /^\(function (collect|probePoints|meets|siteRules|markTarget|whereTarget|markGraphics)\b/.test(expr) ? 'DOM checks' : 'other page scripts';
+  : expr.startsWith('(async () => { window.scrollTo(0, ') ? 'scroll settle' : /^\(function (collect|probePoints|meets|siteRules|markTarget|whereTarget|markGraphics)\b/.test(expr) ? 'DOM checks' : 'other page scripts';
 
 // ── PNG ────────────────────────────────────────────────────────
 // The same pixels as before (RGBA, alpha 255 for RGB), each row's filter in
@@ -369,10 +369,12 @@ const PREP = `(async () => {
   const urls = new Set();
   for (const el of document.querySelectorAll('*')) { const bi = getComputedStyle(el).backgroundImage; if (bi && bi !== 'none') for (const m of bi.matchAll(/url\\("?([^")]+)"?\\)/g)) if (!m[1].startsWith('data:')) urls.add(m[1]); }
   await Promise.all([...urls].map((u) => new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = u; })));
-  // Everything is decoded now: paint the page afresh, so nothing of the first
-  // paint (drawn while images were still arriving) is left on the screen.
-  document.body.style.display = 'none'; document.body.offsetHeight; document.body.style.display = '';
+  // Everything has loaded; once the page has settled, paint it afresh, so
+  // nothing of the first paint (drawn while images were still arriving) is
+  // left on the screen. Repainting before the wait, not after, left the
+  // corners of some rounded photographs a level apart from load to load.
   await new Promise((r) => setTimeout(r, 300));
+  document.body.style.display = 'none'; document.body.offsetHeight; document.body.style.display = '';
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   return { fontErrors: [...document.fonts].filter((f) => f.status === 'error').map((f) => f.family) };
 })()`;
@@ -1089,7 +1091,13 @@ async function captureShots(t, key, w, vh, info, scroll, scheme) {
     const top = taken[ci];
     // The page's own scroll handlers (the contents' highlight, Quarto's margin
     // logic) run after the scroll; let them finish before either capture.
-    if (scrolls) await t.evaluate(`window.scrollTo(0, ${top}); new Promise((r) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(r)), 120))`);
+    // Then paint the screen afresh (visibility, so nothing moves or scrolls):
+    // a part painted ahead, before it scrolled into view, kept the corners of
+    // rounded images (a project card's cover) up to five levels apart from
+    // load to load.
+    if (scrolls) await t.evaluate(`(async () => { window.scrollTo(0, ${top}); await new Promise((r) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(r)), 120));
+      document.body.style.visibility = 'hidden'; document.body.offsetHeight; await new Promise((r) => requestAnimationFrame(r));
+      document.body.style.visibility = ''; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); })()`);
     const clip = region || { x: 0, y: scrolls ? top : 0, width: w, height: Math.min(vh, info.height - top) || vh };
     reach = Math.max(reach, clip.y + clip.height);
     const N = (await t.shot(clip)).img;
