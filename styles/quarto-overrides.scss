@@ -383,6 +383,11 @@ $search-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' 
 @include from($bp-phone) {
   .aa-DetachedContainer--modal { border-radius: var(--r-container); }
 }
+// Bootstrap rounds a card's top image to its own card corner less the border
+// (6 - 1 = 5px). A cover sits inside our card's 10px corner, whose clip
+// (overflow: hidden, components/cards.scss) is the one curve it needs: with
+// a second, smaller one inside it the card showed in the corner between them.
+.quarto-listing .card-img-top { border-radius: 0; }
 // glightbox draws its close and arrow buttons at 4px, from a (0,2,0) rule;
 // they are controls.
 .glightbox-clean .gcontainer .gbtn { border-radius: var(--r-control); }
