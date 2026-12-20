@@ -111,3 +111,8 @@ div.callout .callout-toggle::before { color: $sage-ink-strong; }
   position: relative;
   top: var(--ink-shift, #{$bar-ink-shift});
 }
+// The x̄ in the legend's words, in the body face: Spectral SC has no anchor to
+// set the combining bar over its x (it lands on the x's right edge), Source
+// Serif 4 has one. Its lowercase x stands as tall as the small caps. No line
+// box of its own: the line keeps its height in the label face.
+.callout-legend__symbol { font-family: $font-family-body; line-height: 0; }

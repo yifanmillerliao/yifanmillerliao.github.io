@@ -36,9 +36,13 @@ function Pandoc(doc)
   if not quarto.doc.is_format("html") then return nil end
   local words = doc.meta["callout-legend"]
   if words == nil or not has_collapsible(doc.blocks) then return nil end
+  -- The x̄ in the words gets its own face (callouts.scss): the label face
+  -- cannot put the bar over its x.
+  local text = escape_html(pandoc.utils.stringify(words))
+    :gsub("x\u{304}", '<span class="callout-legend__symbol">%0</span>')
   local html = '<div class="callout-legend" role="note">'
     .. '<span class="callout-legend__mark" role="img" aria-label="x-bar symbol"></span>'
-    .. '<p class="callout-legend__text">' .. escape_html(pandoc.utils.stringify(words)) .. "</p>"
+    .. '<p class="callout-legend__text">' .. text .. "</p>"
     .. "</div>"
   table.insert(doc.blocks, 1, pandoc.RawBlock("html", html))
   return doc
