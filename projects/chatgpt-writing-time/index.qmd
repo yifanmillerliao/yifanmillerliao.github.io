@@ -105,7 +105,7 @@ The **exclusion restriction**[^t-excl] requires that assignment affect writing b
 We cannot confidently rule out this possibility. We therefore focus on the effect of offering ChatGPT, which is also directly relevant to organizations deciding whether to introduce AI tools to their employees.
 :::
 
-We estimate this effect separately within each incentive condition, adjusting for participants' first-task behavior, occupation and **writing prompt order**[^t-order].
+We estimate this effect separately within each incentive condition, adjusting for participants' first-task behavior, occupation and writing prompt order.
 
 ::: {.callout-note collapse="true"}
 ## How we estimate the treatment effects
@@ -163,7 +163,7 @@ To test for these differences directly, we conduct six **joint robust F-tests**[
 
 Across all three kinds of incentives, participants who are offered ChatGPT reported spending a smaller share of their time drafting and a larger share editing.
 
-The shift was substantial. Our adjusted estimates suggest that the share of time spent drafting fell by 19 to 26 **percentage points**[^t-pp], while the share spent editing rose by 10 to 24 percentage points.
+The shift was substantial. Our adjusted estimates suggest that the share of time spent drafting fell by 19 to 26 percentage points, while the share spent editing rose by 10 to 24 percentage points.
 
 ![How participants divided their reported writing time on the second task. Across all three conditions, drafting accounted for a smaller share and editing for a larger share among participants offered ChatGPT. Each bar shows the average of individual participants' time shares.](images/reported_shares.png){#fig-shares fig-alt="Six horizontal bars showing the percentage of writing time devoted to brainstorming, drafting, editing and other activities. The ChatGPT group reports a smaller drafting share and a larger editing share in every condition."}
 
@@ -478,11 +478,7 @@ One limitation of these checks is that all 19 specifications rely on the same se
 
 [^t-excl]: The assumption that the offer changes writing only by changing whether people use ChatGPT. It fails if anything else that came with the offer, such as the guidance on what ChatGPT can do, changed how people wrote.
 
-[^t-order]: Each participant wrote two tasks, and which of the two writing prompts came first was decided at random. Adjusting for it removes any difference that comes from one prompt being easier than the other.
-
 [^t-ols]: The standard way to fit a regression line: it chooses the line that makes the squared distances between the data points and the line as small as possible. With a single yes-or-no variable, the fitted difference is simply the gap between the two groups' averages.
-
-[^t-pp]: The difference between two percentages. Going from 20% to 30% is a rise of 10 percentage points, which is a 50% increase.
 
 [^t-hc3]: Standard errors that do not assume every participant's outcome is equally variable. The HC3 version also accounts for how strongly each observation pulls on the fitted regression, which makes it more cautious in samples of a few hundred people like this one.
 

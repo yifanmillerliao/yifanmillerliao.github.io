@@ -4,7 +4,7 @@
  * superscript beside it (.term-hover, styles/components/footnotes.scss).
  */
 (function () {
-  /* Ten glossary notes are written as <strong>term</strong><sup-ref>. Only the
+  /* Glossary notes are written as <strong>term</strong><sup-ref>. Only the
      superscript is hoverable by default, which is a small target for a word
      the reader is actually stuck on. Extend each note's trigger to cover the
      term itself. Quarto builds its tippy instances after this script runs, so
@@ -12,8 +12,8 @@
   /* The term must be immediately before the reference, with nothing but
      whitespace between. previousElementSibling is not enough: it skips over
      text nodes, so a run-in bold heading earlier in the same paragraph would
-     be claimed by a note at the end of the sentence. The article has 42 bold
-     spans and only 11 are glossary terms. */
+     be claimed by a note at the end of the sentence: most of an article's
+     bold spans are not glossary terms. */
   function adjacentStrong(ref) {
     var n = ref.previousSibling;
     while (n && n.nodeType === 3 && n.nodeValue.trim() === "") {
