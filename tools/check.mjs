@@ -19,7 +19,12 @@
 // site's selectors that matched nothing in any capture, and prints size
 // figures: stylesheet lines, breakpoints, !important, colour literals outside
 // the tokens file, and script lines. It also fails when a page uses a Chinese
-// character that the Chinese face's subset lacks (cjkCoverage).
+// character that the Chinese face's subset lacks (cjkCoverage), or the About
+// page's secret section one that its pixel face lacks (pixelCoverage).
+//
+// The About page is captured as a visitor first finds it, its secret section
+// locked, and again unlocked (VARIANTS); the section's game and the navbar's
+// dot are states (STATES).
 //
 // Fixed probes (PROBES) read the colour at points on the figure plates, the
 // lightbox sheets, the hero and the photographs, and compare it with the
@@ -659,7 +664,14 @@ function readProbe(pt, N, top, left) {
 //   - hover: a real pointer over the part;
 //   - focus: keyboard focus, forced, so it shows the :focus-visible look;
 //   - lit: all four marks pressed, without opening the egg;
-//   - open: a closed callout opened by its header.
+//   - open: a closed callout opened by its header;
+//   - question, reveal, result: the About page's game at its first question,
+//     with a pick revealed, and finished.
+// A part with `unlock` is on the About page with its secret section open (an
+// egg found, stored as a visitor's browser would have it): 'unseen' while the
+// section has not been seen, so the navbar's dot shows, 'seen' after. These
+// load with less motion, so the band's signs are lit and nothing is caught
+// mid-flicker, and wait for the section's words to arrive.
 // Graphics that carry meaning without words (a mark's box and drawing, an
 // icon, a quiet button's outline, a focus ring, the current page's rule) are
 // measured by what they add: each is hidden, captured again, and its pixels
@@ -698,7 +710,36 @@ const STATES = [
   { page: ARTICLE, name: 'callout', sel: 'div.callout', states: ['open'] },
   // The Contents button, below 768 (hidden in the page captures, above).
   { page: ARTICLE, name: 'contents-pill', sel: '.contents-pill', states: ['base', 'hover', 'focus'], pill: true, graphics: [ICON('svg')] },
+  // The secret section's navbar dot (in the bar, and in the phone menu), and
+  // its game.
+  { page: 'about', name: 'nav-dot', sel: '#quarto-header .nav-link[href$="about.html"]', states: ['base'], menu: true, unlock: 'unseen', graphics: [['dot', null, '--secret-dot: 0']] },
+  { page: 'about', name: 'game', sel: '.secret .tot', states: ['question', 'reveal', 'result'], unlock: 'seen', tall: true },
 ];
+// Pages in another state, captured whole like a page, at every width in each
+// scheme, compared with the baseline, text contrast included.
+const VARIANTS = [
+  // The About page with its secret section open and seen (no dot), its game
+  // at the first question.
+  { page: 'about', name: 'unlocked', unlock: 'seen' },
+];
+// The About page's secret section: the storage a visitor's browser would hold
+// (eggs-found; secret-seen; no game played), and the wait for its words.
+const UNLOCK = (mode) => `(() => { localStorage.removeItem('this-or-that');
+  ${mode ? `localStorage.setItem('eggs-found', '["marks"]'); ${mode === 'seen' ? "localStorage.setItem('secret-seen', '1');" : "localStorage.removeItem('secret-seen');"}` : "localStorage.removeItem('eggs-found'); localStorage.removeItem('secret-seen');"} })()`;
+const SECRET_READY = `(async () => { for (let i = 0; i < 200 && !document.querySelector('.secret .tot__panel'); i++) await new Promise((r) => setTimeout(r, 25));
+  return Boolean(document.querySelector('.secret .tot__panel')); })()`;
+// The game played: the pick that is revealed, then the rest, to the result.
+// These picks agree with Miller's on three of five, so the result shows its
+// middle band and two questions picked differently.
+const PICKS = ['A', 'A', 'B', 'A', 'A'];
+const PLAY = (from, to) => `(async () => { const wait = () => new Promise((r) => setTimeout(r, 30)), picks = ${JSON.stringify(PICKS)};
+  for (let k = ${from}; k < ${to}; k++) {
+    const n = document.querySelector('.tot__button--next'); if (n) { n.click(); await wait(); }
+    const o = document.querySelector('.tot__option[data-opt="' + picks[k] + '"]:not(:disabled)'); if (o) { o.click(); await wait(); }
+  }
+  if (${to} >= picks.length) { const n = document.querySelector('.tot__button--next'); if (n) { n.click(); await wait(); } }
+  if (document.activeElement) document.activeElement.blur();
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); })()`;
 // Overlays, captured as the screen; `root` is what their text is read from.
 const OVERLAYS = [
   { page: 'index', name: 'menu', widths: [390], open: 'menu', root: '#quarto-header' },
@@ -810,10 +851,32 @@ function cjkCoverage(pages) {
   return { ok: true, desc: used.size ? `${used.size} on ${pageCount} page${pageCount === 1 ? '' : 's'} (${[...used.keys()].join('')}), all in the Chinese face's subset` : 'none on the site' };
 }
 
+// The secret section's pixel face: every character in its words (the
+// fragment, assets/secret/secret.html: its text and its data- labels) and
+// those the game writes has to be in the subset's unicode-range in the built
+// assets/fonts/fonts.css. tools/pixel_font.py rebuilds the subset.
+function pixelCoverage() {
+  const frag = path.join(SITE, 'assets/secret/secret.html');
+  if (!fs.existsSync(frag)) return { ok: true, desc: 'no secret section' };
+  const css = fs.readFileSync(path.join(SITE, 'assets/fonts/fonts.css'), 'utf8');
+  const face = css.split('@font-face').find((b) => /font-family:\s*'Departure Mono'/.test(b)) || '';
+  const have = new Set(), range = (face.match(/unicode-range:([^;]+);/) || [, ''])[1];
+  for (const [, a, b] of range.matchAll(/U\+([0-9A-F]+)(?:-([0-9A-F]+))?/gi)) for (let c = parseInt(a, 16); c <= parseInt(b || a, 16); c++) have.add(c);
+  const html = fs.readFileSync(frag, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  const unq = (t) => t.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n));
+  let text = '0123456789 /';
+  for (const [, t] of html.matchAll(/>([^<]+)</g)) text += unq(t);
+  for (const [, v] of html.matchAll(/\sdata-[\w-]+="([^"]*)"/g)) text += unq(v);
+  const used = new Set([...text].filter((c) => c === ' ' || !/\s/.test(c)));
+  const lacking = [...used].filter((c) => !have.has(c.codePointAt(0)));
+  if (lacking.length) return { ok: false, desc: `not in the pixel face's subset: ${lacking.map((c) => JSON.stringify(c)).join(' ')}; run tools/pixel_font.py, then render` };
+  return { ok: true, desc: `${used.size} characters in the secret section, all in the pixel face's subset` };
+}
+
 // ── run ────────────────────────────────────────────────────────
 const findPages =(dir, rel = '') => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
   const r = path.posix.join(rel, e.name);
-  if (e.isDirectory()) return e.name === 'site_libs' ? [] : findPages(path.join(dir, e.name), r);
+  if (e.isDirectory()) return e.name === 'site_libs' || r === 'assets' ? [] : findPages(path.join(dir, e.name), r);   // assets/: fragments, not pages
   return e.name.endsWith('.html') && fs.statSync(path.join(dir, e.name)).size > 500 ? [r] : [];
 });
 const keyOfPage = (rel) => rel.replace(/\/index\.html$/, '').replace(/\.html$/, '').replace(/^projects\//, '') || 'index';
@@ -827,6 +890,7 @@ const keyOfPage = (rel) => rel.replace(/\/index\.html$/, '').replace(/\.html$/, 
 function unitList(pages, statePages, pillRan) {
   const units = [];
   for (const scheme of SCHEMES) for (const [w, vh] of viewports) for (const rel of pages) units.push({ kind: 'page', scheme, w, vh, rel });
+  for (const scheme of SCHEMES) for (const [w, vh] of viewports) VARIANTS.forEach((v, vi) => { if (statePages[v.page]) units.push({ kind: 'variant', scheme, w, vh, vi }); });
   const stateWidths = viewports.filter(([w]) => STATE_WIDTHS.includes(w));
   for (const scheme of SCHEMES) for (const [w, vh] of stateWidths) {
     for (const page of [...new Set(STATES.map((t) => t.page))]) if (statePages[page]) units.push({ kind: 'states', scheme, w, vh, page });
@@ -918,13 +982,23 @@ async function runUnit(t, u) {
     await t.s('DOM.enable'); await t.s('CSS.enable');
     await t.setScheme(scheme);
     await metrics(w, vh);
-    let loaded = false, extra = null;
+    let loaded = false, extra = null, unlocked = null;
     for (const st of STATES.filter((x) => x.page === page)) {
+      // The secret section's parts: its storage set, then a fresh page.
+      if ((st.unlock || null) !== unlocked) {
+        unlocked = st.unlock || null;
+        await t.s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: unlocked ? 'reduce' : 'no-preference' }] });
+        await t.navigate(`${E.BASE}/${rel}`); await t.evaluate(UNLOCK(unlocked)); loaded = false;
+      }
       for (const state of st.states) {
         const key = `${page}~${st.name}~${state}`; t.current = `${key} @${w}${tag(scheme)}`;
         // A fresh page for the egg, the menu and the Contents button, and after them.
         const needs = st.egg ? 'egg' : st.menu ? 'menu' : st.pill ? 'pill' : null;
-        if (!loaded || (extra && needs !== extra)) { await t.navigate(`${E.BASE}/${rel}`); await t.evaluate(PREP); loaded = true; extra = null; }
+        if (!loaded || (extra && needs !== extra)) {
+          await t.navigate(`${E.BASE}/${rel}`);
+          if (unlocked && !(await t.evaluate(SECRET_READY))) { out.missing.push([`${st.name} (the section did not load)`, `@${w}`]); break; }
+          await t.evaluate(PREP); loaded = true; extra = null;
+        }
         await t.s('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 0, y: 0 });
         await t.evaluate(RESET);
         if (needs === 'egg' && extra !== 'egg') { await t.evaluate(OPEN.egg); extra = 'egg'; }
@@ -949,16 +1023,47 @@ async function runUnit(t, u) {
             await ${settle(60)}; })()`);
         } else if (state === 'lit') {
           await t.evaluate(`(() => { document.querySelectorAll('.brand-mark').forEach((m) => m.setAttribute('aria-pressed', 'true')); return ${settle(60)}; })()`);
+        } else if (state === 'reveal') {
+          await t.evaluate(PLAY(0, 1)); await t.evaluate(settle(60));
+        } else if (state === 'result') {
+          await t.evaluate(PLAY(1, PICKS.length)); await t.evaluate(settle(60));
         }
         at = await t.evaluate(`(${whereTarget})()`);
+        // A part taller than the screen (`tall`: the game's result on a phone)
+        // is captured whole on a screen grown to hold it.
+        let grown = false;
+        if (st.tall && at.box[3] - at.box[1] + 24 > at.vh) {
+          await metrics(w, Math.ceil(at.box[3] - at.box[1] + 24)); grown = true;
+          await t.evaluate(`(async () => { document.querySelector('[data-check]').scrollIntoView({ block: 'center' }); await ${settle(60)}; })()`);
+          at = await t.evaluate(`(${whereTarget})()`);
+        }
         const info = await t.evaluate(`(${collect})('[data-check], [data-tippy-root]', ${partsJSON})`);
         out.used.push(...info.matched);
         const res = await capture(key, w, vh, { ...info, height: vh, overflow: 0, offenders: [] }, regionOf(at), scheme);
         out.results.push(res);
+        if (grown) await metrics(w, vh);
         await measureGraphics(`${page} ${st.name} ${state} @${w}`, scheme, [...(st.graphics || []).filter((g) => !g[3] || g[3].includes(state)), ...(state === 'focus' ? [RING] : [])], res);
         if (forced) await t.s('CSS.forcePseudoState', { nodeId: forced, forcedPseudoClasses: [] });
       }
     }
+    return out;
+  }
+
+  if (u.kind === 'variant') {
+    // A page in another state (VARIANTS), captured whole like a page.
+    const { scheme, w, vh } = u, v = VARIANTS[u.vi], rel = E.statePages[v.page], key = `${v.page}~${v.name}`;
+    t.current = `${key} @${w}${tag(scheme)}`;
+    process.stderr.write(`  ${t.current}\n`);
+    await t.s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
+    await metrics(w, vh);
+    await t.navigate(`${E.BASE}/${rel}`); await t.evaluate(UNLOCK(v.unlock));
+    await t.navigate(`${E.BASE}/${rel}`);
+    if (!(await t.evaluate(SECRET_READY))) { out.missing.push([`${key} (the section did not load)`, `@${w}`]); return out; }
+    const prep = await t.evaluate(PREP); out.fontWarnings.push(...prep.fontErrors);
+    const info = await t.evaluate(`(${collect})(null, ${partsJSON})`);
+    out.used.push(...info.matched);
+    info.probes = [];
+    out.results.push(await capture(key, w, vh, info, true, scheme));
     return out;
   }
 
@@ -1314,14 +1419,14 @@ async function main() {
   fs.rmSync(RUN_DIR, { recursive: true, force: true }); fs.mkdirSync(RUN_DIR, { recursive: true });
 
   const server = await serve(), BASE = `http://127.0.0.1:${server.address().port}`;
-  const statePages = {}; for (const name of new Set([...STATES, ...OVERLAYS].map((t) => t.page).concat('index', ARTICLE))) { const rel = pages.find((p) => keyOfPage(p) === name); if (rel) statePages[name] = rel; }
+  const statePages = {}; for (const name of new Set([...STATES, ...OVERLAYS, ...VARIANTS].map((t) => t.page).concat('index', ARTICLE))) { const rel = pages.find((p) => keyOfPage(p) === name); if (rel) statePages[name] = rel; }
   const pillRan = Boolean(statePages[ARTICLE]) && viewports.some(([w]) => w < 768);
   const units = unitList(pages, statePages, pillRan);
   // Longest first, so no worker is left with the lichess article at the end:
   // a page's cost is its screens in the baseline (or a guess), a state
   // group's its states.
   const cost = (u) => u.kind === 'page' ? 3 + ((baseMeta && baseMeta.shots[sid(keyOfPage(u.rel), u.w, u.scheme)] || {}).chunks || 4) * (QUICK ? 0 : 1) + (QUICK ? 3 : 0)
-    : u.kind === 'states' ? 2 * STATES.filter((x) => x.page === u.page).reduce((n, x) => n + x.states.length, 0) : u.kind === 'overlay' ? 4 : 12;
+    : u.kind === 'states' ? 2 * STATES.filter((x) => x.page === u.page).reduce((n, x) => n + x.states.length, 0) : u.kind === 'overlay' ? 4 : u.kind === 'variant' ? 10 : 12;
   const queue = units.map((u, i) => i).sort((a, b) => cost(units[b]) - cost(units[a]) || a - b);
   const jobs = Math.min(JOBS, units.length);
   const env = { BASE, RUN_DIR, BASE_DIR, SAVE, QUICK, compared, baseShots: baseMeta ? baseMeta.shots : {}, statePages, partTests: [], pairsBy: {} };
@@ -1520,6 +1625,8 @@ async function main() {
   say(`  theme lists: ${tl.ok ? '' : '!! '}${tl.desc}`);
   const cjk = cjkCoverage(findPages(SITE));
   say(`  Chinese characters: ${cjk.ok ? '' : '!! '}${cjk.desc}`);
+  const pixel = pixelCoverage();
+  say(`  pixel face: ${pixel.ok ? '' : '!! '}${pixel.desc}`);
 
   // What failed, apart from differences from the baseline (which saving one
   // approves): a run with none of these can become the baseline as it is.
@@ -1532,6 +1639,7 @@ async function main() {
   if (fontWarnings.size || b.fonts.errors.length) failures.push('fonts');
   if (!themeLists().ok) failures.push('theme lists');
   if (!cjk.ok) failures.push('Chinese characters');
+  if (!pixel.ok) failures.push('pixel face');
   if (switchTest.length) failures.push('the light/dark switch');
   if (pillTest.length) failures.push('the Contents button');
   if (surfaces.length) failures.push('browser surfaces');
