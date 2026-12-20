@@ -15,6 +15,6 @@
     <a class="photo-strip__item" href="photography.html#2025-12-17-01" style="--ar: 1.50094; aspect-ratio: 800 / 533" aria-label="Photograph, 2025-12-17 — open in gallery"><img src="assets/photos/grid/2025-12-17-01.jpg" srcset="assets/photos/grid/2025-12-17-01.jpg 800w, assets/photos/full/2025-12-17-01.jpg 2000w" sizes="(min-width: 861px) 210px, (min-width: 600px) 317px, 270px" width="800" height="533" loading="lazy" decoding="async" alt=""></a>
   </div>
 </div>
-<p class="photo-strip__more"><a href="photography.html">View all photos →</a></p>
+<p class="photo-strip__more"><a class="home-pill" href="photography.html">View all photos<span aria-hidden="true"> →</span></a></p>
 </section>
 ```

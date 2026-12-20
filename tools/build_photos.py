@@ -247,13 +247,13 @@ def write_strip(items):
     body = "\n".join('  <div class="photo-strip__row">\n' + "\n".join(item(i) for i in r) + "\n  </div>"
                      for r in rows if r)
     label = f'<span class="mono">{esc(span)}</span>' if span else ""   # the years, or nothing
-    more = "View all photos →"
+    more = "View all photos"   # the pill's words; its arrow is drawn beside them, hidden from screen readers
     write_if_changed(STRIP,
         "```{=html}\n"
         '<section class="photo-strip">\n'
         f'<div class="sechead">\n  <h2>Photographs</h2>{label}\n</div>\n'
         f'<div class="photo-strip__rows">\n{body}\n</div>\n'
-        f'<p class="photo-strip__more"><a href="photography.html">{esc(more)}</a></p>\n'
+        f'<p class="photo-strip__more"><a class="home-pill" href="photography.html">{esc(more)}<span aria-hidden="true"> →</span></a></p>\n'
         "</section>\n"
         "```\n")
 

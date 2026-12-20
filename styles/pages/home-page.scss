@@ -427,59 +427,62 @@ $photo-shade-layer: radial-gradient(120% 55% at 100% 100%,
   }
 }
 
-// ── Home: the projects, the last row fading ─────────────────
-// Home shows the first projects in their listing order, at most four
-// (index.qmd, max-items). The last row fades into the page, its cards still
-// links, and the way to all of them sits over the fade:
-//   - one column (phones; the desktop's side-by-side cards): two full cards,
-//     the third fading;
-//   - two columns (600–1159): a full row, then two fading (with three
-//     projects, one fading card and an empty slot; the grid is kept).
-// The fade is a mask on the card's link, to transparent, not a layer over
-// it; the card's number, drawn on the grid cell, stays at full strength.
-// Everything is inside .home-projects, so the Projects page is untouched.
-$home-fade-cut: 220px;   // a side-by-side card (from 1160) cut at about half its height
-// Half gone a quarter of the way down, gone by four fifths, so the link
-// below sits on the page's own ground.
-@mixin home-fade {
-  -webkit-mask-image: linear-gradient(to bottom, black, 25%, transparent 80%);
-  mask-image: linear-gradient(to bottom, black, 25%, transparent 80%);
-}
-.home-projects .list.grid > [data-index]:nth-child(3) > .quarto-grid-link { @include home-fade; }
-.home-projects .list.grid > [data-index]:nth-child(n + 4) { display: none; }
-@include from($bp-desktop) {
-  .home-projects .list.grid > [data-index]:nth-child(3) { max-height: $home-fade-cut; overflow: hidden; }
-}
-// Below 1160 a card stacks, its cover on top: a fading card shows its cover,
-// about half the card; the rest stays in the page for screen readers, in a
-// row of no height.
-@include below($bp-desktop) {
-  .home-projects .list.grid > [data-index]:nth-child(n + 3) .quarto-grid-item { grid-template-rows: auto 0; }
-}
-@include between($bp-phone, $bp-desktop) {
-  .home-projects .list.grid > [data-index]:nth-child(n + 4) { display: block; }
-  .home-projects .list.grid > [data-index]:nth-child(n + 4) > .quarto-grid-link { @include home-fade; }
-}
-// The way to all the projects, in the photo strip's link style (terracotta:
-// it takes you somewhere), pulled up over the fading row to where it has
-// faded out, about three quarters down. A stacked cover is its column's
-// width over 1.32, and a percentage margin is a share of the width, so the
-// pull follows it.
-.home-projects__more {
-  position: relative;
-  z-index: 2;
-  margin-top: calc(-.3 * #{$home-fade-cut});
-  text-align: center;
-  font-size: $text-meta;
+// ── Home: the projects, the third a door to all of them ─────
+// Home shows the first three projects in their listing order (index.qmd,
+// max-items). The third sits in the cut-off place at every tier (one column
+// from 1160, two from 600, one below) and is the peek: tools/listings.py
+// makes it one link to the Projects page, its card hidden from screen
+// readers, with one pill. It is not a project: no number, no hover or lift.
+// Cut at about 300px, its card in grey at half strength under a veil of the
+// page colour; the pill, solid terracotta, at about 46% of its height.
+$home-peek-cut: 300px;
+// The pill, for the peek and for the photo strip's "View all photos".
+@mixin home-pill {
+  display: inline-block;
+  padding: $space-9 $space-20;
+  border-radius: var(--r-round);
+  background: var(--terra-fill);
+  color: var(--on-fill);
+  font-family: $font-family-body;
+  font-size: $text-pill;
   font-weight: 600;
-  p { margin: 0; }
+  line-height: 1.4;
+  white-space: nowrap;
 }
-@include between($bp-phone, $bp-desktop) {
-  .home-projects__more { margin-top: calc(-.3 * (100% - #{$space-24}) / 2 / 1.32); }
+.home-projects .home-peek-cell { max-height: $home-peek-cut; overflow: hidden; }
+.home-projects .home-peek-cell::before { display: none; }   // no number: it is not a project
+.home-peek {
+  position: relative;
+  display: block;
+  height: $home-peek-cut;
+  text-decoration: none;
+  // The card at its own height (tools/listings.py takes off Bootstrap's
+  // h-100), cut by the peek: its cover keeps its shape.
+  > .quarto-grid-item { height: auto; filter: grayscale(.85); opacity: .5; }
+  // The veil: clear at the top, the page colour at 35% by 35% of the way
+  // down, at 92% at the foot.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba($greige, 0), rgba($greige, .35) 35%, rgba($greige, .92));
+    pointer-events: none;
+  }
 }
-@include below($bp-phone) {
-  .home-projects__more { margin-top: calc(-.3 * 100% / 1.32); }
+.home-peek__pill {
+  @include home-pill;
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
 }
+// Under the pointer or focused, only the pill changes: a step darker, and
+// the focus ring goes round it, not round the card.
+.home-peek:hover .home-peek__pill,
+.home-peek:focus-visible .home-peek__pill { background: $terra-fill-hover; }
+.home-peek:focus-visible { outline: none; }
+.home-peek:focus-visible .home-peek__pill { @include focus-ring; }
 
 // ── Home: photo strip ────────────────────────────────────────
 // The first six photographs in photos.yml, written into _photo-strip.qmd by
@@ -503,10 +506,16 @@ $home-fade-cut: 220px;   // a side-by-side card (from 1160) cut at about half it
     border-radius: var(--r-media);   // the corner the gallery gives a photograph
   }
 }
+// The way to all the photographs: the peek's pill, centred under the strip,
+// with the same space above it as below it.
 .photo-strip__more {
-  margin: $space-18 0 0;
-  font-size: $text-meta;
-  font-weight: 600;
+  margin: $space-30 0;
+  text-align: center;
+}
+.home-pill {
+  @include home-pill;
+  text-decoration: none;
+  &:hover, &:focus-visible { background: $terra-fill-hover; color: var(--on-fill); }
 }
 // 600–860: two rows of three, each justified on its own.
 @include below($bp-narrow) {

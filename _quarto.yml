@@ -23,7 +23,8 @@ project:
     # (tools/page_weight.py).
     - tools/page_weight.py
     # The listings as the site shows them: the cards' tags as plain labels,
-    # each project's topic for the Projects page's filter (project-topics.tsv)
+    # each project's topic for the Projects page's filter (project-topics.tsv),
+    # and the home page's third card as the door to all the projects
     # (tools/listings.py).
     - tools/listings.py
   render:

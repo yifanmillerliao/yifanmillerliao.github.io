@@ -84,6 +84,10 @@ $on-fill: scheme($paper, $greige);
 //   schemes: the white label on it 7.8:1 in light (on $terra it was 4.1:1),
 //   the dark label 7.7:1 in dark;
 $terra-fill: $terra-text;
+// - the home page's pills (the peek's "View all projects", "View all
+//   photos") under the pointer or focused: a step darker in both schemes, the
+//   text on it 9.6:1 in light, 5.8:1 in dark (at rest 7.8:1 and 7.7:1).
+$terra-fill-hover: scheme(#74301A, #D98762);
 // - boxes that sit on the page colour in light and are raised in dark: the
 //   home hero (its box and the wash over its photograph) and the lightbox's
 //   sheet.
@@ -262,6 +266,7 @@ $text-pixel-tag:     11px;     // the "You" and "Miller" tags
 $text-body-sm:  16.75px;   // abstract, callouts, card subtitles, a photo's title under it
 $text-ui:       16.25px;   // menu, buttons, tables, hover notes, card descriptions
 $text-meta:     15.75px;   // title-block details, footnotes, photo captions, the hero's buttons
+$text-pill:     16px;      // the home page's pills: "View all projects", "View all photos"
 $text-caption:  15.25px;   // figure captions, the contents
 $text-fine:     14.75px;   // the footer
 
@@ -319,7 +324,7 @@ $space-104: 104px;
 $radius-container: 10px;   // cards, callouts and the legend, hover notes, the Contents sheet, the egg, the search panel
 $radius-control:   6px;    // buttons, tags and filter chips, inputs, the marks' boxes, the card numbers, inline code
 $radius-media:     4px;    // figures and their plates, photographs, the hero, the lightbox's sheet
-$radius-round:     999px;  // the Contents button, the sheet's handle, scroll thumbs
+$radius-round:     999px;  // the Contents button, the sheet's handle, scroll thumbs, the home page's pills
 
 // ── Layout ───────────────────────────────────────────────────
 $wrap-width: 1120px;   // the navbar, the footer and the wide pages
