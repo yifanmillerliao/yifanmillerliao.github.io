@@ -52,6 +52,14 @@
   .page-layout-full > main.content.column-page { grid-column: screen-start / screen-end; }
 }
 
+// The home page's column at full opacity. Quarto gives .column-page
+// opacity .999 beside its z-index (a grid item's z-index makes the stacking
+// context on its own); where the column is drawn as a layer of its own (below
+// 600, with the photo strip's scrolling row) the blend lowers every colour in
+// it by a level in dark, and the construction strip's pixel art is drawn to
+// the colour (styles/pages/home-construction.scss).
+.page-columns .column-page:has(.build) { opacity: 1; }
+
 // 20px between an article's tags and its description box
 // (components/article-header.scss). Quarto's own rule for it has this
 // selector and sets the margin to 0.

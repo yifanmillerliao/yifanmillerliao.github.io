@@ -7,7 +7,8 @@
  * .secret-unlocked, here, before it is drawn, so the About page's secret
  * section and its band show without a flash; .secret-unseen as well, for the
  * navbar's dot, until that section has been seen ("secret-seen"). Storage
- * that is blocked records nothing and unlocks nothing.
+ * that is blocked records nothing and unlocks nothing. eggs.has("id") says
+ * whether one has been found (the home page's crane lights its lamp).
  */
 (function () {
   var KEY = "eggs-found", SEEN = "secret-seen", root = document.documentElement;
@@ -24,6 +25,7 @@
     return on;
   }
   window.eggs = {
+    has: function (id) { return list().indexOf(id) >= 0; },
     found: function (id) {
       try {
         var l = list();

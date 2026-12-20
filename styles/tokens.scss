@@ -59,7 +59,7 @@ $sage-ink-strong: scheme(#41503D, #C9D8BC);
 
 // Two hairlines stronger than $line, where a line has to read as an edge:
 $line-strong: scheme(#D8D0C4, #7A7266);   // a card's border on hover; a table scrollbar on hover
-$line-button: scheme(#C9C1B4, #7A7266);   // the outline of the home hero's quieter button (3.4:1 in dark)
+$line-button: scheme(#C9C1B4, #7A7266);   // the construction strip's light lines (tools/build_construction.py; 3.4:1 in dark)
 
 // The home hero's three doors, one pill, heavy to light (Miller's colours,
 // 2026-12-19): each segment's ground, its ground under the pointer, and its
@@ -281,8 +281,8 @@ $text-pixel-ui-phone: 14px;    // the card's requirement on a phone
 $text-pixel-tag:     11px;     // the "You" and "Miller" tags
 $text-body-sm:  16.75px;   // abstract, callouts, card subtitles, a photo's title under it
 $text-ui:       16.25px;   // menu, buttons, tables, hover notes, card descriptions
-$text-meta:     15.75px;   // title-block details, footnotes, photo captions, the hero's buttons
-$text-pill:     16px;      // the home page's pills: "View all projects", "View all photos"
+$text-meta:     15.75px;   // title-block details, footnotes, photo captions; the construction strip's line on a phone
+$text-pill:     16px;      // the home page's pills: "View all projects", "View all photos"; the construction strip's line
 $text-doors:    17px;      // the home hero's three doors
 $text-doors-small: 16px;   // the same where the column is a small phone's
 $text-caption:  15.25px;   // figure captions, the contents
@@ -353,6 +353,13 @@ $wrap-width: 1120px;   // the navbar, the footer and the wide pages
 $grid-body-width:    754.5px;
 $grid-sidebar-width: 250px;
 $grid-margin-width:  250px;
+// The home page's construction strip (styles/pages/home-construction.scss):
+// pixel art drawn by tools/build_construction.py, one art pixel to 3px, and
+// every position and size a whole number of them.
+$build-px:          3px;
+$build-wide-from:   720px;   // the scene's wide layout from this width (the script's WIDE_MIN: 240 art pixels)
+$build-words-over:  960px;   // from a scene this wide its words sit over its top left (Miller's, 2026-12-19)
+$build-words-width: 470px;   // their width there (Miller's)
 
 // ── Breakpoints ──────────────────────────────────────────────
 // Widths where the layout changes, used through the mixins at the end of

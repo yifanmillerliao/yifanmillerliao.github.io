@@ -1,0 +1,174 @@
+/*-- scss:rules --*/
+
+// ── Home: the construction strip ──
+// Under the photo strip, its own fragment (_construction.qmd): a label, a
+// line, and a pixel scene of pawns in hard hats laying a chessboard while a
+// crane lowers a king under a cloth. tools/build_construction.py draws the
+// sprites, one set per scheme (assets/img/build/), and its layout() says
+// where each goes, in art pixels of $build-px from the scene's top left, for
+// a scene as wide as the column rounded down to whole art pixels. Every
+// number here is layout()'s: the pile, the pawn, the tile and the walker are
+// placed from the left edge, the crane, the king and the lamp from the right.
+// Two layouts: the narrow one, and the wide one from a scene of
+// $build-wide-from. Each sprite is drawn at its own size times $build-px,
+// pixelated. The king is the scene's one control, an egg; the rest is
+// hidden from assistive technology.
+$build-scheme: scheme(light, dark);
+$u: $build-px;
+@function build-url($name) { @return url("assets/img/build/#{$build-scheme}/#{$name}.png"); }
+@mixin sprite($name, $w, $h) {
+  width: $w * $u;
+  height: $h * $u;
+  background-image: build-url($name);
+}
+
+// The section starts 14px below the photos pill's margin: padding, so the two
+// do not collapse into one. The footer keeps its own margin.
+.build {
+  container: build / inline-size;
+  padding-top: $space-14;
+}
+.build__body { position: relative; }
+
+// The words: above the scene, 14px from it; from a scene of
+// $build-words-over, over its top left (no sprite stands there).
+.build__words { margin-bottom: $space-14; }
+.build__label {
+  @include label($label-sm);
+  letter-spacing: .06em;
+  color: var(--mut-text);
+  margin: 0 0 $space-4;
+}
+.build__line {
+  margin: 0;
+  font-size: $text-pill;
+  line-height: 1.55;
+  color: var(--body);
+}
+@include below($bp-phone) { .build__line { font-size: $text-meta; } }
+@container build (width >= #{$build-words-over}) {
+  .build__words {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: $build-words-width;
+    margin: 0;
+  }
+}
+
+// The scene: 50 art pixels tall, its width rounded down to whole art pixels
+// (where round() is unknown, the column's width).
+.build__scene {
+  --walk-time: 6s;
+  position: relative;
+  width: 100%;
+  width: #{"round(down, 100%, #{$u})"};
+  height: 50 * $u;
+}
+.build__art { position: absolute; inset: 0; }
+// (the sprites' own rules, below, set their images and sizes over this)
+.build__art > :where(span),
+.build__king::before,
+.build__king::after {
+  position: absolute;
+  background: 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+// The ground, from row 40: the laid board up to the laid edge, the planned
+// outline from it to the end, and their two ends.
+.build__ground-laid,
+.build__ground-planned,
+.build__ground-start,
+.build__ground-end { top: 40 * $u; height: 10 * $u; }
+.build__ground-laid {
+  left: 0;
+  width: calc(100% - #{40 * $u});
+  background-image: build-url(ground-laid);
+  background-size: (8 * $u) (10 * $u);
+  background-repeat: repeat-x;
+}
+.build__ground-planned {
+  left: calc(100% - #{40 * $u});
+  right: 0;
+  background-image: build-url(ground-planned);
+  background-size: (2 * $u) (10 * $u);
+  background-repeat: repeat-x;
+}
+.build__ground-start { left: 0; @include sprite(ground-start, 1, 10); }
+.build__ground-end { right: 0; @include sprite(ground-end, 1, 10); }
+
+// The narrow layout.
+.build__crane { top: 7 * $u; right: 5 * $u; @include sprite(crane-narrow, 35, 33); }
+.build__lamp {
+  display: none;
+  top: 6 * $u;
+  right: 29 * $u;
+  width: $u;
+  height: $u;
+  background: $night-dot;
+  box-shadow: $night-dot-glow;
+}
+.build__pile { top: 33 * $u; left: calc(100% - #{54 * $u}); @include sprite(pile, 8, 7); }
+.build__pawn, .build__tile { display: none; }
+.build__walker {
+  top: 23 * $u;
+  left: 3 * $u;
+  @include sprite(walker, 31, 17);
+  transform-origin: 50% 50%;
+}
+
+// The king: a button, its cloth drawn twice, the second (the darker cloth)
+// shown on hover and focus, so both are fetched with the page.
+.build__king {
+  position: absolute;
+  top: 20 * $u;
+  right: 2 * $u;
+  width: 13 * $u;
+  height: 19 * $u;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-control);
+  background: none;
+  cursor: pointer;
+  &::before, &::after { content: ""; inset: 0; }
+  &::before { background-image: build-url(king); }
+  &::after { background-image: build-url(king-hover); opacity: 0; }
+  &:hover::after, &:focus-visible::after { opacity: 1; }
+  &:focus-visible { @include focus-ring; }
+}
+
+// Lit once the king has been found (assets/html/eggs-head.html).
+.build__scene.is-lit .build__lamp { display: block; }
+
+// The wide layout.
+@container build (width >= #{$build-wide-from}) {
+  .build__scene { --walk-time: 8s; }
+  .build__ground-laid { width: calc(100% - #{140 * $u}); }
+  .build__ground-planned { left: calc(100% - #{140 * $u}); }
+  .build__crane { right: 9 * $u; @include sprite(crane-wide, 79, 33); }
+  .build__lamp { right: 71 * $u; }
+  .build__pile { left: calc(100% - #{188 * $u}); }
+  .build__pawn { display: block; top: 23 * $u; left: calc(100% - #{170 * $u}); @include sprite(pawn, 11, 17); }
+  .build__tile { display: block; top: 37 * $u; left: calc(100% - #{154 * $u}); @include sprite(tile, 7, 3); }
+  .build__walker { left: calc(100% - #{136 * $u}); }
+  .build__king { right: 6 * $u; }
+}
+
+// The walker (the pawn with the barrow) walks its layout's travel from its
+// start and back in steps of one art pixel, facing the way it goes: a round
+// trip in about 8s in the wide layout, 6s in the narrow. The number of steps
+// is the scene script's (_construction.qmd), from layout(); with less
+// motion, or without the script, it stands at its start.
+// (the steps are the animation's timing, which applies to each leg: a
+// keyframe's own timing cannot take var(); the turn is its own, at once)
+@keyframes build-walk {
+  0% { transform: translateX(0) scaleX(1); }
+  50% { transform: translateX(calc(var(--walk-steps) * #{$u})) scaleX(1); animation-timing-function: steps(1, start); }
+  50.001% { transform: translateX(calc(var(--walk-steps) * #{$u})) scaleX(-1); }
+  100% { transform: translateX(0) scaleX(-1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .build__scene.is-walking .build__walker { animation: build-walk var(--walk-time) steps(var(--walk-steps), end) infinite; }
+}

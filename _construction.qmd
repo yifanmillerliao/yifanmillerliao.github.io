@@ -1,0 +1,49 @@
+```{=html}
+<section class="build">
+<div class="build__body">
+  <div class="build__words">
+    <p class="build__label" id="build-label">This area is under construction</p>
+    <p class="build__line">I’m building a chess bot that plays the most bizarre moves without losing its advantage. Stay tuned.</p>
+  </div>
+  <div class="build__scene">
+    <div class="build__art" aria-hidden="true">
+      <span class="build__ground-laid"></span><span class="build__ground-planned"></span><span class="build__ground-start"></span><span class="build__ground-end"></span>
+      <span class="build__crane"></span><span class="build__lamp"></span>
+      <span class="build__pile"></span><span class="build__pawn"></span><span class="build__tile"></span><span class="build__walker"></span>
+    </div>
+    <button type="button" class="build__king" aria-labelledby="build-label"></button>
+  </div>
+</div>
+</section>
+<script>
+/*
+ * The construction strip's scene (styles/pages/home-construction.scss). The
+ * king is an egg: found, it is recorded like the others
+ * (assets/html/eggs-head.html), and from then on the crane's lamp is lit.
+ * The walker's number of steps is its travel in tools/build_construction.py's
+ * layout(): 26 art pixels in the wide layout (a scene of 240 art pixels and
+ * more), the room before the pile in the narrow one.
+ */
+(function () {
+  var scene = document.querySelector(".build__scene");
+  if (!scene) return;
+  var EGG = "construction", U = 3, WIDE = 240;
+  function walk() {
+    var a = Math.round(scene.getBoundingClientRect().width / U);
+    var steps = a >= WIDE ? 26 : Math.max(0, a - 90);
+    scene.style.setProperty("--walk-steps", steps);
+    scene.classList.toggle("is-walking", steps > 0);
+  }
+  function lamp() { scene.classList.toggle("is-lit", !!(window.eggs && window.eggs.has(EGG))); }
+  scene.querySelector(".build__king").addEventListener("click", function () {
+    if (!window.eggs) return;
+    window.eggs.found(EGG);
+    window.eggs.apply();
+  });
+  document.addEventListener("eggs-change", lamp);
+  lamp();
+  walk();
+  if ("ResizeObserver" in window) new ResizeObserver(walk).observe(scene);
+})();
+</script>
+```

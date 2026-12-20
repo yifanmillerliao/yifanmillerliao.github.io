@@ -76,3 +76,5 @@ shortcodes:
 :::
 
 {{< include _photo-strip.qmd >}}
+
+{{< include _construction.qmd >}}
