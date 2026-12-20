@@ -80,7 +80,7 @@
     var bands = [].map.call(game.querySelectorAll(".tot__bands > li"), function (li) {
       return { from: +li.getAttribute("data-from"), to: +li.getAttribute("data-to"), title: text(li, "[data-title]"), line: text(li, "[data-line]") };
     });
-    var handle = text(game, "[data-handle]"), handleNote = text(game, "[data-handle-note]");
+    var invite = text(game, "[data-invite]"), handle = text(game, "[data-handle]"), handleNote = text(game, "[data-handle-note]");
     var board = game.querySelector(".tot__board"), live = game.querySelector(".tot__live");
     var KEY = "this-or-that", answers = load();
 
@@ -202,6 +202,7 @@
         });
         p.appendChild(d);
       });
+      if (invite) p.appendChild(el("p", "tot__invite", invite));
       var end = el("div", "tot__end");
       var insLine = el("p", "tot__ins");
       insLine.appendChild(el("span", "tot__handle", handle));
