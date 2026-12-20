@@ -62,7 +62,7 @@ $line-strong: scheme(#D8D0C4, #7A7266);   // a card's border on hover; a table s
 $line-button: scheme(#C9C1B4, #7A7266);   // the outline of the home hero's quieter button (3.4:1 in dark)
 
 // The home hero's three doors, one pill, heavy to light (Miller's colours,
-// 2026-12-20): each segment's ground, its ground under the pointer, and its
+// 2026-12-19): each segment's ground, its ground under the pointer, and its
 // text. The text on each, at rest and under the pointer (the third composited
 // over the hero's grounds, light #F5F2EC, dark #2A2927 and #222120):
 //   light 14.6 / 9.6, 11.2 / 9.6, 12.4 / 11.2;  dark 13.0 / 15.0, 8.3 / 6.6, 10.0 / 7.9.
@@ -343,7 +343,7 @@ $radius-container: 10px;   // cards, callouts and the legend, hover notes, the C
 $radius-control:   6px;    // buttons, tags and filter chips, inputs, the marks' boxes, the card numbers, inline code
 $radius-media:     4px;    // figures and their plates, photographs, the hero, the lightbox's sheet
 $radius-round:     999px;  // the Contents button, the sheet's handle, scroll thumbs, the home page's pills
-$radius-doors:     8px;    // the home hero's three doors, one pill of three links (Miller's, 2026-12-20)
+$radius-doors:     8px;    // the home hero's three doors, one pill of three links (Miller's, 2026-12-19)
 
 // ── Layout ───────────────────────────────────────────────────
 $wrap-width: 1120px;   // the navbar, the footer and the wide pages
