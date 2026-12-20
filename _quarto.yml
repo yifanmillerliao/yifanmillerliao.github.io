@@ -201,6 +201,9 @@ format:
     code-fold: true
     include-in-header:
       - assets/html/fonts.html
+      # The eggs found so far, and the secret section unlocked by them,
+      # marked on the page before it is drawn.
+      - assets/html/eggs-head.html
       # The scheme declared to the browser, before the page is drawn.
       - assets/html/scheme-head.html
       # The tab icon (favicon.svg, favicon.ico, apple-touch-icon.png).

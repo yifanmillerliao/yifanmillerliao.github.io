@@ -1,0 +1,45 @@
+<script>
+/*
+ * The eggs found so far: their ids, a JSON list in localStorage ("eggs-found").
+ * An egg records its own id when it is found, eggs.found("id"), and calls
+ * eggs.apply() when it is done showing itself (the four marks' egg: on opening,
+ * and when its dialog closes). With at least one id the page is marked
+ * .secret-unlocked, here, before it is drawn, so the About page's secret
+ * section and its band show without a flash; .secret-unseen as well, for the
+ * navbar's dot, until that section has been seen ("secret-seen"). Storage
+ * that is blocked records nothing and unlocks nothing.
+ */
+(function () {
+  var KEY = "eggs-found", SEEN = "secret-seen", root = document.documentElement;
+  function list() {
+    try { var v = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+  function seen() {
+    try { return localStorage.getItem(SEEN) === "1"; } catch (e) { return true; }
+  }
+  function mark() {
+    var on = list().length > 0;
+    root.classList.toggle("secret-unlocked", on);
+    root.classList.toggle("secret-unseen", on && !seen());
+    return on;
+  }
+  window.eggs = {
+    found: function (id) {
+      try {
+        var l = list();
+        if (l.indexOf(id) < 0) { l.push(id); localStorage.setItem(KEY, JSON.stringify(l)); }
+      } catch (e) {}
+    },
+    apply: function () {
+      var on = mark();
+      document.dispatchEvent(new CustomEvent("eggs-change"));
+      return on;
+    },
+    seen: function () {
+      try { localStorage.setItem(SEEN, "1"); } catch (e) {}
+      root.classList.remove("secret-unseen");
+    }
+  };
+  mark();
+})();
+</script>

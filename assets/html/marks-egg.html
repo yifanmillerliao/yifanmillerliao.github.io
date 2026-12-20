@@ -74,16 +74,19 @@
       if (e.target === d && downOnScrim) d.close();
       downOnScrim = false;
     });
-    // Esc, the scrim and the close button all end here.
+    // Esc, the scrim and the close button all end here. Once it is closed,
+    // what finding it unlocks shows (assets/html/eggs-head.html).
     d.addEventListener("close", function () {
       document.documentElement.classList.remove("egg-open", "egg-gutter");
       marks().forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
       if (lastMark) lastMark.focus();
+      if (window.eggs) window.eggs.apply();
     });
     return d;
   }
 
   function openEgg() {
+    if (window.eggs) window.eggs.found("marks");   // found: recorded now, shown once it closes
     var d = eggDialog(), media = d.querySelector(".egg__media");
     if (!media.firstChild) {
       // Fetched now, on the first opening, never with the page.
