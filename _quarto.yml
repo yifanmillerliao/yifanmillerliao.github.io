@@ -225,6 +225,7 @@ format:
       - assets/html/figure-labels.html
       - assets/html/figure-lightbox.html
       - assets/html/glossary-hover.html
+      - assets/html/callout-bars.html
       - assets/html/contents-sheet.html
       - assets/html/table-scroll.html
     # Scoped to html deliberately: the caption LaTeX package rejects an em-dash

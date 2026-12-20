@@ -262,9 +262,14 @@ body.page-photos .glightbox-container .gslide-description {
 div.callout {
   border: 0 !important;  // Quarto's .callout.callout-style-default border-left (0,2,0)
 }
-div.callout.callout-style-default > .callout-header {
-  align-items: baseline !important;  // Quarto's (0,4,0) align-items: center
-}
+// A collapsible box's bar: Quarto takes its top padding off with (0,4,0), and
+// Bootstrap pads the chevron's button with !important utilities (.py-1), which
+// made the button the tallest thing in the bar and set the title's place by
+// its baseline. Both padded the same, the three items centred
+// (components/callouts.scss); Quarto's 5px above the chevron goes too.
+div.callout.callout-style-default > .callout-header[aria-expanded] { padding-top: $space-18; align-items: center; }
+div.callout .callout-btn-toggle { padding-top: 0 !important; padding-bottom: 0 !important; }   // Bootstrap's .py-1
+div.callout.callout-style-default .callout-toggle::before { display: block; margin-top: 0; }
 // The body, set clear of the badge and level with the title. The body's
 // element is both .callout-body-container and .callout-body, and Quarto pads
 // .callout-body half an em at each side with a (0,3,0) selector, which beat

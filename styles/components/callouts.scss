@@ -49,21 +49,37 @@ div.callout.callout-style-default > .callout-header {
 }
 // Quarto's note icon gives way to the x̄ mark
 div.callout .callout-icon-container { display: none; }
-// The header is a label, like the badge beside it.
-div.callout .callout-title-container {
+// The bar's title type, the legend's too: a label in the sage of the bars.
+@mixin bar-title {
   @include label($label-lg);
   letter-spacing: .04em;
   color: $sage-ink-strong;
 }
-// A zero-width space in the title's own type gives the mark the title's first
-// line: the header lines its items up by baseline, so the mark's box is that
-// line, one line or several, and the mark sits on its centre.
+// The bar centres its title's ink, not its line box: the mark, the title and
+// the chevron share one centre line (the header's items are centred:
+// quarto-overrides.scss), and the title is moved by half the difference
+// between the room above its ink and below it. That difference depends on
+// the letters at the top of its first line and the foot of its last (a "?"
+// or a quote stands above the small caps), so assets/html/callout-bars.html
+// measures each title and sets --ink-shift; without it, the shift for small
+// caps alone.
+$bar-ink-shift: -1.1px;
+div.callout .callout-title-container {
+  @include bar-title;
+  position: relative;
+  top: var(--ink-shift, #{$bar-ink-shift});
+}
+// A zero-width space in the title's own type gives the mark one line of the
+// title's height; the mark sits on its centre, which is the bar's.
 div.callout.callout-style-default > .callout-header::before {
   content: "\200B";
   @include label($label-lg);
   @include xbar-mark;
   display: flex;
 }
+// The chevron's button as tall as its chevron, the chevron on its centre.
+div.callout .callout-btn-toggle { display: flex; align-items: center; }
+div.callout .callout-toggle { display: block; line-height: 0; }
 // The body text is set clear of the badge, level with the title: its
 // padding is in quarto-overrides.scss, against Quarto's.
 div.callout .callout-body-container {
@@ -75,9 +91,11 @@ div.callout .callout-toggle::before { color: $sage-ink-strong; }
 // The legend: one static bar in the look of a shut box, no chevron, that says
 // what the mark means. filters/callout-legend.lua puts it after the title
 // block of every article with a collapsible box; its words are in _quarto.yml.
+// In the bars' title type, centred the same way: the mark on the centre line,
+// the words' ink on it too (--ink-shift, callout-bars.html).
 .callout-legend {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   background: $sagetint;
   border-radius: var(--r-container);
   padding: $space-18 $space-24;
@@ -85,11 +103,11 @@ div.callout .callout-toggle::before { color: $sage-ink-strong; }
 }
 .callout-legend__mark {
   @include xbar-mark;
-  height: calc(#{$text-body-sm} * 1.63);   // one line of the text beside it
+  height: calc(#{$label-lg} * 1.39);   // one line of the title type
 }
 .callout-legend__text {
+  @include bar-title;
   margin: 0;
-  font-size: $text-body-sm;
-  line-height: 1.63;
-  color: $sage-ink;
+  position: relative;
+  top: var(--ink-shift, #{$bar-ink-shift});
 }
