@@ -118,11 +118,16 @@
  * (tools/write_updated.py), which is what a visitor without script sees; once
  * the visitor's own year is later, that is shown instead, so the year keeps
  * up in a year without a release. It never goes back before the built one.
+ * (Quarto puts this fragment before the footer, so it waits for the page.)
  */
 (function () {
-  var year = document.querySelector(".nav-footer .footer-year");
-  if (!year) return;
-  var now = new Date().getFullYear();
-  if (now > parseInt(year.textContent, 10)) year.textContent = String(now);
+  function update() {
+    var year = document.querySelector(".nav-footer .footer-year");
+    if (!year) return;
+    var now = new Date().getFullYear();
+    if (now > parseInt(year.textContent, 10)) year.textContent = String(now);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", update);
+  else update();
 })();
 </script>
