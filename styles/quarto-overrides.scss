@@ -392,5 +392,10 @@ $search-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' 
 // they are controls.
 .glightbox-clean .gcontainer .gbtn { border-radius: var(--r-control); }
 
+// ── The About page's secret section ──────────────────────────
+// Its heading is an h2 for the outline, without the rule Quarto draws under
+// every h2 (styles/pages/secret-section.scss).
+.secret h2.secret__heading { border-bottom: 0; padding-bottom: 0; }
+
 // The end of the site's own rules, for tools/check.
 :root { --site-rules: end; }

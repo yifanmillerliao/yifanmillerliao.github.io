@@ -51,6 +51,9 @@ project:
     # The fonts, named only in assets/fonts/fonts.css. (The hero's WebP copies
     # need no line: Quarto copies a stylesheet's images beside it.)
     - "assets/fonts/**"
+    # The About page's secret section: its words and its script, fetched and
+    # run only on that page (its band's images are the stylesheet's).
+    - "assets/secret/**"
 
 website:
   title: "Miller Liao"
@@ -166,6 +169,7 @@ format:
         - styles/components/filter-bar.scss
         - styles/pages/home-page.scss
         - styles/pages/about-page.scss
+        - styles/pages/secret-section.scss
         - styles/pages/photography-page.scss
         - styles/quarto-overrides.scss
       dark:
@@ -189,6 +193,7 @@ format:
         - styles/components/filter-bar.scss
         - styles/pages/home-page.scss
         - styles/pages/about-page.scss
+        - styles/pages/secret-section.scss
         - styles/pages/photography-page.scss
         - styles/quarto-overrides.scss
         - styles/tokens-dark.scss

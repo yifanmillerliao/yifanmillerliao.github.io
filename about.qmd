@@ -1,6 +1,9 @@
 ---
 title: "About Me"
 toc: false
+# The secret section's mount, after the page's content (assets/html/secret-mount.html).
+include-after-body:
+  - assets/html/secret-mount.html
 ---
 
 ::: {.about-opening .focus-fade from="and interdisciplinary"}

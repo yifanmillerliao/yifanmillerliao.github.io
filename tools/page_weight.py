@@ -64,7 +64,8 @@ def pages():
     listed = os.environ.get("QUARTO_PROJECT_OUTPUT_FILES")
     if listed:
         return [ROOT / p for p in listed.splitlines() if p.endswith(".html")]
-    return sorted(SITE.rglob("*.html"))
+    # Every page, but not the fragments the pages fetch (assets/secret/).
+    return sorted(p for p in SITE.rglob("*.html") if "assets" not in p.relative_to(SITE).parts)
 
 
 def size_of(path):

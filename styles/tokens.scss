@@ -141,6 +141,33 @@ $photo-credit-halo: 0 1px 2px rgba($photo-shade, .65);
 // schemes.
 $mask-opaque: #000000;
 
+// The About page's secret section: a night of its own below a pixel sunset,
+// the same in both schemes. Its text, on the ground, the panel and an option:
+$night:             #14112A;   // the ground, and the band's last rows
+$night-panel:       #1D1840;   // the achievement card, the game's board
+$night-panel-line:  #3B3271;   // the board's edge; the progress's empty squares
+$night-option:      #15112F;   // an option
+$night-option-line: #4A3F86;   // an option's edge
+$night-text:        #DCD5EE;   // 12.9:1, 11.8:1, 12.8:1
+$night-heading:     #F6F1FF;   // 16.6:1, 15.1:1, 16.4:1
+$night-muted:       #A9A1C9;   // 7.6:1, 6.9:1, 7.5:1; also the footer's text while it is open
+$night-pink:        #FF86BE;   // 8.2:1, 7.5:1, 8.2:1; Miller's pick
+$night-cyan:        #62E6FF;   // 12.5:1, 11.4:1, 12.4:1; the visitor's pick
+$night-amber:       #FFC857;   // 11.9:1, 10.9:1, 11.8:1; the night's text on it 11.9:1
+// Glows, each its colour at a fraction:
+$night-glow-cyan:   rgba(#62E6FF, .55);   // the card's title
+$night-glow-card:   rgba(#62E6FF, .22);   // around the card
+$night-glow-pink:   rgba(#FF86BE, .35);   // the heading, "the feeling is mutual"
+$night-glow-amber:  rgba(#FFC857, .45);   // the padlock
+$night-glow-dot:    rgba(#62E6FF, .7);    // the navbar's dot: 10.9:1 on the dark navbar, 1.3:1 on the light one
+// The card's pixel border, drawn by four offset shadows so its corners are
+// notched, and its glow; the glows on the type:
+$night-card-shadow: 0 (-4px) 0 0 $night-cyan, 0 4px 0 0 $night-cyan, (-4px) 0 0 0 $night-cyan, 4px 0 0 0 $night-cyan, 0 0 26px 4px $night-glow-card;
+$night-title-glow:  0 0 10px $night-glow-cyan;
+$night-pink-glow:   0 0 14px $night-glow-pink;
+$night-lock-glow:   drop-shadow(0 0 6px #{$night-glow-amber});
+$night-dot-glow:    0 0 6px 1px $night-glow-dot;
+
 // The dimmed page behind a sheet (the contents on a phone): in light the
 // ink at 40%, as Quarto dims behind the search; in dark black at 60%, as the
 // dark search does.
@@ -169,6 +196,10 @@ $font-family-cjk:        "Site Han Serif SC", "Songti SC", "Noto Serif SC", seri
 // everything after it: Arial, then Helvetica, then Arial's metric twins
 // (Arimo, Liberation Sans) where neither is installed.
 $font-family-opening:    Arial, "Helvetica Neue", Helvetica, Arimo, "Liberation Sans", sans-serif;
+// The secret section's pixel face: Departure Mono, a subset of what the
+// section uses (assets/fonts/fonts.css, tools/pixel_font.py), only for its
+// achievement card, the game's heading, labels, buttons and score.
+$font-family-pixel:      "Departure Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
 // Sizes, by role.
 // Headings (Spectral 600). Spectral is small on its body, so these run larger
@@ -214,6 +245,17 @@ $text-signature: 21px;     // the About page's signature, in the italic: a step 
 // end. In light .185, so the body text keeps 4.5:1 on the page to the last
 // word (4.50:1 at .815); in dark .32, the given curve (5.6:1 at .68).
 $focus-fade-range: scheme(.185, .32);
+
+// The secret section's pixel type. Departure Mono draws on an 11-unit grid,
+// so its pixels are whole at multiples of 11px (and of 5.5 at 2x).
+$text-pixel-score:   66px;     // the game's score
+$text-pixel-heading: 33px;     // "This or That?"
+$text-pixel-heading-phone: 22px;
+$text-pixel-title:   22px;     // the card's title; the score's band
+$text-pixel-title-phone: 16.5px;
+$text-pixel-ui:      16.5px;   // the card's requirement, the game's labels and buttons
+$text-pixel-ui-phone: 14px;    // the card's requirement on a phone
+$text-pixel-tag:     11px;     // the "You" and "Miller" tags
 $text-body-sm:  16.75px;   // abstract, callouts, card subtitles, a photo's title under it
 $text-ui:       16.25px;   // menu, buttons, tables, hover notes, card descriptions
 $text-meta:     15.75px;   // title-block details, footnotes, photo captions, the hero's buttons
@@ -259,9 +301,11 @@ $space-38:  38px;
 $space-40:  40px;
 $space-44:  44px;
 $space-48:  48px;
+$space-56:  56px;   // the secret section's foot on a phone
 $space-58:  58px;
 $space-64:  64px;
 $space-72:  72px;
+$space-80:  80px;   // the secret section's foot
 $space-104: 104px;
 
 // ── Radius ───────────────────────────────────────────────────
@@ -318,6 +362,7 @@ $bp-desktop: 1160px;   // the desktop tier
 $bp-md:       768px;   // Bootstrap's md: Quarto hides the margin contents below it (the Contents button takes over)
 $bp-nav:      992px;   // Bootstrap's lg: the navbar collapses below it
 $bp-lightbox: 1280px;  // from it an article's lightbox shows the caption beside the figure
+$bp-band-5x:  2881px;  // the About page's band: its 720px art at 4x is 2880 wide, so above that it takes 5x
 
 // ── Bootstrap and Quarto, mapped onto the tokens ─────────────
 $font-size-root:    17px;
