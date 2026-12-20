@@ -92,7 +92,7 @@ website:
         text: Photography
 
       - href: about.qmd
-        text: About
+        text: About Me
 
       # CV: hidden until the CV page has content (cv.qmd is a draft).
       # - href: cv.qmd
