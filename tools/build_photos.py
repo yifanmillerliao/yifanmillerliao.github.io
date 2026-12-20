@@ -9,10 +9,13 @@ Reads the originals in photos-source/, and for each one:
   - renames it to YYYY-MM-DD-NN.jpg from its EXIF capture date (an id, not a
     claim: the camera clock stays on Beijing time abroad, so check the date
     field in photos.yml before publishing),
-  - writes two web copies, converted to sRGB and stripped of every metadata
-    segment, including the GPS coordinates several of these carry,
+  - writes three web copies, converted to sRGB and stripped of every metadata
+    segment, including the GPS coordinates several of these carry: grid (800px
+    on its long edge), mid (1200px wide, or the original's width if less) and
+    full (2000px on its long edge),
   - adds an entry to photos.yml if the photo is new, keeping any words that
-    are already there. Nothing written by hand is ever overwritten.
+    are already there. Nothing written by hand is ever overwritten. An entry
+    whose original is missing is listed and left as it is.
   - regenerates _photo-grid.qmd, the markup the photography page includes,
     _photo-strip.qmd, the first few photographs on the home page, and
     _photo-row.qmd, the first three on the About page.
@@ -28,6 +31,7 @@ import hashlib, os, re, struct, subprocess, sys, pathlib
 ROOT   = pathlib.Path(__file__).resolve().parent.parent
 SRC    = ROOT / "photos-source"
 GRID   = ROOT / "assets/photos/grid"
+MID    = ROOT / "assets/photos/mid"
 FULL   = ROOT / "assets/photos/full"
 DATA   = ROOT / "photos.yml"
 PARTIAL= ROOT / "_photo-grid.qmd"
@@ -35,7 +39,7 @@ STRIP  = ROOT / "_photo-strip.qmd"
 STRIP_N = 6                # the home strip shows the first N entries of photos.yml
 ROW    = ROOT / "_photo-row.qmd"
 ROW_N  = 3                 # the About page's row: the first N
-GRID_W, FULL_W = 800, 2000
+GRID_W, MID_W, FULL_W = 800, 1200, 2000   # grid and full on the long edge, mid by width
 SRGB = "/System/Library/ColorSync/Profiles/sRGB Profile.icc"
 
 # ---------- JPEG / EXIF ----------------------------------------------------
@@ -94,9 +98,22 @@ def dims(path):
     w = re.search(r"pixelWidth:\s*(\d+)", out); h = re.search(r"pixelHeight:\s*(\d+)", out)
     return (int(w.group(1)), int(h.group(1))) if w and h else (0, 0)
 
-def web_copy(src, dst, long_edge):
+def jpeg_size(path):
+    """A JPEG's own pixel size, read from its frame header."""
+    d = pathlib.Path(path).read_bytes()
+    for _, m, body, _ in segments(d):
+        if m in (0xC0, 0xC1, 0xC2):
+            h, w = struct.unpack(">HH", body[1:5])
+            return w, h
+    return 0, 0
+
+def web_copy(src, dst, long_edge=None, width=None):
+    """A web copy: sips at quality 78, matched to sRGB, every metadata segment
+    dropped. Sized by its long edge, or by its width (never wider than the
+    original)."""
     tmp = f"/tmp/_pc_{os.getpid()}.jpg"
-    cmd = ["sips", "-Z", str(long_edge), "-s", "format", "jpeg", "-s", "formatOptions", "78"]
+    size = ["-Z", str(long_edge)] if long_edge else ["--resampleWidth", str(min(width, dims(src)[0]))]
+    cmd = ["sips", *size, "-s", "format", "jpeg", "-s", "formatOptions", "78"]
     if os.path.exists(SRGB):                      # several originals are Display P3
         cmd += ["--matchTo", SRGB]
     subprocess.run(cmd + [str(src), "--out", tmp], capture_output=True)
@@ -123,13 +140,13 @@ def read_yaml(path):
 def q(s):  # always quote, so an apostrophe or colon in a caption is safe
     return '"' + str(s).replace("\\", "\\\\").replace('"', '\\"') + '"'
 
-FIELDS = ["id", "image", "full", "width", "height", "title", "description",
+FIELDS = ["id", "image", "mid", "full", "width", "height", "title", "description",
           "place", "date", "alt", "camera"]
 
 def write_yaml(items):
     out = ["# One entry per photograph. File order is display order — reorder freely.",
            "#",
-           "# Generated fields (id, image, full, width, height) are rewritten by",
+           "# Generated fields (id, image, mid, full, width, height) are rewritten by",
            "# tools/build_photos.py. The words are yours: title, description, place,",
            "# date, alt, camera. Leave a field empty and the page omits it.",
            "#",
@@ -151,12 +168,36 @@ def esc(s):
     return (str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
             .replace('"', "&quot;"))
 
-# How wide a grid photograph is drawn, for srcset: a third of the page from
-# 861, half from 600. On a phone it is the page's width, about 350px, which at
-# 3x would ask for 1050 pixels and fetch every 2000px copy. The grid says
-# 266px there instead (800 / 3), less than the photograph's real width, so a
-# phone takes the 800px copy, about 2.3x at 350px, which is sharp enough.
-GRID_SIZES = "(min-width: 861px) 32vw, (min-width: 600px) 48vw, 266px"
+# The wide pages' content column (home, photography), from Quarto's page grid
+# at the site's sizes: below 861, the screen less main's 20px padding a side;
+# from 861, the screen less the grid's 1.5em gutters (27.75px at the body's
+# 18.5px) and main's 40px padding, up to the page column's widest, 1089.5px
+# less that padding, which it reaches at 1145.
+PAD_PHONE, GUTTER, PAD_WIDE, PAGE_MAX = 20, 27.75, 40, 1089.5
+COL_WIDE = 2 * (GUTTER + PAD_WIDE)           # 135.5: what the screen loses from 861
+COL_MAX = PAGE_MAX - 2 * PAD_WIDE            # 1009.5
+COL_CAPPED = round(COL_MAX + COL_WIDE)       # 1145: the column stops growing here
+
+# How wide a gallery photograph is drawn, for srcset: every photograph is its
+# column's width (styles/pages/photography-page.scss): three columns 26px
+# apart from 861, two 22px apart from 600, one on a phone. So at 390 a
+# photograph is drawn 350px wide, 1050 device pixels at 3x, and takes the
+# 1200px copy; a portrait's 800px grid copy is only 516-621px across.
+GAP_THREE, GAP_TWO = 26, 22
+def px(v): return f"{v:.2f}".rstrip("0").rstrip(".") + "px"
+GRID_SIZES = (f"(min-width: {COL_CAPPED}px) {px((COL_MAX - 2 * GAP_THREE) / 3)}, "
+              f"(min-width: 861px) calc((100vw - {px(COL_WIDE + 2 * GAP_THREE)}) / 3), "
+              f"(min-width: 600px) calc((100vw - {px(2 * PAD_PHONE + GAP_TWO)}) / 2), "
+              f"calc(100vw - {px(2 * PAD_PHONE)})")
+
+def srcset(it):
+    """Every copy there is of a photograph, each at its own pixel width."""
+    out = []
+    for key in ("image", "mid", "full"):
+        path = it.get(key)
+        if path and (ROOT / path).exists():
+            out.append(f"{esc(path)} {jpeg_size(ROOT / path)[0]}w")
+    return ", ".join(out)
 
 def write_partial(items):
     rows = []
@@ -182,7 +223,7 @@ def write_partial(items):
 f'''<figure class="photo-item" id="{esc(it["id"])}">
   <a class="lightbox photo-item__link" href="{esc(it["full"])}" data-gallery="photos"
      data-desc-position="{pos}" data-glightbox="{esc("; ".join(gl))}">
-    <img src="{esc(it["image"])}" srcset="{esc(it["image"])} {GRID_W}w, {esc(it["full"])} {FULL_W}w"
+    <img src="{esc(it["image"])}" srcset="{srcset(it)}"
          sizes="{GRID_SIZES}"
          width="{w}" height="{h}" style="aspect-ratio: {ratio}" loading="lazy" decoding="async"
          alt="{esc(it.get("alt",""))}">
@@ -228,21 +269,22 @@ def write_strip(items):
     rows = [list(range(half)), list(range(half, len(first)))]
     def item(i):
         it = first[i]; w, h = int(it["width"]), int(it["height"])
-        full_w = round(w * FULL_W / max(w, h))          # the full copy's own width
-        # The width this photograph is drawn at, per layout, so srcset can pick
-        # the smaller copy wherever that is sharp enough.
-        # The row widths are the home page's content column, measured in the
-        # built page: 1005px at its widest (one row, from 861), 820px at 860
-        # (two rows, from 600).
+        # The width this photograph is drawn at, per layout, so srcset picks
+        # the smallest copy sharp enough there (styles/pages/home-page.scss):
+        # from 861 one row of six sharing the column, 12px apart; from 600 two
+        # rows of three, each sharing it; on a phone 180px tall.
         row = rows[0] if i < half else rows[1]
-        w_one = (1005 - gap * (len(first) - 1)) * ar[i] / sum(ar)
-        w_two = (820 - gap * (len(row) - 1)) * ar[i] / sum(ar[j] for j in row)
-        w_strip = 180 * ar[i]
+        one = ar[i] / sum(ar)                            # its share of the row of six
+        two = ar[i] / sum(ar[j] for j in row)            # its share of its row of three
+        sizes = (f"(min-width: {COL_CAPPED}px) {px((COL_MAX - gap * (len(first) - 1)) * one)}, "
+                 f"(min-width: 861px) calc((100vw - {px(COL_WIDE + gap * (len(first) - 1))}) * {one:.5f}), "
+                 f"(min-width: 600px) calc((100vw - {px(2 * PAD_PHONE + gap * (len(row) - 1))}) * {two:.5f}), "
+                 f"{px(180 * ar[i])}")
         return (f'    <a class="photo-strip__item" href="photography.html#{esc(it["id"])}"'
                 f' style="--ar: {ar[i]:.5f}; aspect-ratio: {w} / {h}" aria-label="{esc(link_label(it))}">'
                 f'<img src="{esc(it["image"])}"'
-                f' srcset="{esc(it["image"])} {w}w, {esc(it["full"])} {full_w}w"'
-                f' sizes="(min-width: 861px) {w_one:.0f}px, (min-width: 600px) {w_two:.0f}px, {w_strip:.0f}px"'
+                f' srcset="{srcset(it)}"'
+                f' sizes="{sizes}"'
                 f' width="{w}" height="{h}" loading="lazy" decoding="async" alt=""></a>')
     body = "\n".join('  <div class="photo-strip__row">\n' + "\n".join(item(i) for i in r) + "\n  </div>"
                      for r in rows if r)
@@ -310,12 +352,14 @@ def main():
             target = p.with_name(pid + ".jpg")
             p.rename(target); p = target
             print(f"  renamed → {p.name}")
-        g, f = GRID / f"{pid}.jpg", FULL / f"{pid}.jpg"
-        if not g.exists(): web_copy(p, g, GRID_W)
-        if not f.exists(): web_copy(p, f, FULL_W)
+        g, m, f = GRID / f"{pid}.jpg", MID / f"{pid}.jpg", FULL / f"{pid}.jpg"
+        if not g.exists(): web_copy(p, g, long_edge=GRID_W)
+        if not m.exists(): web_copy(p, m, width=MID_W)
+        if not f.exists(): web_copy(p, f, long_edge=FULL_W)
         w, h = dims(g)          # the served file's own size, not the original's
         it = existing.get(pid, {})
         it.update({"id": pid, "image": f"assets/photos/grid/{pid}.jpg",
+                   "mid": f"assets/photos/mid/{pid}.jpg",
                    "full": f"assets/photos/full/{pid}.jpg", "width": w, "height": h})
         it.setdefault("date", date)
         for k in ("title", "description", "place", "alt", "camera"): it.setdefault(k, "")
@@ -323,7 +367,12 @@ def main():
         if pid not in order: fresh.append(pid)
 
     items = [existing[i] for i in order if i in existing] + [existing[i] for i in fresh]
-    items = [it for it in items if (SRC / f"{it['id']}.jpg").exists()]
+    # An entry whose original is not in photos-source/ is kept as it is (no
+    # new copy is made for it); to take a photograph off the site, delete its
+    # entry here and its original.
+    missing = [it["id"] for it in items if not (SRC / f"{it['id']}.jpg").exists()]
+    for pid in missing:
+        print(f"  no original for {pid}: left as it is")
     write_yaml(items); write_partial(items); write_strip(items); write_row(items)
     print(f"  {len(items)} photographs · photos.yml, _photo-grid.qmd, _photo-strip.qmd and _photo-row.qmd rewritten")
 

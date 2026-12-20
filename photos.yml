@@ -1,6 +1,6 @@
 # One entry per photograph. File order is display order — reorder freely.
 #
-# Generated fields (id, image, full, width, height) are rewritten by
+# Generated fields (id, image, mid, full, width, height) are rewritten by
 # tools/build_photos.py. The words are yours: title, description, place,
 # date, alt, camera. Leave a field empty and the page omits it.
 #
@@ -10,6 +10,7 @@
 
 - id: "2025-08-31-01"
   image: "assets/photos/grid/2025-08-31-01.jpg"
+  mid: "assets/photos/mid/2025-08-31-01.jpg"
   full: "assets/photos/full/2025-08-31-01.jpg"
   width: "800"
   height: "533"
@@ -22,6 +23,7 @@
 
 - id: "2025-08-25-01"
   image: "assets/photos/grid/2025-08-25-01.jpg"
+  mid: "assets/photos/mid/2025-08-25-01.jpg"
   full: "assets/photos/full/2025-08-25-01.jpg"
   width: "621"
   height: "800"
@@ -34,6 +36,7 @@
 
 - id: "2024-11-17-01"
   image: "assets/photos/grid/2024-11-17-01.jpg"
+  mid: "assets/photos/mid/2024-11-17-01.jpg"
   full: "assets/photos/full/2024-11-17-01.jpg"
   width: "560"
   height: "800"
@@ -46,6 +49,7 @@
 
 - id: "2026-04-21-01"
   image: "assets/photos/grid/2026-04-21-01.jpg"
+  mid: "assets/photos/mid/2026-04-21-01.jpg"
   full: "assets/photos/full/2026-04-21-01.jpg"
   width: "800"
   height: "500"
@@ -58,6 +62,7 @@
 
 - id: "2024-11-22-01"
   image: "assets/photos/grid/2024-11-22-01.jpg"
+  mid: "assets/photos/mid/2024-11-22-01.jpg"
   full: "assets/photos/full/2024-11-22-01.jpg"
   width: "533"
   height: "800"
@@ -70,6 +75,7 @@
 
 - id: "2025-12-17-01"
   image: "assets/photos/grid/2025-12-17-01.jpg"
+  mid: "assets/photos/mid/2025-12-17-01.jpg"
   full: "assets/photos/full/2025-12-17-01.jpg"
   width: "800"
   height: "533"
@@ -82,6 +88,7 @@
 
 - id: "2024-10-22-01"
   image: "assets/photos/grid/2024-10-22-01.jpg"
+  mid: "assets/photos/mid/2024-10-22-01.jpg"
   full: "assets/photos/full/2024-10-22-01.jpg"
   width: "533"
   height: "800"
@@ -94,6 +101,7 @@
 
 - id: "2024-12-16-01"
   image: "assets/photos/grid/2024-12-16-01.jpg"
+  mid: "assets/photos/mid/2024-12-16-01.jpg"
   full: "assets/photos/full/2024-12-16-01.jpg"
   width: "800"
   height: "533"
@@ -106,6 +114,7 @@
 
 - id: "2025-12-18-01"
   image: "assets/photos/grid/2025-12-18-01.jpg"
+  mid: "assets/photos/mid/2025-12-18-01.jpg"
   full: "assets/photos/full/2025-12-18-01.jpg"
   width: "800"
   height: "533"
@@ -118,6 +127,7 @@
 
 - id: "2025-04-14-01"
   image: "assets/photos/grid/2025-04-14-01.jpg"
+  mid: "assets/photos/mid/2025-04-14-01.jpg"
   full: "assets/photos/full/2025-04-14-01.jpg"
   width: "800"
   height: "533"
@@ -130,6 +140,7 @@
 
 - id: "2023-09-04-01"
   image: "assets/photos/grid/2023-09-04-01.jpg"
+  mid: "assets/photos/mid/2023-09-04-01.jpg"
   full: "assets/photos/full/2023-09-04-01.jpg"
   width: "533"
   height: "800"
@@ -142,6 +153,7 @@
 
 - id: "2026-07-12-01"
   image: "assets/photos/grid/2026-07-12-01.jpg"
+  mid: "assets/photos/mid/2026-07-12-01.jpg"
   full: "assets/photos/full/2026-07-12-01.jpg"
   width: "533"
   height: "800"
@@ -154,6 +166,7 @@
 
 - id: "2026-08-27-01"
   image: "assets/photos/grid/2026-08-27-01.jpg"
+  mid: "assets/photos/mid/2026-08-27-01.jpg"
   full: "assets/photos/full/2026-08-27-01.jpg"
   width: "800"
   height: "533"
@@ -166,6 +179,7 @@
 
 - id: "2026-08-28-01"
   image: "assets/photos/grid/2026-08-28-01.jpg"
+  mid: "assets/photos/mid/2026-08-28-01.jpg"
   full: "assets/photos/full/2026-08-28-01.jpg"
   width: "800"
   height: "533"
@@ -178,6 +192,7 @@
 
 - id: "2026-08-29-01"
   image: "assets/photos/grid/2026-08-29-01.jpg"
+  mid: "assets/photos/mid/2026-08-29-01.jpg"
   full: "assets/photos/full/2026-08-29-01.jpg"
   width: "800"
   height: "533"
@@ -190,6 +205,7 @@
 
 - id: "2024-06-10-01"
   image: "assets/photos/grid/2024-06-10-01.jpg"
+  mid: "assets/photos/mid/2024-06-10-01.jpg"
   full: "assets/photos/full/2024-06-10-01.jpg"
   width: "800"
   height: "533"
@@ -202,6 +218,7 @@
 
 - id: "2025-03-17-01"
   image: "assets/photos/grid/2025-03-17-01.jpg"
+  mid: "assets/photos/mid/2025-03-17-01.jpg"
   full: "assets/photos/full/2025-03-17-01.jpg"
   width: "533"
   height: "800"
@@ -214,6 +231,7 @@
 
 - id: "2026-03-15-01"
   image: "assets/photos/grid/2026-03-15-01.jpg"
+  mid: "assets/photos/mid/2026-03-15-01.jpg"
   full: "assets/photos/full/2026-03-15-01.jpg"
   width: "800"
   height: "533"
@@ -226,6 +244,7 @@
 
 - id: "2025-09-01-01"
   image: "assets/photos/grid/2025-09-01-01.jpg"
+  mid: "assets/photos/mid/2025-09-01-01.jpg"
   full: "assets/photos/full/2025-09-01-01.jpg"
   width: "531"
   height: "800"
@@ -238,6 +257,7 @@
 
 - id: "2024-04-09-01"
   image: "assets/photos/grid/2024-04-09-01.jpg"
+  mid: "assets/photos/mid/2024-04-09-01.jpg"
   full: "assets/photos/full/2024-04-09-01.jpg"
   width: "516"
   height: "800"
@@ -250,6 +270,7 @@
 
 - id: "2024-12-29-01"
   image: "assets/photos/grid/2024-12-29-01.jpg"
+  mid: "assets/photos/mid/2024-12-29-01.jpg"
   full: "assets/photos/full/2024-12-29-01.jpg"
   width: "800"
   height: "506"
@@ -262,6 +283,7 @@
 
 - id: "2022-10-29-01"
   image: "assets/photos/grid/2022-10-29-01.jpg"
+  mid: "assets/photos/mid/2022-10-29-01.jpg"
   full: "assets/photos/full/2022-10-29-01.jpg"
   width: "800"
   height: "600"
@@ -274,6 +296,7 @@
 
 - id: "2026-10-24-01"
   image: "assets/photos/grid/2026-10-24-01.jpg"
+  mid: "assets/photos/mid/2026-10-24-01.jpg"
   full: "assets/photos/full/2026-10-24-01.jpg"
   width: "800"
   height: "533"
@@ -286,6 +309,7 @@
 
 - id: "2026-10-24-02"
   image: "assets/photos/grid/2026-10-24-02.jpg"
+  mid: "assets/photos/mid/2026-10-24-02.jpg"
   full: "assets/photos/full/2026-10-24-02.jpg"
   width: "533"
   height: "800"
@@ -298,6 +322,7 @@
 
 - id: "2026-10-24-03"
   image: "assets/photos/grid/2026-10-24-03.jpg"
+  mid: "assets/photos/mid/2026-10-24-03.jpg"
   full: "assets/photos/full/2026-10-24-03.jpg"
   width: "800"
   height: "533"
@@ -310,6 +335,7 @@
 
 - id: "2026-10-24-04"
   image: "assets/photos/grid/2026-10-24-04.jpg"
+  mid: "assets/photos/mid/2026-10-24-04.jpg"
   full: "assets/photos/full/2026-10-24-04.jpg"
   width: "533"
   height: "800"

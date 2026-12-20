@@ -51,6 +51,10 @@ project:
     # Loaded by a script when the marks' dialog opens, so no page names it
     # and Quarto would not copy it on its own.
     - "assets/img/egg/chicken.webp"
+    # The photographs' 1200px copies, named only in srcset, which Quarto does
+    # not follow (the grid copies are each img's src, the full ones the
+    # lightbox's links).
+    - "assets/photos/mid/**"
     # The tab icon, linked from assets/html/favicon.html; listed so it is
     # always copied, whatever links it.
     - "favicon.svg"
