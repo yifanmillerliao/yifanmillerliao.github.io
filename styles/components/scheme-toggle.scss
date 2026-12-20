@@ -39,7 +39,8 @@
 @include below($bp-nav) {
   .navbar .quarto-navbar-tools .scheme-toggle { margin-right: $space-4; }
 }
-// In the menu: a menu item, its icon at the marks' size before the words.
+// In the menu: a menu item, its icon at the marks' size before the words, in
+// the menu links' type and on their line (navbar-marks.scss).
 .navbar .scheme-item { display: none; }
 .navbar .scheme-item .scheme-toggle {
   display: inline-flex;
@@ -48,6 +49,8 @@
   border: 0;
   background: transparent;
   font: inherit;
+  font-size: $text-ui;
+  line-height: $nav-link-line;
   text-align: left;
   cursor: pointer;
   svg { width: 17px; height: 17px; display: block; flex: none; }
