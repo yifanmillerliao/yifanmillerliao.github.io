@@ -38,7 +38,8 @@ OUT = FONTS / "site-han-serif-sc.woff2"
 CSS = FONTS / "fonts.css"
 FAMILY = "Site Han Serif SC"             # the subset's name: the original's, less the reserved "Source"
 PS_NAME = "SiteHanSerifSC-Regular"
-BLOCK_START = "/* The Chinese face"      # the block's first line; from it to the end is this tool's
+BLOCK_START = "/* The Chinese face"      # the block's first line ...
+BLOCK_END = "/* end of the Chinese face */\n"   # ... and its last: between them is this tool's
 KEEP_IDS = (0, 7, 13, 14)                # copyright, trademark notice, licence, licence URL: kept as written
 EXPECT_NAME = "SourceHanSerifSC-Regular"
 EXPECT_VERSION = "Version 2.003"
@@ -129,8 +130,18 @@ def block(points):
         "  font-display: swap;\n"
         "  src: url(%s) format('woff2');\n"
         "  unicode-range: %s;\n"
-        "}\n" % (FAMILY, OUT.name, ranges(points))
+        "}\n" % (FAMILY, OUT.name, ranges(points)) + BLOCK_END
     )
+
+
+def put_block(css, text):
+    """fonts.css with this tool's block replaced (or added at the end, or taken out)."""
+    at = css.find(BLOCK_START)
+    if at < 0:
+        return (css.rstrip("\n") + "\n" + text) if text else css
+    end = css.find(BLOCK_END, at)
+    end = len(css) if end < 0 else end + len(BLOCK_END)
+    return css[:at] + text + css[end:]
 
 
 def main():
@@ -180,9 +191,7 @@ def main():
         OUT.unlink()
 
     css = CSS.read_text(encoding="utf-8")
-    at = css.find(BLOCK_START)
-    head = (css[:at] if at >= 0 else css).rstrip("\n") + "\n"
-    css_new = head + (block(points) if points else "")
+    css_new = put_block(css, block(points) if points else "")
     if css_new != css:
         CSS.write_text(css_new, encoding="utf-8")
     size = OUT.stat().st_size if points else 0
