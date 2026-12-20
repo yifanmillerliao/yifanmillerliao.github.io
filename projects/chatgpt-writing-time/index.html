@@ -66,9 +66,9 @@ div.csl-indent {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-7dc211f2be606d896bd4599afe09d78f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-51663b0b20a18b989fe82578281c961f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-e2966cd6ee9e19c6e3ec1b5db75f7f5c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-51663b0b20a18b989fe82578281c961f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-172fc8c13da0e7153e2bea67d396cb88.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-2ebfde0b03b24b96783a53a0a7480d08.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-172fc8c13da0e7153e2bea67d396cb88.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -111,7 +111,8 @@ div.csl-indent {
  * .secret-unlocked, here, before it is drawn, so the About page's secret
  * section and its band show without a flash; .secret-unseen as well, for the
  * navbar's dot, until that section has been seen ("secret-seen"). Storage
- * that is blocked records nothing and unlocks nothing.
+ * that is blocked records nothing and unlocks nothing. eggs.has("id") says
+ * whether one has been found (the home page's crane lights its lamp).
  */
 (function () {
   var KEY = "eggs-found", SEEN = "secret-seen", root = document.documentElement;
@@ -128,6 +129,7 @@ div.csl-indent {
     return on;
   }
   window.eggs = {
+    has: function (id) { return list().indexOf(id) >= 0; },
     found: function (id) {
       try {
         var l = list();
@@ -532,7 +534,7 @@ window.Quarto = {
 </header>
 
 
-<div class="callout-legend" role="note"><span class="callout-legend__mark" role="img" aria-label="x-bar symbol"></span><p class="callout-legend__text">Boxes marked with this x̄ symbol go into technical detail for readers with a quantitative background. You can skip them; the article reads fine without them.</p></div>
+<div class="callout-legend" role="note"><span class="callout-legend__mark" role="img" aria-label="x-bar symbol"></span><p class="callout-legend__text">Boxes marked with this <span class="callout-legend__symbol">x̄</span> symbol go into technical detail for readers with a quantitative background. You can skip them; the article reads fine without them.</p></div>
 <p><strong>Writers offered ChatGPT reported spending a larger share of their time editing across all three experimental conditions, but only when they couldn’t submit early did we find clear evidence of an increase in reported editing time (+3.6 minutes).</strong></p>
 <p><em>This article builds on a <strong>group project</strong><a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> for STAT 24630 (Causal Inference) at the University of Chicago. I extended the original analysis using minute by minute writing records from <span class="citation" data-cites="noyzhang2023">Noy and Zhang (<a href="#ref-noyzhang2023" role="doc-biblioref">2023</a>)</span>. <a href="#code">Data, code and contributions</a>.</em></p>
 <section id="where-does-the-saved-time-go" class="level2">
@@ -633,7 +635,7 @@ TAB.&nbsp;1&nbsp;— Incentive conditions in the original experiment. Participan
 </div>
 </div>
 </div>
-<p>We estimate this effect separately within each incentive condition, adjusting for participants’ first-task behavior, occupation and <strong>writing prompt order</strong><a href="#fn8" class="footnote-ref" id="fnref8" role="doc-noteref"><sup>8</sup></a>.</p>
+<p>We estimate this effect separately within each incentive condition, adjusting for participants’ first-task behavior, occupation and writing prompt order.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -654,7 +656,7 @@ TAB.&nbsp;1&nbsp;— Incentive conditions in the original experiment. Participan
 <p><span class="math display">\[
 Y_{i2} = \alpha + \tau Z_i + \varepsilon_i,
 \]</span></p>
-<p>where <span class="math inline">\(Y_{i2}\)</span> is participant <span class="math inline">\(i\)</span>s outcome on the second task and <span class="math inline">\(Z_i\)</span> indicates assignment to the ChatGPT intervention. We find that the <strong>ordinary least squares</strong><a href="#fn9" class="footnote-ref" id="fnref9" role="doc-noteref"><sup>9</sup></a> estimate of <span class="math inline">\(\tau\)</span> is exactly the difference in group means.</p>
+<p>where <span class="math inline">\(Y_{i2}\)</span> is participant <span class="math inline">\(i\)</span>s outcome on the second task and <span class="math inline">\(Z_i\)</span> indicates assignment to the ChatGPT intervention. We find that the <strong>ordinary least squares</strong><a href="#fn8" class="footnote-ref" id="fnref8" role="doc-noteref"><sup>8</sup></a> estimate of <span class="math inline">\(\tau\)</span> is exactly the difference in group means.</p>
 <p>Why adjust for additional variables if assignment was already randomized?</p>
 <p>Randomization ensures that treatment and control groups are comparable on average across repeated random assignments. In any particular experiment, however, the two groups may still differ in their baseline characteristics purely by chance.</p>
 <p>For example, participants assigned to ChatGPT might happen to spend more time editing even before receiving the intervention. If individual writing habits persist across tasks, some of the observed difference in second-task editing time could reflect this pre-existing imbalance.</p>
@@ -669,9 +671,9 @@ Y_{i2} =
 <p>We fit this model separately within each incentive condition. The estimated coefficient <span class="math inline">\(\hat{\tau}\)</span> represents the adjusted difference between the two assignment groups, measured in minutes or percentage points depending on the outcome.</p>
 <p>Random assignment provides the basis for causal identification, while regression adjustment can improve the precision of our estimates.</p>
 <p><strong>Uncertainty and multiple testing.</strong> With three writing activities, two measures of time and three incentive conditions, we estimate <span class="math inline">\(3 \times 2 \times 3 = 18\)</span> individual treatment effects.</p>
-<p>Testing each effect separately at the 5% significance level would increase the chance of obtaining at least one false positive. We therefore use <strong>HC3 heteroskedasticity-robust standard errors</strong><a href="#fn10" class="footnote-ref" id="fnref10" role="doc-noteref"><sup>10</sup></a> and a <strong>Bonferroni correction</strong><a href="#fn11" class="footnote-ref" id="fnref11" role="doc-noteref"><sup>11</sup></a> to construct simultaneous 95% confidence intervals across all 18 effects.</p>
+<p>Testing each effect separately at the 5% significance level would increase the chance of obtaining at least one false positive. We therefore use <strong>HC3 heteroskedasticity-robust standard errors</strong><a href="#fn9" class="footnote-ref" id="fnref9" role="doc-noteref"><sup>9</sup></a> and a <strong>Bonferroni correction</strong><a href="#fn10" class="footnote-ref" id="fnref10" role="doc-noteref"><sup>10</sup></a> to construct simultaneous 95% confidence intervals across all 18 effects.</p>
 <p><strong>Differences across incentive conditions.</strong> A statistically significant effect in one condition and an insignificant effect in another does not necessarily mean that the two effects differ signifcantly.</p>
-<p>To test for these differences directly, we conduct six <strong>joint robust F-tests</strong><a href="#fn12" class="footnote-ref" id="fnref12" role="doc-noteref"><sup>12</sup></a>, one for each combination of writing activity and time measure. Each test examines whether the treatment effects are equal across the three incentive conditions. We apply a separate Bonferroni correction across these six tests because they address a distinct research question.</p>
+<p>To test for these differences directly, we conduct six <strong>joint robust F-tests</strong><a href="#fn11" class="footnote-ref" id="fnref11" role="doc-noteref"><sup>11</sup></a>, one for each combination of writing activity and time measure. Each test examines whether the treatment effects are equal across the three incentive conditions. We apply a separate Bonferroni correction across these six tests because they address a distinct research question.</p>
 </div>
 </div>
 </div>
@@ -682,7 +684,7 @@ Y_{i2} =
 <section id="a-shift-in-how-people-allocate-their-time" class="level3">
 <h3 class="anchored" data-anchor-id="a-shift-in-how-people-allocate-their-time">A shift in how people allocate their time</h3>
 <p>Across all three kinds of incentives, participants who are offered ChatGPT reported spending a smaller share of their time drafting and a larger share editing.</p>
-<p>The shift was substantial. Our adjusted estimates suggest that the share of time spent drafting fell by 19 to 26 <strong>percentage points</strong><a href="#fn13" class="footnote-ref" id="fnref13" role="doc-noteref"><sup>13</sup></a>, while the share spent editing rose by 10 to 24 percentage points.</p>
+<p>The shift was substantial. Our adjusted estimates suggest that the share of time spent drafting fell by 19 to 26 percentage points, while the share spent editing rose by 10 to 24 percentage points.</p>
 <div id="fig-shares" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Six horizontal bars showing the percentage of writing time devoted to brainstorming, drafting, editing and other activities. The ChatGPT group reports a smaller drafting share and a larger editing share in every condition.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-shares-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -1100,12 +1102,10 @@ Noy, Shakked, and Whitney Zhang. 2023. <span>“Experimental Evidence on the Pro
 <p>5. SUTVA: Treatments are well defined and participants do not interfere with one another.<a href="#fnref5" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 <li id="fn6"><p>The effect of actually using ChatGPT, among “compliers”: people who would use it if offered and would not use it otherwise. It says nothing about people who would use it either way, or never.<a href="#fnref6" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 <li id="fn7"><p>The assumption that the offer changes writing only by changing whether people use ChatGPT. It fails if anything else that came with the offer, such as the guidance on what ChatGPT can do, changed how people wrote.<a href="#fnref7" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn8"><p>Each participant wrote two tasks, and which of the two writing prompts came first was decided at random. Adjusting for it removes any difference that comes from one prompt being easier than the other.<a href="#fnref8" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn9"><p>The standard way to fit a regression line: it chooses the line that makes the squared distances between the data points and the line as small as possible. With a single yes-or-no variable, the fitted difference is simply the gap between the two groups’ averages.<a href="#fnref9" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn10"><p>Standard errors that do not assume every participant’s outcome is equally variable. The HC3 version also accounts for how strongly each observation pulls on the fitted regression, which makes it more cautious in samples of a few hundred people like this one.<a href="#fnref10" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn11"><p>A correction for testing many effects at once. Each test is held to a stricter standard: with 18 effects, each interval is built at the <span class="math inline">\(1 - 0.05/18\)</span> level instead of <span class="math inline">\(0.95\)</span>. This keeps the chance that any of the 18 intervals misses its true value at roughly 5% or below.<a href="#fnref11" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn12"><p>A test of several hypotheses at once. Here it asks whether the effect of the ChatGPT intervention is the same in all three incentive conditions, testing the differences between them jointly rather than one pair at a time. “Robust” means it uses the same HC3 standard errors as the individual estimates.<a href="#fnref12" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
-<li id="fn13"><p>The difference between two percentages. Going from 20% to 30% is a rise of 10 percentage points, which is a 50% increase.<a href="#fnref13" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn8"><p>The standard way to fit a regression line: it chooses the line that makes the squared distances between the data points and the line as small as possible. With a single yes-or-no variable, the fitted difference is simply the gap between the two groups’ averages.<a href="#fnref8" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn9"><p>Standard errors that do not assume every participant’s outcome is equally variable. The HC3 version also accounts for how strongly each observation pulls on the fitted regression, which makes it more cautious in samples of a few hundred people like this one.<a href="#fnref9" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn10"><p>A correction for testing many effects at once. Each test is held to a stricter standard: with 18 effects, each interval is built at the <span class="math inline">\(1 - 0.05/18\)</span> level instead of <span class="math inline">\(0.95\)</span>. This keeps the chance that any of the 18 intervals misses its true value at roughly 5% or below.<a href="#fnref10" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn11"><p>A test of several hypotheses at once. Here it asks whether the effect of the ChatGPT intervention is the same in all three incentive conditions, testing the differences between them jointly rather than one pair at a time. “Robust” means it uses the same HC3 standard errors as the individual estimates.<a href="#fnref11" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 </ol>
 </section></div></main> <!-- /main -->
 <script>
@@ -1396,7 +1396,7 @@ document.addEventListener("click", function (e) {
  * superscript beside it (.term-hover, styles/components/footnotes.scss).
  */
 (function () {
-  /* Ten glossary notes are written as <strong>term</strong><sup-ref>. Only the
+  /* Glossary notes are written as <strong>term</strong><sup-ref>. Only the
      superscript is hoverable by default, which is a small target for a word
      the reader is actually stuck on. Extend each note's trigger to cover the
      term itself. Quarto builds its tippy instances after this script runs, so
@@ -1404,8 +1404,8 @@ document.addEventListener("click", function (e) {
   /* The term must be immediately before the reference, with nothing but
      whitespace between. previousElementSibling is not enough: it skips over
      text nodes, so a run-in bold heading earlier in the same paragraph would
-     be claimed by a note at the end of the sentence. The article has 42 bold
-     spans and only 11 are glossary terms. */
+     be claimed by a note at the end of the sentence: most of an article's
+     bold spans are not glossary terms. */
   function adjacentStrong(ref) {
     var n = ref.previousSibling;
     while (n && n.nodeType === 3 && n.nodeValue.trim() === "") {
@@ -1434,6 +1434,137 @@ document.addEventListener("click", function (e) {
   } else {
     window.addEventListener("load", linkTermsToNotes);
   }
+})();
+</script>
+<script>
+/*
+ * The bars' titles centred on their ink (styles/components/callouts.scss).
+ * A collapsible box's bar and the legend centre their items on one line; the
+ * title's ink is not centred in its own box, by an amount that depends on its
+ * letters: the small caps sit low in the line, and a "?" or a quote at the top
+ * of the first line, or anything below the baseline on the last, moves the
+ * ink. Each title is measured here, its first and last lines' letters in the
+ * faces they are drawn in, and moved by half the difference between the room above its ink
+ * and the room below (--ink-shift), as the bar and the text will be drawn:
+ * a bar's edges and a line's baseline snap to whole pixels, so the shift that
+ * balances them is chosen among those a pixel or two either side. Measured again when the fonts arrive, at load, and whenever a bar
+ * changes width or the page changes height.
+ */
+(function () {
+  var SEL = "div.callout .callout-title-container, .callout-legend__text";
+  var ctx = document.createElement("canvas").getContext("2d");
+
+  /* The face a run of letters is drawn in, as the canvas names it, and its
+     case. */
+  function face(e) {
+    var s = getComputedStyle(e);
+    return {
+      font: s.fontStyle + " " + s.fontWeight + " " + s.fontSize + " " + s.fontFamily,
+      t: function (x) { return s.textTransform === "lowercase" ? x.toLowerCase() : s.textTransform === "uppercase" ? x.toUpperCase() : x; }
+    };
+  }
+  function metrics(f, text) { ctx.font = f.font; return ctx.measureText(f.t(text)); }
+
+  /* The first line's letters and the last line's, read from where each
+     character falls, run by run in each run's own face (the legend's x̄ has
+     its own), with each line's baseline from where its letters are laid out
+     (Chrome rounds the half-leading, so it is read, not worked out); the
+     screen-reader-only label is not drawn. */
+  function lines(el) {
+    var rows = {}, keys = [], faces = new Map();
+    var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        return n.parentElement.closest(".screen-reader-only") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var range = document.createRange(), n;
+    while ((n = walk.nextNode())) {
+      var p = n.parentElement;
+      if (!faces.has(p)) { var f = face(p); f.ascent = metrics(f, "x").fontBoundingBoxAscent; faces.set(p, f); }
+      var fc = faces.get(p);
+      for (var i = 0; i < n.data.length; i++) {
+        if (/\s/.test(n.data[i])) continue;
+        range.setStart(n, i); range.setEnd(n, i + 1);
+        var r = range.getClientRects()[0];
+        if (!r) continue;
+        var base = r.top + fc.ascent, k = Math.round(base);
+        if (!(k in rows)) { rows[k] = { runs: [], base: base }; keys.push(k); }
+        var runs = rows[k].runs, last = runs[runs.length - 1];
+        if (last && last.face === fc) last.text += n.data[i];
+        else runs.push({ face: fc, text: n.data[i] });
+        if (p === el) rows[k].base = base;   // the line's own face sets its baseline
+      }
+    }
+    keys.sort(function (a, b) { return a - b; });
+    return keys.length ? [rows[keys[0]], rows[keys[keys.length - 1]]] : null;
+  }
+
+  /* How far a line's ink reaches above its baseline, and below: each run
+     of letters measured in its own face. */
+  function ink(row) {
+    var a = 0, d = 0;
+    row.runs.forEach(function (run) {
+      var m = metrics(run.face, run.text);
+      a = Math.max(a, m.actualBoundingBoxAscent); d = Math.max(d, m.actualBoundingBoxDescent);
+    });
+    return { a: a, d: d };
+  }
+
+  function centre(el) {
+    var l = lines(el);
+    if (!l) return;
+    var first = ink(l[0]), last = ink(l[1]);
+    // Where the bar's painted edges and the lines' baselines land (both snap
+    // to whole pixels), and the rows the ink fills about them (whole device
+    // pixels, outward; a row the ink covers by less than a quarter, as a
+    // round letter's overshoot below the line does, is not seen). The shift
+    // that balances the room above the ink and below it is tried, and the
+    // pixels on either side of it, as they will be drawn.
+    var dpr = window.devicePixelRatio || 1, y = window.scrollY, seen = .25;
+    var bar = (el.closest(".callout-header, .callout-legend") || el).getBoundingClientRect();
+    var barTop = Math.round(bar.top + y), barBottom = Math.round(bar.bottom + y);
+    var up = function (v) { return Math.floor(v * dpr + seen) / dpr; }, down = function (v) { return Math.ceil(v * dpr - seen) / dpr; };
+    var shift = parseFloat(el.style.getPropertyValue("--ink-shift")) || 0;
+    var b1 = l[0].base - shift + y;   // the first line's baseline, unmoved
+    var b2 = l[1].base - shift + y;   // the last line's
+    var gaps = function (sft) {
+      return [up(Math.round(b1 + sft) - first.a) - barTop,
+              barBottom - down(Math.round(b2 + sft) + last.d)];
+    };
+    var g0 = gaps(0), ideal = (g0[1] - g0[0]) / 2, best = null;
+    for (var k = -4; k <= 4; k++) {
+      var sft = Math.round((ideal + k / dpr) * dpr) / dpr, g = gaps(sft), d = Math.abs(g[0] - g[1]);
+      if (!best || d < best.d - 1e-6 || (Math.abs(d - best.d) < 1e-6 && Math.abs(sft - ideal) < Math.abs(best.s - ideal))) best = { s: sft, d: d };
+    }
+    el.style.setProperty("--ink-shift", best.s + "px");
+  }
+
+  function all() { document.querySelectorAll(SEL).forEach(centre); }
+
+  function start() {
+    if (!document.querySelector(SEL)) return;
+    all();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
+    window.addEventListener("load", all);
+    if ("ResizeObserver" in window) {
+      // Again whenever a bar changes width (its lines wrap anew), or the page
+      // changes height above it (where the bar lands decides how it snaps).
+      var sizes = new WeakMap();
+      var ro = new ResizeObserver(function (entries) {
+        var again = false;
+        entries.forEach(function (e) {
+          var k = e.target === document.body ? Math.round(e.contentRect.height * 4) : Math.round(e.contentRect.width);
+          if (sizes.get(e.target) !== k) { sizes.set(e.target, k); again = true; }
+        });
+        if (again) all();
+      });
+      ro.observe(document.body);
+      document.querySelectorAll(SEL).forEach(function (el) { ro.observe(el); });
+    }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
 })();
 </script>
 <script>
@@ -2035,7 +2166,28 @@ document.addEventListener("click", function (e) {
 <p>© 2026 Miller Liao</p>
 </div>   
     <div class="nav-footer-center">
-      &nbsp;
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item">
+    <a class="nav-link" href="../../index.html">
+<p>Home</p>
+</a>
+  </li>  
+    <li class="nav-item">
+    <a class="nav-link" href="../../projects.html">
+<p>Projects</p>
+</a>
+  </li>  
+    <li class="nav-item">
+    <a class="nav-link" href="../../photography.html">
+<p>Photography</p>
+</a>
+  </li>  
+    <li class="nav-item">
+    <a class="nav-link" href="../../about.html">
+<p>About Me</p>
+</a>
+  </li>  
+</ul>
     </div>
     <div class="nav-footer-right">
 <p>Updated 2026-12-19</p>

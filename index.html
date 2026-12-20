@@ -46,9 +46,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-7dc211f2be606d896bd4599afe09d78f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-51663b0b20a18b989fe82578281c961f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-e2966cd6ee9e19c6e3ec1b5db75f7f5c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-51663b0b20a18b989fe82578281c961f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-172fc8c13da0e7153e2bea67d396cb88.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-2ebfde0b03b24b96783a53a0a7480d08.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-172fc8c13da0e7153e2bea67d396cb88.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -116,7 +116,8 @@ ul.task-list li input[type="checkbox"] {
  * .secret-unlocked, here, before it is drawn, so the About page's secret
  * section and its band show without a flash; .secret-unseen as well, for the
  * navbar's dot, until that section has been seen ("secret-seen"). Storage
- * that is blocked records nothing and unlocks nothing.
+ * that is blocked records nothing and unlocks nothing. eggs.has("id") says
+ * whether one has been found (the home page's crane lights its lamp).
  */
 (function () {
   var KEY = "eggs-found", SEEN = "secret-seen", root = document.documentElement;
@@ -133,6 +134,7 @@ ul.task-list li input[type="checkbox"] {
     return on;
   }
   window.eggs = {
+    has: function (id) { return list().indexOf(id) >= 0; },
     found: function (id) {
       try {
         var l = list();
@@ -485,9 +487,10 @@ window.Quarto = {
     <p class="home-hero__lede">If you have a few minutes to poke around, you might find something interesting. I’m Miller, a statistics &amp; physics student at the University of Chicago. I also like poking around and finding explanations. My favorite project so far is about online chess: which games do players choose to analyze with a computer? Long ones? Intense ones? And can we use the analyzed games to learn about the ones that weren’t?</p>
     <p class="home-hero__lede">Outside of statistics, you’ll often find me playing chess (surprise), at the piano, or wandering around with my camera. This site collects things I’ve worked on, places I’ve been, and whatever else I find worth sharing.</p>
 
-    <p class="home-hero__actions">
-      <a class="cta" href="projects.html">View statistics projects →</a>
-      <a class="cta cta--quiet" href="photography.html">View photos →</a>
+    <p class="home-hero__doors">
+      <a class="door door--1" href="projects.html"><span class="door__long">Statistics projects →</span><span class="door__short">Projects →</span></a>
+      <a class="door door--2" href="photography.html"><span class="door__long">Photos →</span><span class="door__short">Photos →</span></a>
+      <a class="door door--3" href="about.html"><span class="door__long">About me →</span><span class="door__short">About me →</span></a>
     </p>
   </div>
 
@@ -501,7 +504,7 @@ window.Quarto = {
 <div class="home-projects">
 <div id="listing-project-listing" class="quarto-listing quarto-listing-container-grid">
 <div class="list grid quarto-listing-cols-1">
-<div class="g-col-1" data-index="0" data-categories="T25saW5lJTIwQ2hlc3MlMkNTZWxlY3Rpb24lMjBCaWFzJTJDSW52ZXJzZSUyMFByb2JhYmlsaXR5JTIwV2VpZ2h0aW5n" data-listing-date-sort="1787720400000" data-listing-file-modified-sort="1797734465040" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="59" data-listing-word-count-sort="11752">
+<div class="g-col-1" data-index="0" data-categories="T25saW5lJTIwQ2hlc3MlMkNTZWxlY3Rpb24lMjBCaWFzJTJDSW52ZXJzZSUyMFByb2JhYmlsaXR5JTIwV2VpZ2h0aW5n" data-listing-date-sort="1787720400000" data-listing-file-modified-sort="1797746024227" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="59" data-listing-word-count-sort="11752">
 <a href="./projects/lichess-evaluation-selection/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <p class="card-img-top">
@@ -516,11 +519,11 @@ A selection-bias audit of 14.3 million Lichess games
 </div>
 <div class="listing-categories">
 
-<div class="listing-category" onclick="window.quartoListingCategory('T25saW5lJTIwQ2hlc3M='); return false;">Online Chess</div>
+<div class="listing-category">Online Chess</div>
 
-<div class="listing-category" onclick="window.quartoListingCategory('U2VsZWN0aW9uJTIwQmlhcw=='); return false;">Selection Bias</div>
+<div class="listing-category">Selection Bias</div>
 
-<div class="listing-category" onclick="window.quartoListingCategory('SW52ZXJzZSUyMFByb2JhYmlsaXR5JTIwV2VpZ2h0aW5n'); return false;">Inverse Probability Weighting</div>
+<div class="listing-category">Inverse Probability Weighting</div>
 
 </div>
 <div class="card-text listing-description delink">
@@ -529,7 +532,7 @@ A selection-bias audit of 14.3 million Lichess games
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="1" data-categories="Q2hhdEdQVCUyQ0NhdXNhbCUyMEluZmVyZW5jZSUyQ1JhbmRvbWl6ZWQlMjBFeHBlcmltZW50" data-listing-date-sort="1797660000000" data-listing-file-modified-sort="1797734465035" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="30" data-listing-word-count-sort="5811">
+<div class="g-col-1" data-index="1" data-categories="Q2hhdEdQVCUyQ0NhdXNhbCUyMEluZmVyZW5jZSUyQ1JhbmRvbWl6ZWQlMjBFeHBlcmltZW50" data-listing-date-sort="1797660000000" data-listing-file-modified-sort="1797746024218" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="29" data-listing-word-count-sort="5755">
 <a href="./projects/chatgpt-writing-time/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <p class="card-img-top">
@@ -544,11 +547,11 @@ When AI saves time on drafting, where does that time go?
 </div>
 <div class="listing-categories">
 
-<div class="listing-category" onclick="window.quartoListingCategory('Q2hhdEdQVA=='); return false;">ChatGPT</div>
+<div class="listing-category">ChatGPT</div>
 
-<div class="listing-category" onclick="window.quartoListingCategory('Q2F1c2FsJTIwSW5mZXJlbmNl'); return false;">Causal Inference</div>
+<div class="listing-category">Causal Inference</div>
 
-<div class="listing-category" onclick="window.quartoListingCategory('UmFuZG9taXplZCUyMEV4cGVyaW1lbnQ='); return false;">Randomized Experiment</div>
+<div class="listing-category">Randomized Experiment</div>
 
 </div>
 <div class="card-text listing-description delink">
@@ -557,9 +560,9 @@ When AI saves time on drafting, where does that time go?
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="2" data-categories="R2Vub21pY3MlMkNQZXJtdXRhdGlvbiUyMFRlc3RzJTJDU3BhdGlhbCUyMERlcGVuZGVuY2U=" data-listing-date-sort="1791954000000" data-listing-file-modified-sort="1797734465037" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="11" data-listing-word-count-sort="2141">
-<a href="./projects/chr7-crispr-screen-reanalysis/index.html" class="quarto-grid-link">
-<div class="quarto-grid-item card h-100 card-left">
+<div class="g-col-1 home-peek-cell" data-index="2" data-categories="R2Vub21pY3MlMkNQZXJtdXRhdGlvbiUyMFRlc3RzJTJDU3BhdGlhbCUyMERlcGVuZGVuY2U=" data-listing-date-sort="1791954000000" data-listing-file-modified-sort="1797746024220" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="11" data-listing-word-count-sort="2141">
+<a href="./projects.html" class="home-peek">
+<div aria-hidden="true" class="quarto-grid-item card card-left">
 <p class="card-img-top">
 <img loading="lazy" src="./projects/chr7-crispr-screen-reanalysis/images/thumbnail.webp" class="thumbnail-image card-img" style="height: 240px;" alt="Chromosome 7 drawn with its bands and its four commonly deleted regions marked, beside a correlogram of the residual gene scores in chromosome order, in which the neighbor correlation at lag 1 just clears the dashed significance bounds.">
 </p>
@@ -572,24 +575,21 @@ Does the deleted-region enrichment hold when neighboring genes are not treated a
 </div>
 <div class="listing-categories">
 
-<div class="listing-category" onclick="window.quartoListingCategory('R2Vub21pY3M='); return false;">Genomics</div>
+<div class="listing-category">Genomics</div>
 
-<div class="listing-category" onclick="window.quartoListingCategory('UGVybXV0YXRpb24lMjBUZXN0cw=='); return false;">Permutation Tests</div>
+<div class="listing-category">Permutation Tests</div>
 
-<div class="listing-category" onclick="window.quartoListingCategory('U3BhdGlhbCUyMERlcGVuZGVuY2U='); return false;">Spatial Dependence</div>
+<div class="listing-category">Spatial Dependence</div>
 
 </div>
 <div class="card-text listing-description delink">
 <p>I found that neighboring genes on chromosome 7 are mildly correlated, but the central finding of a 2022 CRISPR screen, that genes inside commonly deleted regions show stronger tumor-suppressor activity, still holds when this local correlation is taken into account.</p>
 </div>
 </div>
-</div></a>
+</div><span class="home-peek__pill">View all projects<span aria-hidden="true"> →</span></span></a>
 </div>
 </div>
 <div class="listing-no-matching d-none">No matching items</div>
-</div>
-<div class="home-projects__more">
-<p><a href="./projects.html">View all projects →</a></p>
 </div>
 </div>
 <section class="photo-strip">
@@ -608,8 +608,55 @@ Does the deleted-region enrichment hold when neighboring genes are not treated a
     <a class="photo-strip__item" href="photography.html#2025-12-17-01" style="--ar: 1.50094; aspect-ratio: 800 / 533" aria-label="Photograph, 2025-12-17 — open in gallery"><img src="assets/photos/grid/2025-12-17-01.jpg" srcset="assets/photos/grid/2025-12-17-01.jpg 800w, assets/photos/full/2025-12-17-01.jpg 2000w" sizes="(min-width: 861px) 210px, (min-width: 600px) 317px, 266px" width="800" height="533" loading="lazy" decoding="async" alt=""></a>
   </div>
 </div>
-<p class="photo-strip__more"><a href="photography.html">View all photos →</a></p>
+<p class="photo-strip__more"><a class="home-pill" href="photography.html">View all photos<span aria-hidden="true"> →</span></a></p>
 </section>
+<section class="build">
+<div class="build__body">
+  <div class="build__words">
+    <p class="build__label" id="build-label">This area is under construction</p>
+    <p class="build__line">I’m building a chess bot that plays the most bizarre moves without losing its advantage. Stay tuned.</p>
+  </div>
+  <div class="build__scene">
+    <div class="build__art" aria-hidden="true">
+      <span class="build__ground-laid"></span><span class="build__ground-planned"></span><span class="build__ground-start"></span><span class="build__ground-end"></span>
+      <span class="build__crane"></span><span class="build__lamp"></span>
+      <span class="build__pile"></span><span class="build__pawn"></span><span class="build__tile"></span><span class="build__walker"></span>
+    </div>
+    <button type="button" class="build__king" aria-labelledby="build-label"></button>
+  </div>
+</div>
+</section>
+<script>
+/*
+ * The construction strip's scene (styles/pages/home-construction.scss). The
+ * king is an egg: found, it is recorded like the others
+ * (assets/html/eggs-head.html), and from then on the crane's lamp is lit.
+ * The walker's number of steps is its travel in tools/build_construction.py's
+ * layout(): 26 art pixels in the wide layout (a scene of 240 art pixels and
+ * more), the room before the pile in the narrow one.
+ */
+(function () {
+  var scene = document.querySelector(".build__scene");
+  if (!scene) return;
+  var EGG = "construction", U = 3, WIDE = 240;
+  function walk() {
+    var a = Math.round(scene.getBoundingClientRect().width / U);
+    var steps = a >= WIDE ? 26 : Math.max(0, a - 90);
+    scene.style.setProperty("--walk-steps", steps);
+    scene.classList.toggle("is-walking", steps > 0);
+  }
+  function lamp() { scene.classList.toggle("is-lit", !!(window.eggs && window.eggs.has(EGG))); }
+  scene.querySelector(".build__king").addEventListener("click", function () {
+    if (!window.eggs) return;
+    window.eggs.found(EGG);
+    window.eggs.apply();
+  });
+  document.addEventListener("eggs-change", lamp);
+  lamp();
+  walk();
+  if ("ResizeObserver" in window) new ResizeObserver(walk).observe(scene);
+})();
+</script>
 
 
 
@@ -903,7 +950,7 @@ document.addEventListener("click", function (e) {
  * superscript beside it (.term-hover, styles/components/footnotes.scss).
  */
 (function () {
-  /* Ten glossary notes are written as <strong>term</strong><sup-ref>. Only the
+  /* Glossary notes are written as <strong>term</strong><sup-ref>. Only the
      superscript is hoverable by default, which is a small target for a word
      the reader is actually stuck on. Extend each note's trigger to cover the
      term itself. Quarto builds its tippy instances after this script runs, so
@@ -911,8 +958,8 @@ document.addEventListener("click", function (e) {
   /* The term must be immediately before the reference, with nothing but
      whitespace between. previousElementSibling is not enough: it skips over
      text nodes, so a run-in bold heading earlier in the same paragraph would
-     be claimed by a note at the end of the sentence. The article has 42 bold
-     spans and only 11 are glossary terms. */
+     be claimed by a note at the end of the sentence: most of an article's
+     bold spans are not glossary terms. */
   function adjacentStrong(ref) {
     var n = ref.previousSibling;
     while (n && n.nodeType === 3 && n.nodeValue.trim() === "") {
@@ -941,6 +988,137 @@ document.addEventListener("click", function (e) {
   } else {
     window.addEventListener("load", linkTermsToNotes);
   }
+})();
+</script>
+<script>
+/*
+ * The bars' titles centred on their ink (styles/components/callouts.scss).
+ * A collapsible box's bar and the legend centre their items on one line; the
+ * title's ink is not centred in its own box, by an amount that depends on its
+ * letters: the small caps sit low in the line, and a "?" or a quote at the top
+ * of the first line, or anything below the baseline on the last, moves the
+ * ink. Each title is measured here, its first and last lines' letters in the
+ * faces they are drawn in, and moved by half the difference between the room above its ink
+ * and the room below (--ink-shift), as the bar and the text will be drawn:
+ * a bar's edges and a line's baseline snap to whole pixels, so the shift that
+ * balances them is chosen among those a pixel or two either side. Measured again when the fonts arrive, at load, and whenever a bar
+ * changes width or the page changes height.
+ */
+(function () {
+  var SEL = "div.callout .callout-title-container, .callout-legend__text";
+  var ctx = document.createElement("canvas").getContext("2d");
+
+  /* The face a run of letters is drawn in, as the canvas names it, and its
+     case. */
+  function face(e) {
+    var s = getComputedStyle(e);
+    return {
+      font: s.fontStyle + " " + s.fontWeight + " " + s.fontSize + " " + s.fontFamily,
+      t: function (x) { return s.textTransform === "lowercase" ? x.toLowerCase() : s.textTransform === "uppercase" ? x.toUpperCase() : x; }
+    };
+  }
+  function metrics(f, text) { ctx.font = f.font; return ctx.measureText(f.t(text)); }
+
+  /* The first line's letters and the last line's, read from where each
+     character falls, run by run in each run's own face (the legend's x̄ has
+     its own), with each line's baseline from where its letters are laid out
+     (Chrome rounds the half-leading, so it is read, not worked out); the
+     screen-reader-only label is not drawn. */
+  function lines(el) {
+    var rows = {}, keys = [], faces = new Map();
+    var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        return n.parentElement.closest(".screen-reader-only") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var range = document.createRange(), n;
+    while ((n = walk.nextNode())) {
+      var p = n.parentElement;
+      if (!faces.has(p)) { var f = face(p); f.ascent = metrics(f, "x").fontBoundingBoxAscent; faces.set(p, f); }
+      var fc = faces.get(p);
+      for (var i = 0; i < n.data.length; i++) {
+        if (/\s/.test(n.data[i])) continue;
+        range.setStart(n, i); range.setEnd(n, i + 1);
+        var r = range.getClientRects()[0];
+        if (!r) continue;
+        var base = r.top + fc.ascent, k = Math.round(base);
+        if (!(k in rows)) { rows[k] = { runs: [], base: base }; keys.push(k); }
+        var runs = rows[k].runs, last = runs[runs.length - 1];
+        if (last && last.face === fc) last.text += n.data[i];
+        else runs.push({ face: fc, text: n.data[i] });
+        if (p === el) rows[k].base = base;   // the line's own face sets its baseline
+      }
+    }
+    keys.sort(function (a, b) { return a - b; });
+    return keys.length ? [rows[keys[0]], rows[keys[keys.length - 1]]] : null;
+  }
+
+  /* How far a line's ink reaches above its baseline, and below: each run
+     of letters measured in its own face. */
+  function ink(row) {
+    var a = 0, d = 0;
+    row.runs.forEach(function (run) {
+      var m = metrics(run.face, run.text);
+      a = Math.max(a, m.actualBoundingBoxAscent); d = Math.max(d, m.actualBoundingBoxDescent);
+    });
+    return { a: a, d: d };
+  }
+
+  function centre(el) {
+    var l = lines(el);
+    if (!l) return;
+    var first = ink(l[0]), last = ink(l[1]);
+    // Where the bar's painted edges and the lines' baselines land (both snap
+    // to whole pixels), and the rows the ink fills about them (whole device
+    // pixels, outward; a row the ink covers by less than a quarter, as a
+    // round letter's overshoot below the line does, is not seen). The shift
+    // that balances the room above the ink and below it is tried, and the
+    // pixels on either side of it, as they will be drawn.
+    var dpr = window.devicePixelRatio || 1, y = window.scrollY, seen = .25;
+    var bar = (el.closest(".callout-header, .callout-legend") || el).getBoundingClientRect();
+    var barTop = Math.round(bar.top + y), barBottom = Math.round(bar.bottom + y);
+    var up = function (v) { return Math.floor(v * dpr + seen) / dpr; }, down = function (v) { return Math.ceil(v * dpr - seen) / dpr; };
+    var shift = parseFloat(el.style.getPropertyValue("--ink-shift")) || 0;
+    var b1 = l[0].base - shift + y;   // the first line's baseline, unmoved
+    var b2 = l[1].base - shift + y;   // the last line's
+    var gaps = function (sft) {
+      return [up(Math.round(b1 + sft) - first.a) - barTop,
+              barBottom - down(Math.round(b2 + sft) + last.d)];
+    };
+    var g0 = gaps(0), ideal = (g0[1] - g0[0]) / 2, best = null;
+    for (var k = -4; k <= 4; k++) {
+      var sft = Math.round((ideal + k / dpr) * dpr) / dpr, g = gaps(sft), d = Math.abs(g[0] - g[1]);
+      if (!best || d < best.d - 1e-6 || (Math.abs(d - best.d) < 1e-6 && Math.abs(sft - ideal) < Math.abs(best.s - ideal))) best = { s: sft, d: d };
+    }
+    el.style.setProperty("--ink-shift", best.s + "px");
+  }
+
+  function all() { document.querySelectorAll(SEL).forEach(centre); }
+
+  function start() {
+    if (!document.querySelector(SEL)) return;
+    all();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
+    window.addEventListener("load", all);
+    if ("ResizeObserver" in window) {
+      // Again whenever a bar changes width (its lines wrap anew), or the page
+      // changes height above it (where the bar lands decides how it snaps).
+      var sizes = new WeakMap();
+      var ro = new ResizeObserver(function (entries) {
+        var again = false;
+        entries.forEach(function (e) {
+          var k = e.target === document.body ? Math.round(e.contentRect.height * 4) : Math.round(e.contentRect.width);
+          if (sizes.get(e.target) !== k) { sizes.set(e.target, k); again = true; }
+        });
+        if (again) all();
+      });
+      ro.observe(document.body);
+      document.querySelectorAll(SEL).forEach(function (el) { ro.observe(el); });
+    }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
 })();
 </script>
 <script>
@@ -1537,7 +1715,28 @@ document.addEventListener("click", function (e) {
 <p>© 2026 Miller Liao</p>
 </div>   
     <div class="nav-footer-center">
-      &nbsp;
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item">
+    <a class="nav-link" href="./index.html" aria-current="page">
+<p>Home</p>
+</a>
+  </li>  
+    <li class="nav-item">
+    <a class="nav-link" href="./projects.html">
+<p>Projects</p>
+</a>
+  </li>  
+    <li class="nav-item">
+    <a class="nav-link" href="./photography.html">
+<p>Photography</p>
+</a>
+  </li>  
+    <li class="nav-item">
+    <a class="nav-link" href="./about.html">
+<p>About Me</p>
+</a>
+  </li>  
+</ul>
     </div>
     <div class="nav-footer-right">
 <p>Updated 2026-12-19</p>
