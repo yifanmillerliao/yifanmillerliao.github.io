@@ -23,7 +23,8 @@
 // character that the Chinese face's subset lacks (cjkCoverage), or the About
 // page's secret section one that its pixel face lacks (pixelCoverage), or a
 // project has no topic (projectTopics), or the home page's construction strip
-// has a colour that is no token's, or a PNG with metadata (constructionColours).
+// has a colour that is no token's, or a PNG with metadata (constructionColours),
+// or any image in the build carries metadata (imageMetadata).
 //
 // The About page is captured as a visitor first finds it, its secret section
 // locked, and again unlocked (VARIANTS); the section's game and the navbar's
@@ -961,6 +962,57 @@ function constructionColours() {
   return { ok: true, desc: `${files} sprites, every colour a token's or the hat's highlight (${used.light.size} colours in light, ${used.dark.size} in dark), none with metadata` };
 }
 
+// Every image in the build without metadata (tools/clean_images.py takes it
+// out after each render): no text, EXIF, XMP, time, physical size or other
+// note in any PNG, JPEG, WebP, SVG, GIF or icon. What draws the image stays,
+// and its colour information (an sRGB chunk, gamma and primaries, a profile).
+const PNG_ALLOWED = new Set(['IHDR', 'PLTE', 'tRNS', 'IDAT', 'IEND', 'acTL', 'fcTL', 'fdAT', 'sRGB', 'gAMA', 'cHRM', 'iCCP', 'cICP']);
+function pngMetadata(b) {
+  const out = [];
+  for (let i = 8; i + 8 <= b.length;) { const n = b.readUInt32BE(i), kind = b.toString('latin1', i + 4, i + 8); if (!PNG_ALLOWED.has(kind) && kind[0] === kind[0].toLowerCase()) out.push(kind); i += 12 + n; }
+  return out;
+}
+function jpegMetadata(b) {
+  const out = [];
+  for (let i = 2; i < b.length - 1 && b[i] === 0xFF;) {
+    const m = b[i + 1];
+    if (m === 0xDA || m === 0xD9) break;
+    if ((m >= 0xD0 && m <= 0xD7) || m === 0x01) { i += 2; continue; }
+    const n = b.readUInt16BE(i + 2), body = b.subarray(i + 4, i + 2 + n);
+    if (m === 0xFE) out.push('comment');
+    else if (m === 0xE2 && body.toString('latin1', 0, 12) !== 'ICC_PROFILE\0') out.push('APP2');
+    else if (m >= 0xE1 && m <= 0xEF && m !== 0xE2 && m !== 0xEE) out.push(m === 0xE1 ? (body.toString('latin1', 0, 4) === 'Exif' ? 'EXIF' : 'XMP') : `APP${m - 0xE0}`);
+    i += 2 + n;
+  }
+  return out;
+}
+function webpMetadata(b) {
+  const out = [];
+  for (let i = 12; i + 8 <= b.length;) { const kind = b.toString('latin1', i, i + 4).trim(), n = b.readUInt32LE(i + 4); if (kind === 'EXIF' || kind === 'XMP') out.push(kind); i += 8 + n + (n & 1); }
+  return out;
+}
+function icoMetadata(b) {
+  const out = [];
+  for (let k = 0, n = b.readUInt16LE(4); k < n; k++) { const size = b.readUInt32LE(6 + 16 * k + 8), off = b.readUInt32LE(6 + 16 * k + 12), img = b.subarray(off, off + size); if (img.toString('latin1', 1, 4) === 'PNG') out.push(...pngMetadata(img)); }
+  return out;
+}
+function imageMetadata() {
+  const found = [], walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
+  let n = 0;
+  for (const f of fs.existsSync(SITE) ? walk(SITE) : []) {
+    const ext = path.extname(f).toLowerCase();
+    if (!['.png', '.jpg', '.jpeg', '.webp', '.svg', '.gif', '.ico'].includes(ext)) continue;
+    n++;
+    const b = fs.readFileSync(f);
+    const meta = ext === '.png' ? pngMetadata(b) : ext === '.jpg' || ext === '.jpeg' ? jpegMetadata(b) : ext === '.webp' ? webpMetadata(b) : ext === '.ico' ? icoMetadata(b)
+      : ext === '.svg' ? [/<metadata\b/.test(b.toString('utf8')) && 'metadata', /<!--/.test(b.toString('utf8')) && 'comment'].filter(Boolean)
+      : b.includes(Buffer.from([0x21, 0xFE])) ? ['comment'] : [];
+    if (meta.length) found.push(`${path.relative(SITE, f)} (${[...new Set(meta)].join(', ')})`);
+  }
+  if (found.length) return { ok: false, desc: `${found.length} with metadata: ${found.slice(0, 8).join('; ')}${found.length > 8 ? '; …' : ''}` };
+  return { ok: true, desc: `${n} in the build, none with metadata` };
+}
+
 // The secret section's pixel face: every character in its words (the
 // fragment, assets/secret/secret.html: its text and its data- labels) and
 // those the game writes has to be in the subset's unicode-range in the built
@@ -1746,6 +1798,8 @@ async function main() {
   say(`  project topics: ${topics.ok ? '' : '!! '}${topics.desc}`);
   const build = constructionColours();
   say(`  construction strip: ${build.ok ? '' : '!! '}${build.desc}`);
+  const images = imageMetadata();
+  say(`  images: ${images.ok ? '' : '!! '}${images.desc}`);
 
   // What failed, apart from differences from the baseline (which saving one
   // approves): a run with none of these can become the baseline as it is.
@@ -1761,6 +1815,7 @@ async function main() {
   if (!pixel.ok) failures.push('pixel face');
   if (!topics.ok) failures.push('project topics');
   if (!build.ok) failures.push('construction strip');
+  if (!images.ok) failures.push('image metadata');
   if (switchTest.length) failures.push('the light/dark switch');
   if (pillTest.length) failures.push('the Contents button');
   if (surfaces.length) failures.push('browser surfaces');

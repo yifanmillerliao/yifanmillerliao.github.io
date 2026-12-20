@@ -30,6 +30,9 @@ project:
     # The footer's link to the page itself, marked aria-current
     # (tools/footer_links.py).
     - tools/footer_links.py
+    # Last: every image in _site without metadata, its pixels as they were
+    # (tools/clean_images.py; never a source folder).
+    - tools/clean_images.py
   render:
     - "*.qmd"
     - "projects/**/*.qmd"
