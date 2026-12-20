@@ -20,13 +20,6 @@ Three jobs on the rendered HTML, each on its own and each safe to run twice:
            the page's own image: at build time, next to it in _site, so no
            project's files change. Needs cwebp (libwebp); without it the
            covers stay PNG and a line says so. og:image keeps the PNG.
-  strip    The home page's photo strip offers each photograph's 800px grid
-           copy and 2000px full copy (srcset, written by tools/build_photos.py
-           with the widths it is drawn at). On a phone a photograph's size is
-           capped at what its grid copy covers at 3x (a 3x phone otherwise
-           takes the 2000px copy for a landscape drawn 270-288px wide, 810-864
-           device pixels against 800): at most 8% enlarged, for about a
-           fifth of the bytes.
   images   In an article (a page under projects/), every image gets its width
            and height, read from the file, so nothing moves as images arrive;
            all but the first get loading="lazy" and decoding="async". The
@@ -56,7 +49,6 @@ POLYFILL = re.compile(r'[ \t]*<script src="https://cdnjs\.cloudflare\.com/polyfi
 MATHJAX = re.compile(r'[ \t]*<script defer="" src="https://cdn\.jsdelivr\.net/npm/mathjax@3/[^"]*" type="text/javascript"></script>\n?')
 HAS_MATH = re.compile(r'class="math (?:inline|display)"')
 IMG = re.compile(r"<img\b[^>]*>")
-PHONE_DENSITY = 3           # the densest common phones
 MAIN = re.compile(r'(<main\b[^>]*id="quarto-document-content"[^>]*>)(.*?)(</main>)', re.S)
 
 
@@ -138,30 +130,6 @@ def covers(html, page, cwebp, made):
     return IMG.sub(one, html)
 
 
-def strip(html):
-    """Cap the phone size of each strip photograph at its grid copy's 3x."""
-    def one(m):
-        tag = m.group(0)
-        srcset, sizes = attr(tag, "srcset"), attr(tag, "sizes")
-        if not srcset or not sizes or "/photos/grid/" not in srcset:
-            return tag
-        grid = re.search(r"/photos/grid/\S+ (\d+)w", srcset)
-        parts = [p.strip() for p in sizes.split(",")]
-        last = re.fullmatch(r"(\d+(?:\.\d+)?)px", parts[-1]) if parts else None
-        if not grid or not last:
-            return tag
-        cap = int(grid.group(1)) // PHONE_DENSITY
-        if float(last.group(1)) <= cap:
-            return tag
-        parts[-1] = "%dpx" % cap
-        return tag.replace('sizes="%s"' % sizes, 'sizes="%s"' % ", ".join(parts))
-    i = html.find('class="photo-strip"')
-    if i < 0:
-        return html
-    j = html.find("</section>", i)
-    return html[:i] + IMG.sub(one, html[i:j]) + html[j:]
-
-
 def article_images(html, page):
     m = MAIN.search(html)
     if not m:
@@ -207,8 +175,6 @@ def main():
         new = trim_math(html)
         if "thumbnail-image" in new:
             new = covers(new, page, cwebp, made)
-        if 'class="photo-strip"' in new:
-            new = strip(new)
         rel = page.relative_to(SITE).as_posix() if SITE in page.parents else ""
         if rel.startswith("projects/"):
             new = article_images(new, page)
