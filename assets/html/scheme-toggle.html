@@ -10,6 +10,8 @@
  * styles/components/scheme-toggle.scss.
  * Two copies of one button: an icon beside search, and the last item of the
  * opened menu on phones, where the navbar's row has no room for it.
+ * After it, the footer's year, the one other thing every page's frame keeps
+ * up to date here.
  */
 (function () {
   var KEY = "quarto-color-scheme";   // Quarto's: "alternate" is dark, "default" light
@@ -109,5 +111,18 @@
   } else {
     add();
   }
+})();
+
+/*
+ * The footer's year. The page is built with the last commit's
+ * (tools/write_updated.py), which is what a visitor without script sees; once
+ * the visitor's own year is later, that is shown instead, so the year keeps
+ * up in a year without a release. It never goes back before the built one.
+ */
+(function () {
+  var year = document.querySelector(".nav-footer .footer-year");
+  if (!year) return;
+  var now = new Date().getFullYear();
+  if (now > parseInt(year.textContent, 10)) year.textContent = String(now);
 })();
 </script>

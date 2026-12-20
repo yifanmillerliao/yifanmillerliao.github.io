@@ -251,6 +251,22 @@ function serve() {
 // own (a fresh renderer, cache and storage), so what it draws cannot depend
 // on what the browser drew before: photographs are decoded at the size the
 // unit first draws them, not at one a previous page left in the cache.
+//
+// Every page runs with its clock fixed inside the build's year (the footer's
+// year, as built: the last commit's), mid-year: the footer's script shows the
+// visitor's year once it is later (assets/html/scheme-toggle.html), so without
+// this a run on New Year's Day would differ from the baseline. The clock moves
+// on from there as time passes, for timers. CHECK_DEVICE_CLOCK=YYYY-MM-DD
+// first sets the pages' clock to that day, as a device's would be, to show
+// that the fixed one wins.
+function buildYear() {
+  const m = fs.existsSync(path.join(SITE, 'index.html')) && fs.readFileSync(path.join(SITE, 'index.html'), 'utf8').match(/class="footer-year">(\d{4})</);
+  return m ? Number(m[1]) : new Date().getFullYear();
+}
+const CLOCK = (at) => `(() => { const R = Date, off = ${at} - R.now();
+  function D(...a) { if (!new.target) return new R(R.now() + off).toString(); return a.length ? new R(...a) : new R(R.now() + off); }
+  D.prototype = R.prototype; D.now = () => R.now() + off; D.parse = R.parse; D.UTC = R.UTC;
+  Object.defineProperty(D, 'name', { value: 'Date' }); globalThis.Date = D; })()`;
 async function launchChrome() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'site-check-'));
   const proc = spawn(CHROME, ['--headless=new', '--remote-debugging-pipe', '--no-first-run', '--no-default-browser-check',
@@ -296,6 +312,10 @@ async function launchChrome() {
     const t = { s, sessionId, current: '', errors: [], fonts: { served: 0, saved: 0, errors: [] } };
     const offs = [];
     await s('Page.enable'); await s('Runtime.enable');
+    // The clock (above launchChrome): a device's, if one is asked for, then
+    // the build's year over it.
+    if (process.env.CHECK_DEVICE_CLOCK) await s('Page.addScriptToEvaluateOnNewDocument', { source: CLOCK(Date.parse(`${process.env.CHECK_DEVICE_CLOCK}T12:00:00Z`)) });
+    await s('Page.addScriptToEvaluateOnNewDocument', { source: CLOCK(Date.parse(`${buildYear()}-07-01T12:00:00Z`)) });
     // The device's scheme. The site follows it unless the visitor has chosen
     // one, and the context is new, so nobody has.
     t.setScheme = (scheme) => s('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'no-preference' }] });

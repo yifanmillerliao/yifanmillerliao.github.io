@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """
-Write the date the footer shows as "Updated YYYY-MM-DD".
+Write the date the footer shows as "Updated YYYY-MM-DD", and its year for the
+"© YYYY" before the name.
 
   Runs before every render (project: pre-render in _quarto.yml).
 
 The date is the committer date of the last commit (git log -1 --format=%cs),
 not the date of the render, so rendering the same commit twice gives the same
 pages. It goes into _variables.yml, which the footer reads with
-{{< var updated >}}. That file is generated, so it is gitignored.
+{{< var updated >}} and {{< var year >}}. That file is generated, so it is
+gitignored. (On the page, assets/html/scheme-toggle.html shows the visitor's
+year instead of the built one once that is later.)
 """
 import pathlib, subprocess, sys
 
@@ -27,7 +30,8 @@ def main():
             return
         sys.exit("write_updated: no git history to take the date from")
     text = ("# Written by tools/write_updated.py before every render. Do not edit.\n"
-            f'updated: "{date}"\n')
+            f'updated: "{date}"\n'
+            f'year: "{date[:4]}"\n')
     # Only write on a change, so a running preview is not sent round in a loop.
     if not OUT.exists() or OUT.read_text() != text:
         OUT.write_text(text)

@@ -113,11 +113,12 @@ website:
       # - href: cv.qmd
       #   text: CV
 
-  # One date for the whole site: the last commit's, not the render's. Between
+  # One date for the whole site: the last commit's, not the render's, and its
+  # year after the ©. Between
   # them, the site's four pages, with the navbar's labels and in its order
   # (tools/footer_links.py marks the page itself, aria-current).
   page-footer:
-    left: "© 2026 Miller Liao"
+    left: "© [{{< var year >}}]{.footer-year} Miller Liao"
     center:
       - href: index.qmd
         text: Home
