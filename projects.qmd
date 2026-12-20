@@ -24,7 +24,7 @@ listing:
 
 A selection of projects in statistical modeling, data analysis, visualization, and research.
 
-::: {#project-filter-bar .project-filter-bar role="group" aria-label="Filter projects by category"}
+::: {#project-filter-bar .project-filter-bar role="group" aria-label="Filter projects by topic"}
 :::
 
 ::: {#project-listing}

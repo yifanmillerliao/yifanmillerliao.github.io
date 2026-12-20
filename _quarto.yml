@@ -22,6 +22,10 @@ project:
     # WebP, and an article's images sized and loaded lazily below the first
     # (tools/page_weight.py).
     - tools/page_weight.py
+    # The listings as the site shows them: the cards' tags as plain labels,
+    # each project's topic for the Projects page's filter (project-topics.tsv)
+    # (tools/listings.py).
+    - tools/listings.py
   render:
     - "*.qmd"
     - "projects/**/*.qmd"

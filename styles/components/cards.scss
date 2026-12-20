@@ -127,8 +127,9 @@
 }
 
 
-// Chips stay visible inside cards but are not interactive (filtering lives in the bar)
-.quarto-grid-item .listing-category { cursor: default; user-select: none; }
+// A card's tags are plain labels, part of the card's link like the rest of it
+// (the filter bar holds the topics; tools/listings.py takes Quarto's click
+// handlers off the tags).
 
 // Below the desktop tier a card stacks, the cover on top at its own shape:
 // side by side, a card is as tall as its copy, and below 1160 the copy

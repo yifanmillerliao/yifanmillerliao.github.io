@@ -1,0 +1,7 @@
+# The Projects page's filter: each project's topic, one line per project folder
+# (its slug), slug and topic separated by a tab. The chips follow the order
+# of the topics here, after "All". tools/listings.py writes them into the
+# built page after every render; tools/check fails while a project has none.
+lichess-evaluation-selection	Chess
+chr7-crispr-screen-reanalysis	Biology
+chatgpt-writing-time	AI
