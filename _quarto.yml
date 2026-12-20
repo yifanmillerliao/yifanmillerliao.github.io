@@ -27,6 +27,9 @@ project:
     # and the home page's third card as the door to all the projects
     # (tools/listings.py).
     - tools/listings.py
+    # The footer's link to the page itself, marked aria-current
+    # (tools/footer_links.py).
+    - tools/footer_links.py
   render:
     - "*.qmd"
     - "projects/**/*.qmd"
@@ -106,9 +109,20 @@ website:
       # - href: cv.qmd
       #   text: CV
 
-  # One date for the whole site: the last commit's, not the render's.
+  # One date for the whole site: the last commit's, not the render's. Between
+  # them, the site's four pages, with the navbar's labels and in its order
+  # (tools/footer_links.py marks the page itself, aria-current).
   page-footer:
     left: "© 2026 Miller Liao"
+    center:
+      - href: index.qmd
+        text: Home
+      - href: projects.qmd
+        text: Projects
+      - href: photography.qmd
+        text: Photography
+      - href: about.qmd
+        text: About Me
     right: "Updated {{< var updated >}}"
 
 execute:
