@@ -11,8 +11,8 @@ Writes, for each scheme (light, dark):
 and signs.json with each sprite's box in art pixels.
 
 The page shows these at an integer scale with image-rendering: pixelated.
-Row 0 is exactly the page colour of its scheme; the last rows are exactly
-GROUND, the section's own background, so both seams disappear.
+Row 0 is exactly the page colour of its scheme; the last four rows are exactly
+GROUND across every column, the section's own background, so both seams disappear.
 """
 import json, math, random, sys
 from pathlib import Path
@@ -209,6 +209,12 @@ def render(scheme, lit=True, seed=4):
                 img[top - 6:top, ax] = ground; img[top - 7, ax] = rgb("#FF5FA8")
     for wx, wy, c in windows:
         if 0 <= wx < W: img[wy:wy + 2, wx] = rgb(c)
+    # the band's foot: the far city in the gaps between near buildings sinks into
+    # the ground, dithered over the last 12 rows, so every column ends in GROUND
+    for y in range(H - 12, H):
+        t = min(1.0, (y - (H - 12) + .5) / 8)
+        on = (t > BAYER[y % 4, cols % 4])[:, None]
+        img[y] = np.where(on, ground, img[y])
     boxes = {}
     for b in near:                                         # billboards on stilts
         if len(b) < 4: continue
