@@ -22,7 +22,8 @@
 // the tokens file, and script lines. It also fails when a page uses a Chinese
 // character that the Chinese face's subset lacks (cjkCoverage), or the About
 // page's secret section one that its pixel face lacks (pixelCoverage), or a
-// project has no topic (projectTopics).
+// project has no topic (projectTopics), or the home page's construction strip
+// has a colour that is no token's, or a PNG with metadata (constructionColours).
 //
 // The About page is captured as a visitor first finds it, its secret section
 // locked, and again unlocked (VARIANTS); the section's game and the navbar's
@@ -704,11 +705,18 @@ const STATES = [
   { page: 'index', name: 'peek', sel: '.home-peek', states: ['hover', 'focus'], ring: '.home-peek__pill' },
   { page: 'index', name: 'photos-pill', sel: '.photo-strip__more .home-pill', states: ['hover', 'focus'] },
   { page: 'index', name: 'footer-link', sel: '.nav-footer-center .nav-link:not([aria-current])', states: ['hover', 'focus'] },
+  // The construction strip's king, its cloth darker under the pointer and
+  // focused, the ring round it.
+  { page: 'index', name: 'king', sel: '.build__king', states: ['hover', 'focus'] },
   // In the opened menu below the navbar's breakpoint.
   { page: 'index', name: 'nav-link', sel: '.navbar .nav-link:not(.active)', states: ['hover', 'focus'], menu: true },
   { page: 'index', name: 'nav-current', sel: '.navbar .nav-link.active', states: ['base'], menu: true, graphics: [['current rule', null, 'box-shadow: none']] },
   { page: 'index', name: 'switch-in-menu', sel: '.scheme-item .scheme-toggle', states: ['base', 'hover', 'focus'], menu: true, graphics: [ICON('svg')] },
   { page: 'index', name: 'egg-close', sel: 'dialog.egg .egg__close', states: ['base', 'hover', 'focus'], egg: true, graphics: [ICON('svg')] },
+  // The crane's lamp, lit once the king has been found: its 3px square, the
+  // glow left on in both captures (nine pixels against the glow's hundreds
+  // would measure the glow).
+  { page: 'index', name: 'lamp', sel: '.build__scene', states: ['base'], unlock: 'lamp', graphics: [['lamp', '.build__lamp', 'background-color: transparent']] },
   { page: 'projects', name: 'card', sel: '.quarto-grid-link', states: ['hover', 'focus'] },
   { page: 'projects', name: 'chip', sel: '.project-filter-button:not(.active)', states: ['base', 'hover', 'focus'] },
   { page: 'projects', name: 'chip-on', sel: '.project-filter-button.active', states: ['base', 'focus'], graphics: [['fill', null, 'background-color: transparent; border-color: transparent']] },
@@ -736,8 +744,10 @@ const VARIANTS = [
 ];
 // The About page's secret section: the storage a visitor's browser would hold
 // (eggs-found; secret-seen; no game played), and the wait for its words.
+// 'lamp': the home page's king found instead, and the section seen, so the
+// crane's lamp is lit and no dot shows.
 const UNLOCK = (mode) => `(() => { localStorage.removeItem('this-or-that');
-  ${mode ? `localStorage.setItem('eggs-found', '["marks"]'); ${mode === 'seen' ? "localStorage.setItem('secret-seen', '1');" : "localStorage.removeItem('secret-seen');"}` : "localStorage.removeItem('eggs-found'); localStorage.removeItem('secret-seen');"} })()`;
+  ${mode ? `localStorage.setItem('eggs-found', '${mode === 'lamp' ? '["construction"]' : '["marks"]'}'); ${mode === 'unseen' ? "localStorage.removeItem('secret-seen');" : "localStorage.setItem('secret-seen', '1');"}` : "localStorage.removeItem('eggs-found'); localStorage.removeItem('secret-seen');"} })()`;
 const SECRET_READY = `(async () => { for (let i = 0; i < 200 && !document.querySelector('.secret .tot__panel'); i++) await new Promise((r) => setTimeout(r, 25));
   return Boolean(document.querySelector('.secret .tot__panel')); })()`;
 // The game played: the pick that is revealed, then the rest, to the result.
@@ -877,6 +887,56 @@ function projectTopics() {
   const bare = cards.filter((c) => !/data-topic="[^"]+"/.test(c)).length;
   if (none.length || bare) return { ok: false, desc: `${none.length ? `no topic in project-topics.tsv for ${none.join(', ')}` : ''}${none.length && bare ? '; ' : ''}${bare ? `${bare} card${bare === 1 ? '' : 's'} on the Projects page without one` : ''}` };
   return { ok: true, desc: `${built.length} projects, each with its topic (${[...new Set(built.map((sl) => listed.get(sl)))].join(', ')})` };
+}
+
+// The home page's construction strip: its sprites, as tools/build_construction.py
+// writes them (assets/img/build/{light,dark}/). Every colour in them is the
+// value of one of the tokens it draws with, the scheme's own, the hat's
+// highlight excepted (the script's role x); each pixel is drawn or clear,
+// never part-way; and no PNG carries a chunk beyond its image's (no text, no
+// time, no profile).
+const BUILD_TOKENS = ['espresso', 'bodyink', 'mut', 'line-button', 'line-strong', 'terra', 'terra-text', 'terra-fill-hover', 'night-dot', 'door-2-bg'];
+const PNG_IMAGE_CHUNKS = new Set(['IHDR', 'PLTE', 'tRNS', 'IDAT', 'IEND']);
+function constructionColours() {
+  const dir = path.join(ROOT, 'assets/img/build');
+  if (!fs.existsSync(dir)) return { ok: true, desc: 'no construction strip' };
+  const tokens = fs.readFileSync(path.join(ROOT, TOKENS_FILE), 'utf8');
+  const script = fs.readFileSync(path.join(ROOT, 'tools/build_construction.py'), 'utf8');
+  const problems = [], used = { light: new Set(), dark: new Set() }, allowed = { light: new Set(), dark: new Set() };
+  const lines = tokens.split('\n');
+  for (const name of BUILD_TOKENS) {
+    const line = lines.find((l) => l.startsWith(`$${name}:`)), hex = line ? line.split('//')[0].match(/#[0-9A-Fa-f]{6}\b/g) : null;
+    if (!hex) { problems.push(`no colour for $${name} in ${TOKENS_FILE}`); continue; }
+    allowed.light.add(hex[0].toUpperCase()); allowed.dark.add((hex[1] || hex[0]).toUpperCase());
+  }
+  for (const scheme of ['light', 'dark']) {
+    const row = script.split('\n').find((l) => l.includes(`"${scheme}":`) && l.includes('dict(')) || '';
+    const x = (row.match(/\bx="(#[0-9A-Fa-f]{6})"/) || [])[1];
+    if (x) allowed[scheme].add(x.toUpperCase()); else problems.push(`no hat highlight for ${scheme} in tools/build_construction.py`);
+  }
+  let files = 0;
+  for (const scheme of ['light', 'dark']) {
+    const sd = path.join(dir, scheme);
+    for (const f of fs.existsSync(sd) ? fs.readdirSync(sd).filter((n) => n.endsWith('.png')).sort() : []) {
+      files++;
+      const buf = fs.readFileSync(path.join(sd, f)), extra = new Set();
+      for (let i = 8; i < buf.length;) { const n = buf.readUInt32BE(i), type = buf.toString('latin1', i + 4, i + 8); if (!PNG_IMAGE_CHUNKS.has(type)) extra.add(type); i += 12 + n; }
+      if (extra.size) problems.push(`${scheme}/${f}: ${[...extra].join(', ')} chunk${extra.size === 1 ? '' : 's'}`);
+      const { data } = decodePNG(buf), off = new Set();
+      let partial = 0;
+      for (let o = 0; o < data.length; o += 4) {
+        if (data[o + 3] === 0) continue;
+        if (data[o + 3] !== 255) { partial++; continue; }
+        const hex = '#' + [data[o], data[o + 1], data[o + 2]].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+        if (allowed[scheme].has(hex)) used[scheme].add(hex); else off.add(hex);
+      }
+      if (off.size) problems.push(`${scheme}/${f}: ${[...off].join(' ')}, no token's ${scheme} value`);
+      if (partial) problems.push(`${scheme}/${f}: ${partial} pixel${partial === 1 ? '' : 's'} part-way clear`);
+    }
+  }
+  if (!files) problems.push('no sprites in assets/img/build (run tools/build_construction.py)');
+  if (problems.length) return { ok: false, desc: problems.join('; ') };
+  return { ok: true, desc: `${files} sprites, every colour a token's or the hat's highlight (${used.light.size} colours in light, ${used.dark.size} in dark), none with metadata` };
 }
 
 // The secret section's pixel face: every character in its words (the
@@ -1024,7 +1084,8 @@ async function runUnit(t, u) {
         const needs = st.egg ? 'egg' : st.menu ? 'menu' : st.pill ? 'pill' : null;
         if (!loaded || (extra && needs !== extra)) {
           await t.navigate(`${E.BASE}/${rel}`);
-          if (unlocked && !(await t.evaluate(SECRET_READY))) { out.missing.push([`${st.name} (the section did not load)`, `@${w}`]); break; }
+          // (the home page's lamp has no section to wait for)
+          if (unlocked && unlocked !== 'lamp' && !(await t.evaluate(SECRET_READY))) { out.missing.push([`${st.name} (the section did not load)`, `@${w}`]); break; }
           await t.evaluate(PREP); loaded = true; extra = null;
         }
         await t.s('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 0, y: 0 });
@@ -1661,6 +1722,8 @@ async function main() {
   say(`  pixel face: ${pixel.ok ? '' : '!! '}${pixel.desc}`);
   const topics = projectTopics();
   say(`  project topics: ${topics.ok ? '' : '!! '}${topics.desc}`);
+  const build = constructionColours();
+  say(`  construction strip: ${build.ok ? '' : '!! '}${build.desc}`);
 
   // What failed, apart from differences from the baseline (which saving one
   // approves): a run with none of these can become the baseline as it is.
@@ -1675,6 +1738,7 @@ async function main() {
   if (!cjk.ok) failures.push('Chinese characters');
   if (!pixel.ok) failures.push('pixel face');
   if (!topics.ok) failures.push('project topics');
+  if (!build.ok) failures.push('construction strip');
   if (switchTest.length) failures.push('the light/dark switch');
   if (pillTest.length) failures.push('the Contents button');
   if (surfaces.length) failures.push('browser surfaces');
