@@ -110,10 +110,12 @@ execute:
 # collapsible box: it says what the x̄ mark on those boxes means
 # (filters/callout-legend.lua puts it there; its look is in callouts.scss).
 # Chinese in the text marked as such, for its own face (filters/cjk-lang.lua).
+# A paragraph that goes out of focus from a phrase on (filters/focus-fade.lua).
 filters:
   - at: pre-ast
     path: filters/callout-legend.lua
   - filters/cjk-lang.lua
+  - filters/focus-fade.lua
 # The legend's words. Miller's to edit: this sentence is a placeholder for his
 # own, and this is the only place it is kept.
 callout-legend: "Boxes marked with this x̄ symbol go into technical detail for readers with a quantitative background. You can skip them; the article reads fine without them."
@@ -154,6 +156,7 @@ format:
         - styles/components/lightbox.scss
         - styles/components/article-tables.scss
         - styles/components/callouts.scss
+        - styles/components/focus-fade.scss
         - styles/components/footnotes.scss
         - styles/components/toc.scss
         - styles/components/contents-sheet.scss
@@ -176,6 +179,7 @@ format:
         - styles/components/lightbox.scss
         - styles/components/article-tables.scss
         - styles/components/callouts.scss
+        - styles/components/focus-fade.scss
         - styles/components/footnotes.scss
         - styles/components/toc.scss
         - styles/components/contents-sheet.scss
