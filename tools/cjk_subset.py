@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-The Chinese characters' face: Source Han Serif SC Regular, cut down to exactly
-the CJK characters the built site uses.
+The Chinese characters' face: Adobe's Source Han Serif SC Regular, cut down to
+exactly the CJK characters the built site uses, and renamed Site Han Serif SC.
 
   python3 tools/cjk_subset.py --font PATH   # after a render that changed the Chinese
   python3 tools/cjk_subset.py --list        # the characters, and whether the face has each
@@ -12,11 +12,20 @@ PATH is SourceHanSerifSC-Regular.otf from Adobe's release 2.003R
 repository; only the subset is.
 
 It reads every page in _site, collects the CJK characters in them (the same
-ranges as filters/cjk-lang.lua), writes assets/fonts/source-han-serif-sc.woff2
+ranges as filters/cjk-lang.lua), writes assets/fonts/site-han-serif-sc.woff2
 with exactly those, and rewrites the face's block at the end of
 assets/fonts/fonts.css, whose unicode-range is the same characters. Render
 again afterwards, so _site has both. tools/check fails while a page uses a
 character the range lacks. --list exits 1 in that case too.
+
+The name. The font is under the SIL Open Font License with the Reserved Font
+Name "Source", and under that licence a subset is a Modified Version, which
+may not use a reserved name. So the subset is renamed, in its name table (the
+family, full, PostScript and unique names; the Chinese-localized family name,
+思源宋体, is dropped) and in its CFF table, and the stylesheet calls it the
+same. Its copyright, trademark notice and licence records are kept as Adobe
+wrote them, and so are its copyright line and reserved-name declaration in
+assets/fonts/OFL.txt. The tool stops if "Source" is left in any other name.
 
 Needs fontTools with Brotli (fonttools, and brotli or brotlicffi).
 """
@@ -25,10 +34,12 @@ import argparse, pathlib, re, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = ROOT / "_site"
 FONTS = ROOT / "assets/fonts"
-OUT = FONTS / "source-han-serif-sc.woff2"
+OUT = FONTS / "site-han-serif-sc.woff2"
 CSS = FONTS / "fonts.css"
-FAMILY = "Source Han Serif SC"
-BLOCK_START = "/* Source Han Serif SC"   # the block's first line; from it to the end is this tool's
+FAMILY = "Site Han Serif SC"             # the subset's name: the original's, less the reserved "Source"
+PS_NAME = "SiteHanSerifSC-Regular"
+BLOCK_START = "/* The Chinese face"      # the block's first line; from it to the end is this tool's
+KEEP_IDS = (0, 7, 13, 14)                # copyright, trademark notice, licence, licence URL: kept as written
 EXPECT_NAME = "SourceHanSerifSC-Regular"
 EXPECT_VERSION = "Version 2.003"
 
@@ -79,12 +90,38 @@ def ranges(points):
     return ", ".join("U+%04X" % r[0] if len(r) == 1 else "U+%04X-%04X" % (r[0], r[-1]) for r in out)
 
 
+def rename(font):
+    """Give the subset its own name wherever the font names itself."""
+    name = font["name"]
+    name.names = [r for r in name.names if r.nameID not in (1, 2, 3, 4, 6, 16, 17, 18, 21, 22, 25)]
+    version = str(name.getDebugName(5) or "").split(";")[0].replace("Version ", "")
+    for nid, text in ((1, FAMILY), (2, "Regular"), (3, "%s;%s" % (version, PS_NAME)), (4, FAMILY), (6, PS_NAME)):
+        name.setName(text, nid, 3, 1, 0x409)
+    cff = font["CFF "].cff
+    old = cff.fontNames[0]
+    cff.fontNames = [PS_NAME]
+    top = cff.topDictIndex[0]
+    top.FullName, top.FamilyName = FAMILY + " Regular", FAMILY
+    for fd in getattr(top, "FDArray", []):
+        fd.FontName = fd.FontName.replace(old, PS_NAME)
+    left = ["name %d: %r" % (r.nameID, r.toUnicode()) for r in name.names
+            if r.nameID not in KEEP_IDS and ("source" in r.toUnicode().lower() or "思源" in r.toUnicode())]
+    cff_names = [("FontName", cff.fontNames[0]), ("FullName", top.FullName), ("FamilyName", top.FamilyName)]
+    cff_names += [("FDArray", fd.FontName) for fd in getattr(top, "FDArray", [])]
+    left += ["CFF %s: %r" % (k, v) for k, v in cff_names if "source" in str(v).lower()]
+    if left:
+        sys.exit("cjk_subset: the reserved name is still in " + "; ".join(left))
+
+
 def block(points):
     return (
-        "/* Source Han Serif SC 400 (Adobe, release 2.003R) for the Chinese in the\n"
-        "   text: only the characters the built site uses, and its unicode-range the\n"
-        "   same. Written by tools/cjk_subset.py, which rebuilds the file and this\n"
-        "   block; edit neither by hand. */\n"
+        "/* The Chinese face: Adobe's Source Han Serif SC 400, release 2.003R, cut\n"
+        "   down to the characters the built site uses, its unicode-range the same.\n"
+        "   The font's licence reserves the name \"Source\" and a subset is a\n"
+        "   modified version, so it is named Site Han Serif SC, here and in its own\n"
+        "   name table; its copyright and licence records are kept. Written by\n"
+        "   tools/cjk_subset.py, which rebuilds the file and this block; edit\n"
+        "   neither by hand. */\n"
         "@font-face {\n"
         "  font-family: '%s';\n"
         "  font-style: normal;\n"
@@ -137,6 +174,7 @@ def main():
         sub = subset.Subsetter(opts)
         sub.populate(unicodes=points)
         sub.subset(font)
+        rename(font)
         subset.save_font(font, str(OUT), opts)
     elif OUT.exists():
         OUT.unlink()

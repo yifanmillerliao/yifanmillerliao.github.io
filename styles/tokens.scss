@@ -159,11 +159,12 @@ $font-family-sans-serif: $font-family-body;
 $font-family-monospace:  SFMono-Regular, Menlo, Consolas, monospace;
 $headings-font-family:   "Spectral", Georgia, "Times New Roman", serif;
 $label-font-family:      "Spectral SC", Georgia, "Times New Roman", serif;
-// Chinese in the text (filters/cjk-lang.lua marks it lang="zh-Hans"): Source
-// Han Serif SC, Source Serif's CJK companion, served as a subset of just the
-// characters the site uses (assets/fonts/fonts.css, tools/cjk_subset.py);
+// Chinese in the text (filters/cjk-lang.lua marks it lang="zh-Hans"): Adobe's
+// Source Han Serif SC, Source Serif's CJK companion, served as a subset of
+// just the characters the site uses, renamed Site Han Serif SC as its licence
+// asks of a modified version (assets/fonts/fonts.css, tools/cjk_subset.py);
 // then the system's own Chinese serifs.
-$font-family-cjk:        "Source Han Serif SC", "Songti SC", "Noto Serif SC", serif;
+$font-family-cjk:        "Site Han Serif SC", "Songti SC", "Noto Serif SC", serif;
 // The About page's opening paragraph, in a stock sans apart from the serif of
 // everything after it: Arial, then Helvetica, then Arial's metric twins
 // (Arimo, Liberation Sans) where neither is installed.

@@ -799,7 +799,7 @@ function themeLists() {
 const CJK = /[\u2E80-\u2FDF\u3000-\u303F\u3040-\u30FF\u3100-\u312F\u3190-\u31FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFFEF\u{20000}-\u{3FFFF}]/gu;
 function cjkCoverage(pages) {
   const css = fs.readFileSync(path.join(SITE, 'assets/fonts/fonts.css'), 'utf8');
-  const face = css.split('@font-face').find((b) => /font-family:\s*'Source Han Serif SC'/.test(b)) || '';
+  const face = css.split('@font-face').find((b) => /font-family:\s*'Site Han Serif SC'/.test(b)) || '';
   const have = new Set(), range = (face.match(/unicode-range:([^;]+);/) || [, ''])[1];
   for (const [, a, b] of range.matchAll(/U\+([0-9A-F]+)(?:-([0-9A-F]+))?/gi)) for (let c = parseInt(a, 16); c <= parseInt(b || a, 16); c++) have.add(c);
   const used = new Map();

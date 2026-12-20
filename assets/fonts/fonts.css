@@ -256,15 +256,18 @@
   src: url(spectral-sc-latin.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-/* Source Han Serif SC 400 (Adobe, release 2.003R) for the Chinese in the
-   text: only the characters the built site uses, and its unicode-range the
-   same. Written by tools/cjk_subset.py, which rebuilds the file and this
-   block; edit neither by hand. */
+/* The Chinese face: Adobe's Source Han Serif SC 400, release 2.003R, cut
+   down to the characters the built site uses, its unicode-range the same.
+   The font's licence reserves the name "Source" and a subset is a
+   modified version, so it is named Site Han Serif SC, here and in its own
+   name table; its copyright and licence records are kept. Written by
+   tools/cjk_subset.py, which rebuilds the file and this block; edit
+   neither by hand. */
 @font-face {
-  font-family: 'Source Han Serif SC';
+  font-family: 'Site Han Serif SC';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url(source-han-serif-sc.woff2) format('woff2');
+  src: url(site-han-serif-sc.woff2) format('woff2');
   unicode-range: U+4E00, U+5E06, U+5ED6, U+987A, U+98CE;
 }

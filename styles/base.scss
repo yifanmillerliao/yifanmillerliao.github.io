@@ -127,11 +127,12 @@ p { margin-bottom: $space-19; }
 
 // ── Chinese ──────────────────────────────────────────────────
 // Chinese in the text, marked lang="zh-Hans" by filters/cjk-lang.lua, in its
-// own face ($font-family-cjk). A run of it in a line of text is a span whose
-// box takes its height from the stack's first face that covers a space: the
-// subset has none, so that is a system face, taller than the text's, and it
-// made its line a pixel taller than the lines around it. At line-height 1 the
-// span's box stays inside the line's own, whichever face it is. And a word
+// own face ($font-family-cjk, the subset of Source Han Serif SC). A run of it
+// in a line of text is a span whose box takes its height from the stack's
+// first face that covers a space: the subset has none, so that is a system
+// face, taller than the text's, and it made its line a pixel taller than the
+// lines around it. At line-height 1 the span's box stays inside the line's
+// own, whichever face it is. And a word
 // with Chinese in it (the filter's .zh-word: a name, an idiom with its quotes)
 // wraps as an English word does, whole, not between any two characters as
 // Chinese text may.
