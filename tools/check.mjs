@@ -1029,12 +1029,16 @@ async function runUnit(t, u) {
           await t.evaluate(PLAY(1, PICKS.length)); await t.evaluate(settle(60));
         }
         at = await t.evaluate(`(${whereTarget})()`);
-        // A part taller than the screen (`tall`: the game's result on a phone)
-        // is captured whole on a screen grown to hold it.
+        // A part that grows in its state (`tall`: the game, whose result is
+        // longer than its question) is brought into view again as it now is,
+        // and one taller than the screen is captured whole on a screen grown
+        // to hold it.
         let grown = false;
+        const recentre = `(async () => { document.querySelector('[data-check]').scrollIntoView({ block: 'center' }); await ${settle(60)}; })()`;
+        if (st.tall) { await t.evaluate(recentre); at = await t.evaluate(`(${whereTarget})()`); }
         if (st.tall && at.box[3] - at.box[1] + 24 > at.vh) {
           await metrics(w, Math.ceil(at.box[3] - at.box[1] + 24)); grown = true;
-          await t.evaluate(`(async () => { document.querySelector('[data-check]').scrollIntoView({ block: 'center' }); await ${settle(60)}; })()`);
+          await t.evaluate(recentre);
           at = await t.evaluate(`(${whereTarget})()`);
         }
         const info = await t.evaluate(`(${collect})('[data-check], [data-tippy-root]', ${partsJSON})`);
