@@ -1,0 +1,24 @@
+/*-- scss:rules --*/
+
+// ── The 404 page ──
+// 404.qmd, centred in the column: the construction strip's pawn on a board of
+// its own under a question mark (tools/build_construction.py --scene 404, one
+// image per scheme, switched as the strip's are: build-url() in
+// home-construction.scss), the page's heading in the site's h1, a line in the
+// body's type, and the home page's pill back home. GitHub Pages serves the
+// page for any missing path, so Quarto writes its links from the site's root
+// (site-url in _quarto.yml).
+.not-found {
+  text-align: center;
+  padding: $space-58 0 $space-72;
+}
+.not-found__scene {
+  width: 48 * $build-px;
+  height: 35 * $build-px;
+  margin: 0 auto $space-30;
+  background: build-url(scene-404) 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+.not-found__title { margin: 0 0 $space-12; }
+.not-found__line { margin: 0 0 $space-30; }
+.not-found__home { margin: 0; }

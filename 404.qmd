@@ -1,0 +1,17 @@
+---
+pagetitle: "404"
+# The page GitHub Pages serves for any missing path: in the wide pages' column,
+# centred on the screen, and out of the search (its links are written from the
+# site's root, site-url in _quarto.yml). Its look: styles/pages/not-found-page.scss.
+page-layout: full
+search: false
+---
+
+```{=html}
+<div class="not-found">
+  <div class="not-found__scene" aria-hidden="true"></div>
+  <h1 class="not-found__title">404</h1>
+  <p class="not-found__line">This page doesn’t exist.</p>
+  <p class="not-found__home"><a class="home-pill" href="index.html">Back to home<span aria-hidden="true"> →</span></a></p>
+</div>
+```

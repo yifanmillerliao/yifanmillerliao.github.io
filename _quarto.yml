@@ -195,6 +195,7 @@ format:
         - styles/components/filter-bar.scss
         - styles/pages/home-page.scss
         - styles/pages/home-construction.scss
+        - styles/pages/not-found-page.scss
         - styles/pages/about-page.scss
         - styles/pages/secret-section.scss
         - styles/pages/photography-page.scss
@@ -219,6 +220,7 @@ format:
         - styles/components/filter-bar.scss
         - styles/pages/home-page.scss
         - styles/pages/home-construction.scss
+        - styles/pages/not-found-page.scss
         - styles/pages/about-page.scss
         - styles/pages/secret-section.scss
         - styles/pages/photography-page.scss

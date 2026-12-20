@@ -14,6 +14,7 @@ board's top edge) is row 40.
   python3 tools/build_construction.py                 # the sprites
   python3 tools/build_construction.py --reference 1008 [--scheme dark] [--lamp] [--hover] [--walker N]
   python3 tools/build_construction.py --layout 1008   # positions, as JSON
+  python3 tools/build_construction.py --scene 404     # the 404 page's scene
 
 Needs Pillow (Anaconda's Python has it). The PNGs carry no metadata chunks:
 Pillow writes none unless asked. The page's layout is in
@@ -96,6 +97,8 @@ KING = [
  "TTTTTTTTTTTTT",
 ]
 KING_HOVER = [r.replace("t", "h") for r in KING]
+
+QUESTION = [".kkk.", "k...k", "....k", "...k.", "..k..", ".....", "..k.."]
 
 # the crane in each layout: jib to the left, jib to the right of the mast
 CRANES = {"wide": dict(jib_l=14, jib_r=60), "narrow": dict(jib_l=8, jib_r=22)}
@@ -196,6 +199,26 @@ def compose(art_w, lamp=False, hover=False, walker_step=0):
     return g, L
 
 
+def scene_404():
+    """The 404 page's scene, in the strip's art and palette: a laid board 48
+    art pixels wide, its two rows of squares in its frame (closed at both
+    ends, as a board on its own), the hard-hat pawn standing in its middle,
+    and a question mark in the m role above and to the right of its hat."""
+    w = 48
+    mark = [r.replace("k", "m") for r in QUESTION]
+    pawn_x = (w - len(PAWN[0])) // 2                 # its 11 columns as near the middle as whole pixels go
+    pawn_y = len(mark) + 1                           # a row clear between the mark and the hat
+    board = pawn_y + len(PAWN)                       # the board's top edge, under the pawn
+    g = blank(w, board + 10)
+    stamp(g, mark, pawn_x + 9, 0)                    # beside the hat's right edge (column 8), above it
+    stamp(g, PAWN, pawn_x, pawn_y)
+    for x in range(w):
+        for r in range(8):
+            g[board + 1 + r][x] = "m" if ((x // 4) + (r // 4)) % 2 == 0 else "S"
+    hline(g, 0, w, board, "b"); hline(g, 0, w, board + 9, "b")
+    vline(g, 0, board, board + 10, "b"); vline(g, w - 1, board, board + 10, "b")
+    return g
+
 def render(g, scheme):
     R = ROLES[scheme]; h, w = len(g), len(g[0])
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); px = im.load()
@@ -246,7 +269,14 @@ def main():
     ap.add_argument("--lamp", action="store_true"); ap.add_argument("--hover", action="store_true")
     ap.add_argument("--walker", type=int, default=0, help="the walker's step, in art pixels from its start")
     ap.add_argument("--out", default="assets/img/build")
+    ap.add_argument("--scene", choices=["404"], help="a scene of its own, in both schemes")
     a = ap.parse_args()
+    if a.scene:
+        g = scene_404()
+        for scheme in ROLES:
+            d = os.path.join(a.out, scheme); os.makedirs(d, exist_ok=True)
+            render(g, scheme).save(os.path.join(d, "scene-404.png"), optimize=True)
+        print(json.dumps({"scene-404": [len(g[0]), len(g)]})); return
     if a.layout:
         print(json.dumps(layout(a.layout // U))); return
     if a.reference:
