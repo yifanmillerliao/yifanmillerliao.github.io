@@ -11,6 +11,10 @@ built, made into what the site shows.
     topics in that file's order (data-topics), which its chips follow
     (assets/html/projects-filter.html). A project with no line there is
     reported here, and tools/check fails until it has one.
+  - Numbers: each card's badge is its project's own number (data-number),
+    its place in the Projects page's listing in full (its `order`), the same
+    on the home page and whatever the topic filter hides
+    (styles/components/cards.scss shows it).
   - The home page's peek: the card in the cut-off place, the third, becomes a
     door to the Projects page, one link with one pill, its own content hidden
     from screen readers (styles/pages/home-page.scss).
@@ -24,6 +28,7 @@ import html, os, pathlib, re, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = ROOT / "_site"
 TOPICS = ROOT / "project-topics.tsv"
+LISTINGS = SITE / "listings.json"
 
 ITEM = re.compile(r'(<div class="g-col-1" data-index="(\d+)"[^>]*?)(>\s*<a href="(\./(?:\.\./)*)?projects/([^/"]+)/index\.html" class="quarto-grid-link">)')
 TAG_CLICK = re.compile(r'(<div class="listing-category") onclick="window\.quartoListingCategory\([^)]*\); return false;"')
@@ -70,6 +75,33 @@ def with_topics(text, table, missing):
     return BAR.sub(bar, text, count=1)
 
 
+def numbers():
+    """Each project's number: its place in the Projects page's listing, as
+    Quarto writes that listing's items in order (listings.json)."""
+    import json
+    try:
+        listings = json.loads(LISTINGS.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    items = next((l["items"] for l in listings if l.get("listing") == "/projects.html"), [])
+    out = {}
+    for i, path in enumerate(items):
+        m = re.match(r"/projects/([^/]+)/index\.html$", path)
+        if m:
+            out[m.group(1)] = "%02d" % (i + 1)
+    return out
+
+
+def with_numbers(text, table):
+    def one(m):
+        head, slug = m.group(1), m.group(5)
+        number = table.get(slug) or "%02d" % (int(m.group(2)) + 1)
+        if "data-number=" in head:
+            return m.group(0)
+        return head + ' data-number="' + number + '"' + m.group(3)
+    return ITEM.sub(one, text)
+
+
 PEEK_CLASS = "home-peek"
 
 
@@ -96,7 +128,7 @@ def home_peek(text):
 
 
 def main():
-    table, missing, changed = topics(), set(), 0
+    table, missing, changed, nums = topics(), set(), 0, numbers()
     for page in pages():
         if not page.is_file():
             continue
@@ -106,6 +138,7 @@ def main():
         new = TAG_CLICK.sub(r"\1", text)
         if 'id="project-filter-bar"' in new:
             new = with_topics(new, table, missing)
+        new = with_numbers(new, nums)
         new = home_peek(new)
         if new != text:
             page.write_text(new, encoding="utf-8")

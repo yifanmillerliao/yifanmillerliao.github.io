@@ -905,8 +905,10 @@ function projectTopics() {
   const page = path.join(SITE, 'projects.html');
   const cards = fs.existsSync(page) ? [...fs.readFileSync(page, 'utf8').matchAll(/<div class="g-col-1[^"]*" data-index="\d+"[^>]*>/g)].map((m) => m[0]) : [];
   const bare = cards.filter((c) => !/data-topic="[^"]+"/.test(c)).length;
-  if (none.length || bare) return { ok: false, desc: `${none.length ? `no topic in project-topics.tsv for ${none.join(', ')}` : ''}${none.length && bare ? '; ' : ''}${bare ? `${bare} card${bare === 1 ? '' : 's'} on the Projects page without one` : ''}` };
-  return { ok: true, desc: `${built.length} projects, each with its topic (${[...new Set(built.map((sl) => listed.get(sl)))].join(', ')})` };
+  // and each card its project's own number (tools/listings.py), which its badge shows
+  const unnumbered = cards.filter((c) => !/data-number="\d+"/.test(c)).length;
+  if (none.length || bare || unnumbered) return { ok: false, desc: [none.length && `no topic in project-topics.tsv for ${none.join(', ')}`, bare && `${bare} card${bare === 1 ? '' : 's'} on the Projects page without one`, unnumbered && `${unnumbered} card${unnumbered === 1 ? '' : 's'} on the Projects page without a number`].filter(Boolean).join('; ') };
+  return { ok: true, desc: `${built.length} projects, each with its topic (${[...new Set(built.map((sl) => listed.get(sl)))].join(', ')}) and its number` };
 }
 
 // The home page's construction strip: its sprites, as tools/build_construction.py

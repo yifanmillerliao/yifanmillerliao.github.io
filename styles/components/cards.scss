@@ -14,18 +14,18 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: $space-34;
-  counter-reset: projnum;
 }
 .quarto-listing .list.grid > [data-index] {
-  counter-increment: projnum;
   position: relative;
   width: 100%;
   max-width: none;
   padding: 0;
 }
-// Numbered badge — echoes the numbering habit of statistics
+// Numbered badge — echoes the numbering habit of statistics. The number is
+// the project's own (tools/listings.py writes it, data-number), so a card
+// keeps it when the topic filter hides others.
 .quarto-listing .list.grid > [data-index]::before {
-  content: counter(projnum, decimal-leading-zero);
+  content: attr(data-number);
   position: absolute;
   top: $space-14; left: $space-16;
   z-index: 3;
