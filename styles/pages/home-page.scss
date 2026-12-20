@@ -69,14 +69,53 @@
   line-height: 1.56;
   color: var(--body);
 }
-.home-hero__actions {
+// The three doors: one pill of three plain links, heavy to light, in
+// reading order (index.qmd, hero: actions; home-hero.lua). On one line where
+// the long labels fit; where they don't (a narrow desktop's column, and
+// below 600) the pill spans the column with the short labels. The segments
+// then share the width from their own widths: equal thirds would need about
+// 369px of column, which no phone has. A 1px outline, and a divider only
+// before the third. Under the pointer only that segment changes; focused,
+// it takes the focus ring inset, clear of the pill's rounded clip.
+.home-hero__doors {
   order: 5;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: $space-16 $space-22;
+  width: fit-content;
+  max-width: 100%;
   margin: $space-28 0 0;
-  .cta { margin-top: 0; padding: $space-10 $space-20; font-size: $text-meta; }
+  border: 1px solid $doors-line;
+  border-radius: $radius-doors;
+  overflow: hidden;
+}
+.door {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+  padding: 0 $space-18;
+  font-family: $font-family-body;
+  font-weight: 600;
+  font-size: $text-doors;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  &:focus-visible { @include focus-ring; outline-offset: -4px; }
+}
+.door--1 { background: $door-1-bg; color: $door-1-text; }
+.door--1:hover { background: $door-1-hover; color: $door-1-text; }
+// The ring is the ink, and the first door's ground is the ink: there it is
+// drawn in the door's own text colour.
+.door--1:focus-visible { outline-color: $door-1-text; }
+.door--2 { background: $door-2-bg; color: $door-2-text; }
+.door--2:hover { background: $door-2-hover; color: $door-2-text; }
+.door--3 { background: $door-3-bg; color: $door-3-text; border-left: 1px solid $doors-line; }
+.door--3:hover { background: $door-3-hover; color: $door-3-text; }
+.door__short { display: none; }
+@mixin doors-span {
+  .home-hero__doors { width: 100%; }
+  .door { flex: 1 0 auto; padding: 0 $space-12; }
+  .door__long { display: none; }
+  .door__short { display: inline; }
 }
 .home-hero__credit {
   margin: 0;
@@ -186,20 +225,11 @@ $hero-photo-mobile: image-set(url("assets/img/hero-forest-mobile.webp") type("im
     .home-hero__kicker .split__dot { display: none; }
     .home-hero__kicker .split__half { display: block; }
   }
-  // The buttons share one row while they fit: their labels are 300.7px
-  // together and the quiet one has a 1px outline, so with today's 20px
-  // padding and 22px gap they need 404.7px of column; with the padding and
-  // gap tightened to 14px and 12px, 370.7px (each with a pixel to spare
-  // below). Narrower than that (a narrow desktop up to about 902px), one
-  // button would wrap on its own, so they stack instead, at the column's
-  // width, as on a phone.
-  @container hero-copy (width < 406px) {
-    .home-hero__actions { column-gap: $space-12; }
-    .home-hero__actions .cta { padding-left: $space-14; padding-right: $space-14; }
-  }
-  @container hero-copy (width < 372px) {
-    .home-hero__actions { flex-direction: column; align-items: stretch; }
-    .home-hero__actions .cta { padding-left: $space-20; padding-right: $space-20; text-align: center; }
+  // The doors on one line need 444.7px of column: their long labels are
+  // 333.7px at 17px (measured in Chrome), each with 18px a side, and the
+  // outline and the divider 3px. Narrower (1159 down to 861), they span.
+  @container hero-copy (width < 445px) {
+    @include doors-span;
   }
   // Credit for the photograph, bottom right of the picture, one line.
   // It carries its own faint halo rather than depending on what the crop
@@ -227,7 +257,7 @@ $hero-photo-mobile: image-set(url("assets/img/hero-forest-mobile.webp") type("im
   .home-hero__greeting { font-size: $text-greeting-sm; }
   .home-hero__lede { font-size: $text-hero-body; line-height: 1.6; }
   .home-hero__lede + .home-hero__lede { margin-top: $space-12; }
-  .home-hero__actions { margin-top: $space-20; }
+  .home-hero__doors { margin-top: $space-20; }
 }
 // Browsers without container units (before Chrome 105, Safari 16, Firefox
 // 110) would drop the column's width and the wash with them: they get the
@@ -361,8 +391,16 @@ $photo-shade-layer: radial-gradient(120% 55% at 100% 100%,
   // this tracking, so the name comes down from 39px only where the hero is
   // under 195px wide.
   .home-hero__name { font-size: $text-display-fallback; font-size: min($text-display-phone, calc(100cqi / 5)); }
-  .home-hero__actions { flex-direction: column; align-items: stretch; }
-  .home-hero__actions .cta { text-align: center; }
+  @include doors-span;
+}
+// A small phone: spanning, the short labels need 258.3px at 17px and 245.1px
+// at 16px, each with 12px a side and 3px of lines: 16px under 334px of hero,
+// and 4px a side under 321px (at 320 the hero is 280px wide: 7.9px to spare).
+@container hero (width < 334px) {
+  .door { font-size: $text-doors-small; }
+}
+@container hero (width < 321px) {
+  .door { padding: 0 $space-4; }
 }
 // Tablets: photograph and words in one centred column, 40rem at most. The
 // photograph at 16:9, never taller than 45% of the screen (a phone held

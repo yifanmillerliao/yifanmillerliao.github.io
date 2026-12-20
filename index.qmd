@@ -41,11 +41,18 @@ hero:
       Outside of statistics, you’ll often find me playing chess (surprise), at
       the piano, or wandering around with my camera. This site collects things
       I’ve worked on, places I’ve been, and whatever else I find worth sharing.
+  # Three doors, heavy to light; `short` is the label where they share a
+  # narrow column.
   actions:
-    - text: "View statistics projects →"
+    - text: "Statistics projects →"
+      short: "Projects →"
       link: projects.html
-    - text: "View photos →"
+    - text: "Photos →"
+      short: "Photos →"
       link: photography.html
+    - text: "About me →"
+      short: "About me →"
+      link: about.html
   photo: "Fog drifting across a forested ridge in the Siguniang Mountains, China — photograph by Miller Liao"
   credit:
     - "Siguniang Mountains, China"

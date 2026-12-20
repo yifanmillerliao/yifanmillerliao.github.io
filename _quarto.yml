@@ -168,7 +168,6 @@ format:
         - styles/components/footnotes.scss
         - styles/components/toc.scss
         - styles/components/contents-sheet.scss
-        - styles/components/action-buttons.scss
         - styles/components/footer.scss
         - styles/components/cards.scss
         - styles/components/filter-bar.scss
@@ -192,7 +191,6 @@ format:
         - styles/components/footnotes.scss
         - styles/components/toc.scss
         - styles/components/contents-sheet.scss
-        - styles/components/action-buttons.scss
         - styles/components/footer.scss
         - styles/components/cards.scss
         - styles/components/filter-bar.scss

@@ -61,6 +61,22 @@ $sage-ink-strong: scheme(#41503D, #C9D8BC);
 $line-strong: scheme(#D8D0C4, #7A7266);   // a card's border on hover; a table scrollbar on hover
 $line-button: scheme(#C9C1B4, #7A7266);   // the outline of the home hero's quieter button (3.4:1 in dark)
 
+// The home hero's three doors, one pill, heavy to light (Miller's colours,
+// 2026-12-20): each segment's ground, its ground under the pointer, and its
+// text. The text on each, at rest and under the pointer (the third composited
+// over the hero's grounds, light #F5F2EC, dark #2A2927 and #222120):
+//   light 14.6 / 9.6, 11.2 / 9.6, 12.4 / 11.2;  dark 13.0 / 15.0, 8.3 / 6.6, 10.0 / 7.9.
+$door-1-bg:    scheme(#2B2723, #F2E6CC);
+$door-1-hover: scheme(#4A433C, #FFF6E4);
+$door-1-text:  scheme(#FFFDF8, #222120);
+$door-2-bg:    scheme(#E6DFD3, #45403A);
+$door-2-hover: scheme(#D8CFC0, #554E47);
+$door-2-text:  scheme(#2B2723, #F2E6CC);
+$door-3-bg:    scheme(rgba(216, 208, 196, .22), rgba(242, 230, 204, .06));
+$door-3-hover: scheme(rgba(216, 208, 196, .55), rgba(242, 230, 204, .14));
+$door-3-text:  scheme(#2B2723, #F2E6CC);
+$doors-line:   scheme(#D8D0C4, #4A4541);   // the pill's outline, and the divider before the third
+
 // The photograph's credit on the desktop hero, over fog: darker than
 // $bodyink, lighter than $espresso; measured 5.4–8.3:1 across that corner.
 // In dark, over the dark wash, the body text colour.
@@ -267,6 +283,8 @@ $text-body-sm:  16.75px;   // abstract, callouts, card subtitles, a photo's titl
 $text-ui:       16.25px;   // menu, buttons, tables, hover notes, card descriptions
 $text-meta:     15.75px;   // title-block details, footnotes, photo captions, the hero's buttons
 $text-pill:     16px;      // the home page's pills: "View all projects", "View all photos"
+$text-doors:    17px;      // the home hero's three doors
+$text-doors-small: 16px;   // the same where the column is a small phone's
 $text-caption:  15.25px;   // figure captions, the contents
 $text-fine:     14.75px;   // the footer
 
@@ -325,6 +343,7 @@ $radius-container: 10px;   // cards, callouts and the legend, hover notes, the C
 $radius-control:   6px;    // buttons, tags and filter chips, inputs, the marks' boxes, the card numbers, inline code
 $radius-media:     4px;    // figures and their plates, photographs, the hero, the lightbox's sheet
 $radius-round:     999px;  // the Contents button, the sheet's handle, scroll thumbs, the home page's pills
+$radius-doors:     8px;    // the home hero's three doors, one pill of three links (Miller's, 2026-12-20)
 
 // ── Layout ───────────────────────────────────────────────────
 $wrap-width: 1120px;   // the navbar, the footer and the wide pages

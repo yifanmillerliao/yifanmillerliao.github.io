@@ -75,11 +75,13 @@ return {
       add('    <p class="home-hero__lede">' .. html(p) .. '</p>')
     end
     add('')
-    add('    <p class="home-hero__actions">')
+    -- The doors: one pill of plain links, heavy to light, each with its label
+    -- and the shorter one it takes where they share a narrow column.
+    add('    <p class="home-hero__doors">')
     for i, a in ipairs(h.actions or {}) do
-      -- The first door is the statistics one; any after it speak more quietly.
-      local class = i == 1 and "cta" or "cta cta--quiet"
-      add('      <a class="' .. class .. '" href="' .. attr(a.link) .. '">' .. html(a.text) .. '</a>')
+      add('      <a class="door door--' .. i .. '" href="' .. attr(a.link) .. '">' ..
+          '<span class="door__long">' .. html(a.text) .. '</span>' ..
+          '<span class="door__short">' .. html(a.short or a.text) .. '</span></a>')
     end
     add('    </p>')
     add('  </div>')
