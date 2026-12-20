@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>About · Miller Liao</title>
+<title>About Me · Miller Liao</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -44,9 +44,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-7dc211f2be606d896bd4599afe09d78f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-311682423382ee5588155e69f71ce9f2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-da4a56335f8ce0a202221ce1953835f5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-311682423382ee5588155e69f71ce9f2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-51663b0b20a18b989fe82578281c961f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-e2966cd6ee9e19c6e3ec1b5db75f7f5c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-51663b0b20a18b989fe82578281c961f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -74,9 +74,53 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
-<!-- The three faces, from the site itself (assets/fonts/: Google Fonts' files and stylesheet, addresses made local). Only the body face's regular latin file is fetched ahead; the rest load as a page needs them. -->
-<link rel="preload" href="./assets/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin="">
+<!-- The faces, from the site itself (assets/fonts/: Google Fonts' files and stylesheet, addresses made local, and the Chinese face's subset). Each loads as a page needs it. -->
 <link rel="stylesheet" href="./assets/fonts/fonts.css">
+<script>
+/*
+ * The eggs found so far: their ids, a JSON list in localStorage ("eggs-found").
+ * An egg records its own id when it is found, eggs.found("id"), and calls
+ * eggs.apply() when it is done showing itself (the four marks' egg: on opening,
+ * and when its dialog closes). With at least one id the page is marked
+ * .secret-unlocked, here, before it is drawn, so the About page's secret
+ * section and its band show without a flash; .secret-unseen as well, for the
+ * navbar's dot, until that section has been seen ("secret-seen"). Storage
+ * that is blocked records nothing and unlocks nothing.
+ */
+(function () {
+  var KEY = "eggs-found", SEEN = "secret-seen", root = document.documentElement;
+  function list() {
+    try { var v = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+  function seen() {
+    try { return localStorage.getItem(SEEN) === "1"; } catch (e) { return true; }
+  }
+  function mark() {
+    var on = list().length > 0;
+    root.classList.toggle("secret-unlocked", on);
+    root.classList.toggle("secret-unseen", on && !seen());
+    return on;
+  }
+  window.eggs = {
+    found: function (id) {
+      try {
+        var l = list();
+        if (l.indexOf(id) < 0) { l.push(id); localStorage.setItem(KEY, JSON.stringify(l)); }
+      } catch (e) {}
+    },
+    apply: function () {
+      var on = mark();
+      document.dispatchEvent(new CustomEvent("eggs-change"));
+      return on;
+    },
+    seen: function () {
+      try { localStorage.setItem(SEEN, "1"); } catch (e) {}
+      root.classList.remove("secret-unseen");
+    }
+  };
+  mark();
+})();
+</script>
 <!-- The colour scheme the page shows, declared to the browser before the page
      is drawn: "only light" while light shows, so a browser that darkens pages
      itself leaves it alone; "only dark" while dark shows. It follows the visitor's
@@ -106,10 +150,10 @@ ul.task-list li input[type="checkbox"] {
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 
 
-<meta property="og:title" content="About – Miller Liao">
+<meta property="og:title" content="About Me – Miller Liao">
 <meta property="og:image" content="https://yifanmillerliao.github.io/assets/img/hero-forest.jpg">
 <meta property="og:site_name" content="Miller Liao">
-<meta name="twitter:title" content="About – Miller Liao">
+<meta name="twitter:title" content="About Me – Miller Liao">
 <meta name="twitter:image" content="https://yifanmillerliao.github.io/assets/img/hero-forest.jpg">
 <meta name="twitter:card" content="summary_large_image">
 </head>
@@ -316,7 +360,7 @@ ul.task-list li input[type="checkbox"] {
   </li>  
   <li class="nav-item">
     <a class="nav-link active" href="./about.html" aria-current="page"> 
-<span class="menu-text">About</span></a>
+<span class="menu-text">About Me</span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -371,7 +415,7 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">About</h1>
+<h1 class="title">About Me</h1>
 </div>
 
 
@@ -388,12 +432,53 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<div class="about-opening focus-fade">
+<p>Hi, I’m Miller! I’m an undergraduate studying Statistics and Physics at the University of Chicago, deeply passionate about harnessing the transformative power of data-driven insights <span class="focus-fade__word" style="--blur: 0.8px; --f: 0">and</span> <span class="focus-fade__word" style="--blur: 0.81px; --f: 0.0051">interdisciplinary</span> <span class="focus-fade__word" style="--blur: 0.86px; --f: 0.0204">quantitative</span> <span class="focus-fade__word" style="--blur: 0.93px; --f: 0.0459">methodologies</span> <span class="focus-fade__word" style="--blur: 1.03px; --f: 0.0816">to</span> <span class="focus-fade__word" style="--blur: 1.16px; --f: 0.1276">address</span> <span class="focus-fade__word" style="--blur: 1.31px; --f: 0.1837">some</span> <span class="focus-fade__word" style="--blur: 1.5px; --f: 0.25">of</span> <span class="focus-fade__word" style="--blur: 1.71px; --f: 0.3265">the</span> <span class="focus-fade__word" style="--blur: 1.96px; --f: 0.4133">world’s</span> <span class="focus-fade__word" style="--blur: 2.23px; --f: 0.5102">most</span> <span class="focus-fade__word" style="--blur: 2.53px; --f: 0.6173">pressing</span> <span class="focus-fade__word" style="--blur: 2.86px; --f: 0.7347">and</span> <span class="focus-fade__word" style="--blur: 3.21px; --f: 0.8622">multifaceted</span> <span class="focus-fade__word" style="--blur: 3.6px; --f: 1">challenges.</span></p>
+</div>
+<p>Hahahaha, screw that.</p>
+<p>That was a long way of telling you absolutely nothing. You, my curious friend, clicked here to learn a bit more about me. And I’d hate to disappoint you with things like that.</p>
+<p>My name is Yifan Liao <span class="zh-word">(<span lang="zh-Hans">廖一帆</span>).</span> The name comes from the Chinese idiom <span class="zh-word">“<span lang="zh-Hans">一帆</span>”<span lang="zh-Hans">风顺</span>,</span> which roughly translates to “may the wind always fill your sails.”</p>
+<p>My parents wished me a straightforward journey through life. I, however, seem to have developed a knack for making it more complicated.</p>
+<p>Take this website, for example. All I originally wanted was a place to put a few of my projects. But it sort of grew on me. There is something deeply satisfying about creating something cohesive and comprehensive, and watching it all come together.</p>
+<p>Anyway, I digress. In case I’ve been nothing more than a voice in your head up until now, here’s what I look like:</p>
 <figure class="about-portrait figure">
-  <img src="assets/img/about-portrait.jpg" width="640" height="960" alt="" class="figure-img">
+  <img src="assets/img/about-portrait.jpg" width="680" height="1020" loading="lazy" decoding="async" alt="" class="figure-img">
 </figure>
-<p>I am an undergraduate student at the University of Chicago, double majoring in Statistics and Physics.</p>
-<p>I am interested in using statistical reasoning, computation, and visualization to understand real-world problems.</p>
-<p>This page is currently under construction.</p>
+<p>I grew up in Shenzhen, a coastal city in southern China (the city where the YouTuber IShowSpeed drove a car underwater), and moved to Chicago in 2023.</p>
+<p>The part about studying Statistics and Physics was true, by the way.</p>
+<p>I think what draws me to these disciplines is how closely they align with the way I like to think. I want my ideas about the world to fit together and make sense, but I’m also willing to take them apart when new evidence or perspective emerges. If you’re into statistics&nbsp;<span class="xbar-glyph" aria-hidden="true"></span>, I suppose that’s just Bayesian updating with a few questionable priors. I guess that’s life. You live a little, learn a little, and update your priors along the way.</p>
+<p>I do have feelings, though.</p>
+<p>I enjoy trying to understand the world, but I also have as much joy just being a part of it.</p>
+<p>Have you ever stood beneath a sky full of low puffy clouds, their edges glowing pink with the last light of day, and thought, “I wish someone were here to see this with me?”</p>
+<p>Have you ever traveled far from home, struck up a conversation with a stranger in a bar, and found yourself wondering, “What would it be like to grow up like them, to see what they see, feel how they feel?”</p>
+<p>I have.</p>
+<p>Perhaps that’s why I take photos, and why I love looking at other people’s photos, art, and writing.</p>
+<p>Here are a few of mine:</p>
+<div class="photo-row">
+  <a class="photo-row__item" href="photography.html#2025-08-31-01" style="--ar: 1.50094; aspect-ratio: 800 / 533" aria-label="Photograph, 2025-08-31 — open in gallery"><img src="assets/photos/grid/2025-08-31-01.jpg" width="800" height="533" loading="lazy" decoding="async" alt=""></a>
+  <a class="photo-row__item" href="photography.html#2025-08-25-01" style="--ar: 0.77625; aspect-ratio: 621 / 800" aria-label="Photograph, 2025-08-25 — open in gallery"><img src="assets/photos/grid/2025-08-25-01.jpg" width="621" height="800" loading="lazy" decoding="async" alt=""></a>
+  <a class="photo-row__item" href="photography.html#2024-11-17-01" style="--ar: 0.70000; aspect-ratio: 560 / 800" aria-label="Photograph, 2024-11-17 — open in gallery"><img src="assets/photos/grid/2024-11-17-01.jpg" width="560" height="800" loading="lazy" decoding="async" alt=""></a>
+</div>
+<p>And then there’s chess, which has introduced me to a considerably wider range of human emotions/reactions. (I’m pretty sure <a href="https://www.youtube.com/@GothamChess">GothamChess</a> has a demonstration for each one.)</p>
+<p>I’m currently building a chess engine in the hope that it will eventually be able to beat me. I’m beginning to worry that I’ll take it personally when it does.</p>
+<div class="about-game">
+  <div class="about-game__picture">
+  <svg class="about-game__board" viewbox="0 0 8 8" aria-hidden="true" focusable="false">
+    <rect class="about-game__light" width="8" height="8"></rect>
+    <path class="about-game__dark" d="M1 0h1v1H1zM3 0h1v1H3zM5 0h1v1H5zM7 0h1v1H7zM0 1h1v1H0zM2 1h1v1H2zM4 1h1v1H4zM6 1h1v1H6zM1 2h1v1H1zM3 2h1v1H3zM5 2h1v1H5zM7 2h1v1H7zM0 3h1v1H0zM2 3h1v1H2zM4 3h1v1H4zM6 3h1v1H6zM1 4h1v1H1zM3 4h1v1H3zM5 4h1v1H5zM7 4h1v1H7zM0 5h1v1H0zM2 5h1v1H2zM4 5h1v1H4zM6 5h1v1H6zM1 6h1v1H1zM3 6h1v1H3zM5 6h1v1H5zM7 6h1v1H7zM0 7h1v1H0zM2 7h1v1H2zM4 7h1v1H4zM6 7h1v1H6z"></path>
+    <use class="about-game__king" href="#mark-king" x="4" y="7" width="1" height="1"></use>
+  </svg>
+  </div>
+  <div class="about-game__words">
+    <p class="about-game__title">Fancy a game?</p>
+    <p class="about-game__label">Under construction</p>
+  </div>
+</div>
+<p>Well, I hope that tells you a little more about me than the first paragraph did. I’ve always been a little reserved when it comes to talking about myself in person. So, in a way, this little corner of the internet has become a place for all the things I rarely get around to saying.</p>
+<p>Thank you for taking the time to get to know me. Wherever life takes you, may the wind always fill your sails.</p>
+<div class="about-signature">
+<p>Miller</p>
+</div>
 
 
 
@@ -474,16 +559,19 @@ ul.task-list li input[type="checkbox"] {
       if (e.target === d && downOnScrim) d.close();
       downOnScrim = false;
     });
-    // Esc, the scrim and the close button all end here.
+    // Esc, the scrim and the close button all end here. Once it is closed,
+    // what finding it unlocks shows (assets/html/eggs-head.html).
     d.addEventListener("close", function () {
       document.documentElement.classList.remove("egg-open", "egg-gutter");
       marks().forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
       if (lastMark) lastMark.focus();
+      if (window.eggs) window.eggs.apply();
     });
     return d;
   }
 
   function openEgg() {
+    if (window.eggs) window.eggs.found("marks");   // found: recorded now, shown once it closes
     var d = eggDialog(), media = d.querySelector(".egg__media");
     if (!media.firstChild) {
       // Fetched now, on the first opening, never with the page.
@@ -897,6 +985,8 @@ document.addEventListener("click", function (e) {
   }
 })();
 </script>
+<div class="secret-mount"><div class="secret-band" aria-hidden="true"><div class="secret-band__art"><span class="secret-band__sign" data-sign="stats"></span><span class="secret-band__sign" data-sign="camera"></span><span class="secret-band__sign" data-sign="king"></span><span class="secret-band__sign" data-sign="piano"></span></div></div><div class="secret-host"></div></div>
+<script src="assets/secret/secret.js" defer=""></script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right

@@ -46,9 +46,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-7dc211f2be606d896bd4599afe09d78f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-311682423382ee5588155e69f71ce9f2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-da4a56335f8ce0a202221ce1953835f5.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-311682423382ee5588155e69f71ce9f2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-51663b0b20a18b989fe82578281c961f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-e2966cd6ee9e19c6e3ec1b5db75f7f5c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-51663b0b20a18b989fe82578281c961f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -105,9 +105,53 @@ ul.task-list li input[type="checkbox"] {
     }
   })
   </script>
-<!-- The three faces, from the site itself (assets/fonts/: Google Fonts' files and stylesheet, addresses made local). Only the body face's regular latin file is fetched ahead; the rest load as a page needs them. -->
-<link rel="preload" href="./assets/fonts/source-serif-4-normal-latin.woff2" as="font" type="font/woff2" crossorigin="">
+<!-- The faces, from the site itself (assets/fonts/: Google Fonts' files and stylesheet, addresses made local, and the Chinese face's subset). Each loads as a page needs it. -->
 <link rel="stylesheet" href="./assets/fonts/fonts.css">
+<script>
+/*
+ * The eggs found so far: their ids, a JSON list in localStorage ("eggs-found").
+ * An egg records its own id when it is found, eggs.found("id"), and calls
+ * eggs.apply() when it is done showing itself (the four marks' egg: on opening,
+ * and when its dialog closes). With at least one id the page is marked
+ * .secret-unlocked, here, before it is drawn, so the About page's secret
+ * section and its band show without a flash; .secret-unseen as well, for the
+ * navbar's dot, until that section has been seen ("secret-seen"). Storage
+ * that is blocked records nothing and unlocks nothing.
+ */
+(function () {
+  var KEY = "eggs-found", SEEN = "secret-seen", root = document.documentElement;
+  function list() {
+    try { var v = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+  function seen() {
+    try { return localStorage.getItem(SEEN) === "1"; } catch (e) { return true; }
+  }
+  function mark() {
+    var on = list().length > 0;
+    root.classList.toggle("secret-unlocked", on);
+    root.classList.toggle("secret-unseen", on && !seen());
+    return on;
+  }
+  window.eggs = {
+    found: function (id) {
+      try {
+        var l = list();
+        if (l.indexOf(id) < 0) { l.push(id); localStorage.setItem(KEY, JSON.stringify(l)); }
+      } catch (e) {}
+    },
+    apply: function () {
+      var on = mark();
+      document.dispatchEvent(new CustomEvent("eggs-change"));
+      return on;
+    },
+    seen: function () {
+      try { localStorage.setItem(SEEN, "1"); } catch (e) {}
+      root.classList.remove("secret-unseen");
+    }
+  };
+  mark();
+})();
+</script>
 <!-- The colour scheme the page shows, declared to the browser before the page
      is drawn: "only light" while light shows, so a browser that darkens pages
      itself leaves it alone; "only dark" while dark shows. It follows the visitor's
@@ -374,7 +418,7 @@ window.Quarto = {
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./about.html"> 
-<span class="menu-text">About</span></a>
+<span class="menu-text">About Me</span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
@@ -436,7 +480,7 @@ window.Quarto = {
 </div>
 <div id="listing-project-listing" class="quarto-listing quarto-listing-container-grid">
 <div class="list grid quarto-listing-cols-1">
-<div class="g-col-1" data-index="0" data-categories="T25saW5lJTIwQ2hlc3MlMkNTZWxlY3Rpb24lMjBCaWFzJTJDSW52ZXJzZSUyMFByb2JhYmlsaXR5JTIwV2VpZ2h0aW5n" data-listing-date-sort="1787720400000" data-listing-file-modified-sort="1797720506765" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="59" data-listing-word-count-sort="11752">
+<div class="g-col-1" data-index="0" data-categories="T25saW5lJTIwQ2hlc3MlMkNTZWxlY3Rpb24lMjBCaWFzJTJDSW52ZXJzZSUyMFByb2JhYmlsaXR5JTIwV2VpZ2h0aW5n" data-listing-date-sort="1787720400000" data-listing-file-modified-sort="1797734465040" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="59" data-listing-word-count-sort="11752">
 <a href="./projects/lichess-evaluation-selection/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <p class="card-img-top">
@@ -464,7 +508,7 @@ A selection-bias audit of 14.3 million Lichess games
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="1" data-categories="Q2hhdEdQVCUyQ0NhdXNhbCUyMEluZmVyZW5jZSUyQ1JhbmRvbWl6ZWQlMjBFeHBlcmltZW50" data-listing-date-sort="1797660000000" data-listing-file-modified-sort="1797720506756" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="30" data-listing-word-count-sort="5811">
+<div class="g-col-1" data-index="1" data-categories="Q2hhdEdQVCUyQ0NhdXNhbCUyMEluZmVyZW5jZSUyQ1JhbmRvbWl6ZWQlMjBFeHBlcmltZW50" data-listing-date-sort="1797660000000" data-listing-file-modified-sort="1797734465035" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="30" data-listing-word-count-sort="5811">
 <a href="./projects/chatgpt-writing-time/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <p class="card-img-top">
@@ -492,7 +536,7 @@ When AI saves time on drafting, where does that time go?
 </div>
 </div></a>
 </div>
-<div class="g-col-1" data-index="2" data-categories="R2Vub21pY3MlMkNQZXJtdXRhdGlvbiUyMFRlc3RzJTJDU3BhdGlhbCUyMERlcGVuZGVuY2U=" data-listing-date-sort="1791954000000" data-listing-file-modified-sort="1797720506759" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="11" data-listing-word-count-sort="2141">
+<div class="g-col-1" data-index="2" data-categories="R2Vub21pY3MlMkNQZXJtdXRhdGlvbiUyMFRlc3RzJTJDU3BhdGlhbCUyMERlcGVuZGVuY2U=" data-listing-date-sort="1791954000000" data-listing-file-modified-sort="1797734465037" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="11" data-listing-word-count-sort="2141">
 <a href="./projects/chr7-crispr-screen-reanalysis/index.html" class="quarto-grid-link">
 <div class="quarto-grid-item card h-100 card-left">
 <p class="card-img-top">
@@ -604,16 +648,19 @@ Does the deleted-region enrichment hold when neighboring genes are not treated a
       if (e.target === d && downOnScrim) d.close();
       downOnScrim = false;
     });
-    // Esc, the scrim and the close button all end here.
+    // Esc, the scrim and the close button all end here. Once it is closed,
+    // what finding it unlocks shows (assets/html/eggs-head.html).
     d.addEventListener("close", function () {
       document.documentElement.classList.remove("egg-open", "egg-gutter");
       marks().forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
       if (lastMark) lastMark.focus();
+      if (window.eggs) window.eggs.apply();
     });
     return d;
   }
 
   function openEgg() {
+    if (window.eggs) window.eggs.found("marks");   // found: recorded now, shown once it closes
     var d = eggDialog(), media = d.querySelector(".egg__media");
     if (!media.firstChild) {
       // Fetched now, on the first opening, never with the page.

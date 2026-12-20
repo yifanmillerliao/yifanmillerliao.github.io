@@ -1,8 +1,9 @@
-/* The site's three faces, served from here: Google Fonts' own stylesheet for
-   them (Source Serif 4 400, 400 italic, 600; Spectral 600; Spectral SC 400;
-   display=swap) with its file addresses made local, and Google's own files,
-   so the pixels are the same. Each subset loads only when a page uses one of
-   its characters (unicode-range). */
+/* The site's faces, served from here. The three for its Latin text: Google
+   Fonts' own stylesheet for them (Source Serif 4 400, 400 italic, 600;
+   Spectral 600; Spectral SC 400; display=swap) with its file addresses made
+   local, and Google's own files, so the pixels are the same. The Chinese
+   face's block, at the end, is tools/cjk_subset.py's. Each subset loads only
+   when a page uses one of its characters (unicode-range). */
 /* cyrillic-ext */
 @font-face {
   font-family: 'Source Serif 4';
@@ -255,3 +256,32 @@
   src: url(spectral-sc-latin.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+/* The Chinese face: Adobe's Source Han Serif SC 400, release 2.003R, cut
+   down to the characters the built site uses, its unicode-range the same.
+   The font's licence reserves the name "Source" and a subset is a
+   modified version, so it is named Site Han Serif SC, here and in its own
+   name table; its copyright and licence records are kept. Written by
+   tools/cjk_subset.py, which rebuilds the file and this block; edit
+   neither by hand. */
+@font-face {
+  font-family: 'Site Han Serif SC';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(site-han-serif-sc.woff2) format('woff2');
+  unicode-range: U+4E00, U+5E06, U+5ED6, U+987A, U+98CE;
+}
+/* end of the Chinese face */
+/* The pixel face: Departure Mono 1.500 (Helena Zhang), cut down to the
+   characters the About page's secret section uses, its unicode-range the
+   same. Written by tools/pixel_font.py, which rebuilds the file and this
+   block; edit neither by hand. */
+@font-face {
+  font-family: 'Departure Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(departure-mono-subset.woff2) format('woff2');
+  unicode-range: U+0020-0021, U+0025, U+0028-0029, U+002C, U+002E-003A, U+003D, U+003F, U+0041-0043, U+0045, U+0048-004A, U+004D-0050, U+0052-0055, U+0057, U+0059, U+005B, U+005D, U+0061-0069, U+006B-0079, U+2019, U+201C-201D, U+203A, U+2260;
+}
+/* end of the pixel face */
