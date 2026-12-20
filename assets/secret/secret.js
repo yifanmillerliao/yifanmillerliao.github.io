@@ -13,7 +13,8 @@
  * counts as seen and the navbar's dot goes for good.
  *
  * The game, This or That?, reads its questions, Miller's picks, the score
- * bands, the handle and its own labels from the fragment's markup, and keeps
+ * bands, the handle and its note, and its own labels from the fragment's
+ * markup, shows the handle as written, as plain text and never a link, and keeps
  * the visitor's answers in localStorage ("this-or-that"). Nothing is sent
  * anywhere.
  */
@@ -79,7 +80,7 @@
     var bands = [].map.call(game.querySelectorAll(".tot__bands > li"), function (li) {
       return { from: +li.getAttribute("data-from"), to: +li.getAttribute("data-to"), title: text(li, "[data-title]"), line: text(li, "[data-line]") };
     });
-    var ins = text(game, ".tot__ins-data");
+    var handle = text(game, "[data-handle]"), handleNote = text(game, "[data-handle-note]");
     var board = game.querySelector(".tot__board"), live = game.querySelector(".tot__live");
     var KEY = "this-or-that", answers = load();
 
@@ -202,13 +203,12 @@
         p.appendChild(d);
       });
       var end = el("div", "tot__end");
-      var handle = ins.replace(/^INS:\s*/, "");
       var insLine = el("p", "tot__ins");
-      if (handle && handle !== "xxxx") {
-        var a = el("a", null, ins);
-        a.href = "https://www.instagram.com/" + encodeURIComponent(handle) + "/";
-        insLine.appendChild(a);
-      } else insLine.textContent = ins;
+      insLine.appendChild(el("span", "tot__handle", handle));
+      if (handleNote) {
+        insLine.appendChild(document.createTextNode(" "));
+        insLine.appendChild(el("span", "tot__handle-note", handleNote));
+      }
       end.appendChild(insLine);
       var again = el("button", "tot__button tot__button--ghost", label.again);
       again.type = "button";
