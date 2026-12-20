@@ -21,6 +21,19 @@ $xbar-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
   -webkit-mask: $xbar-mark center / $callout-badge $callout-badge no-repeat;
   mask: $xbar-mark center / $callout-badge $callout-badge no-repeat;
 }
+// The mark in running text, as a glyph (the About page): a capital's height,
+// sitting on the baseline, in the same sage. Source Serif 4's capitals are
+// .67em tall (its cap height, 670 of 1000). An empty inline box has its
+// baseline at its bottom edge, so it sits on the line as a letter does.
+$xbar-glyph: .67em;
+.xbar-glyph {
+  display: inline-block;
+  width: $xbar-glyph;
+  height: $xbar-glyph;
+  background-color: var(--sage-text);
+  -webkit-mask: $xbar-mark center / contain no-repeat;
+  mask: $xbar-mark center / contain no-repeat;
+}
 div.callout {
   border-radius: var(--r-container);
   background: $sagetint;

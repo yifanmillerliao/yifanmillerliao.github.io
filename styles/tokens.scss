@@ -164,6 +164,10 @@ $label-font-family:      "Spectral SC", Georgia, "Times New Roman", serif;
 // characters the site uses (assets/fonts/fonts.css, tools/cjk_subset.py);
 // then the system's own Chinese serifs.
 $font-family-cjk:        "Source Han Serif SC", "Songti SC", "Noto Serif SC", serif;
+// The About page's opening paragraph, in a stock sans apart from the serif of
+// everything after it: Arial, then Helvetica, then Arial's metric twins
+// (Arimo, Liberation Sans) where neither is installed.
+$font-family-opening:    Arial, "Helvetica Neue", Helvetica, Arimo, "Liberation Sans", sans-serif;
 
 // Sizes, by role.
 // Headings (Spectral 600). Spectral is small on its body, so these run larger
@@ -186,7 +190,7 @@ $text-h3-phone:       22px;
 $text-h4-phone:       20px;
 $text-wordmark:       20.5px;
 $text-card-title:     29px;
-$text-card-title-narrow: 24px;  // cards stacked, image on top
+$text-card-title-narrow: 24px;  // cards stacked, image on top; the About page's quiet card
 $text-egg-title:      25.5px;
 $text-sechead:        17.5px;   // the home page's section heads
 
@@ -200,6 +204,9 @@ $text-lead:     19.5px;    // an article's subtitle
 $text-body:     18.5px;
 $text-body-phone: 18px;    // the reading pages' text on a phone
 $text-aside:    17.5px;    // the egg's text, an article's description, a photo's title in the lightbox
+$text-opening:  17.5px;    // the About page's opening paragraph, in the sans: about its body's size
+$text-opening-phone: 17px; // the same on a phone
+$text-signature: 21px;     // the About page's signature, in the italic: a step above the text
 $text-body-sm:  16.75px;   // abstract, callouts, card subtitles, a photo's title under it
 $text-ui:       16.25px;   // menu, buttons, tables, hover notes, card descriptions
 $text-meta:     15.75px;   // title-block details, footnotes, photo captions, the hero's buttons
@@ -301,7 +308,7 @@ $bp-phone:   600px;    // the tablet tier starts here
 $bp-narrow:  861px;    // the narrow desktop tier
 $bp-desktop: 1160px;   // the desktop tier
 // Three more, set by what the site is built on rather than by the tiers:
-$bp-md:       768px;   // Bootstrap's md: Quarto hides the margin contents below it (the Contents button takes over), and the About portrait stops floating
+$bp-md:       768px;   // Bootstrap's md: Quarto hides the margin contents below it (the Contents button takes over)
 $bp-nav:      992px;   // Bootstrap's lg: the navbar collapses below it
 $bp-lightbox: 1280px;  // from it an article's lightbox shows the caption beside the figure
 

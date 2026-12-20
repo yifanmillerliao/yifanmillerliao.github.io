@@ -1,0 +1,7 @@
+```{=html}
+<div class="photo-row">
+  <a class="photo-row__item" href="photography.html#2025-08-31-01" style="--ar: 1.50094; aspect-ratio: 800 / 533" aria-label="Photograph, 2025-08-31 — open in gallery"><img src="assets/photos/grid/2025-08-31-01.jpg" width="800" height="533" loading="lazy" decoding="async" alt=""></a>
+  <a class="photo-row__item" href="photography.html#2025-08-25-01" style="--ar: 0.77625; aspect-ratio: 621 / 800" aria-label="Photograph, 2025-08-25 — open in gallery"><img src="assets/photos/grid/2025-08-25-01.jpg" width="621" height="800" loading="lazy" decoding="async" alt=""></a>
+  <a class="photo-row__item" href="photography.html#2024-11-17-01" style="--ar: 0.70000; aspect-ratio: 560 / 800" aria-label="Photograph, 2024-11-17 — open in gallery"><img src="assets/photos/grid/2024-11-17-01.jpg" width="560" height="800" loading="lazy" decoding="async" alt=""></a>
+</div>
+```

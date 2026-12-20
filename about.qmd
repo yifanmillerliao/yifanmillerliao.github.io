@@ -3,17 +3,75 @@ title: "About Me"
 toc: false
 ---
 
+::: {.about-opening .focus-fade from="and interdisciplinary"}
+Hi, I'm Miller! I'm an undergraduate studying Statistics and Physics at the University of Chicago, deeply passionate about harnessing the transformative power of data-driven insights and interdisciplinary quantitative methodologies to address some of the world's most pressing and multifaceted challenges.
+:::
+
+Hahahaha, screw that.
+
+That was a long way of telling you absolutely nothing. You, my curious friend, clicked here to learn a bit more about me. And I'd hate to disappoint you with things like that.
+
+My name is Yifan Liao (廖一帆). The name comes from the Chinese idiom “一帆”风顺, which roughly translates to "may the wind always fill your sails."
+
+My parents wished me a straightforward journey through life. I, however, seem to have developed a knack for making it more complicated.
+
+Take this website, for example. All I originally wanted was a place to put a few of my projects. But it sort of grew on me. There is something deeply satisfying about creating something cohesive and comprehensive, and watching it all come together.
+
+Anyway, I digress. In case I've been nothing more than a voice in your head up until now, here's what I look like:
+
 ```{=html}
 <figure class="about-portrait">
-  <img src="assets/img/about-portrait.jpg" width="640" height="960" alt="">
+  <img src="assets/img/about-portrait.jpg" width="680" height="1020" loading="lazy" decoding="async" alt="">
 </figure>
 ```
 
-I am an undergraduate student at the University of Chicago, double majoring in Statistics and Physics.
+I grew up in Shenzhen, a coastal city in southern China (the city where the YouTuber IShowSpeed drove a car underwater), and moved to Chicago in 2023.
 
-I am interested in using statistical reasoning, computation, and visualization to understand real-world problems.
+The part about studying Statistics and Physics was true, by the way.
 
-This page is currently under construction.
+I think what draws me to these disciplines is how closely they align with the way I like to think. I want my ideas about the world to fit together and make sense, but I'm also willing to take them apart when new evidence or perspective emerges. If you're into statistics&nbsp;[]{.xbar-glyph aria-hidden="true"}, I suppose that's just Bayesian updating with a few questionable priors. I guess that's life. You live a little, learn a little, and update your priors along the way.
+
+I do have feelings, though.
+
+I enjoy trying to understand the world, but I also have as much joy just being a part of it.
+
+Have you ever stood beneath a sky full of low puffy clouds, their edges glowing pink with the last light of day, and thought, "I wish someone were here to see this with me?"
+
+Have you ever traveled far from home, struck up a conversation with a stranger in a bar, and found yourself wondering, “What would it be like to grow up like them, to see what they see, feel how they feel?”
+
+I have.
+
+Perhaps that's why I take photos, and why I love looking at other people's photos, art, and writing.
+
+Here are a few of mine:
+
+{{< include _photo-row.qmd >}}
+
+And then there's chess, which has introduced me to a considerably wider range of human emotions/reactions. (I'm pretty sure [GothamChess](https://www.youtube.com/@GothamChess) has a demonstration for each one.)
+
+I'm currently building a chess engine in the hope that it will eventually be able to beat me. I'm beginning to worry that I'll take it personally when it does.
+
+```{=html}
+<div class="about-game">
+  <svg class="about-game__board" viewBox="0 0 8 8" aria-hidden="true" focusable="false">
+    <rect class="about-game__light" width="8" height="8"/>
+    <path class="about-game__dark" d="M1 0h1v1H1zM3 0h1v1H3zM5 0h1v1H5zM7 0h1v1H7zM0 1h1v1H0zM2 1h1v1H2zM4 1h1v1H4zM6 1h1v1H6zM1 2h1v1H1zM3 2h1v1H3zM5 2h1v1H5zM7 2h1v1H7zM0 3h1v1H0zM2 3h1v1H2zM4 3h1v1H4zM6 3h1v1H6zM1 4h1v1H1zM3 4h1v1H3zM5 4h1v1H5zM7 4h1v1H7zM0 5h1v1H0zM2 5h1v1H2zM4 5h1v1H4zM6 5h1v1H6zM1 6h1v1H1zM3 6h1v1H3zM5 6h1v1H5zM7 6h1v1H7zM0 7h1v1H0zM2 7h1v1H2zM4 7h1v1H4zM6 7h1v1H6z"/>
+    <use class="about-game__king" href="#mark-king" x="4" y="7" width="1" height="1"/>
+  </svg>
+  <div class="about-game__words">
+    <p class="about-game__title">Fancy a game?</p>
+    <p class="about-game__label">Under construction</p>
+  </div>
+</div>
+```
+
+Well, I hope that tells you a little more about me than the first paragraph did. I've always been a little reserved when it comes to talking about myself in person. So, in a way, this little corner of the internet has become a place for all the things I rarely get around to saying.
+
+Thank you for taking the time to get to know me. Wherever life takes you, may the wind always fill your sails.
+
+::: {.about-signature}
+Miller
+:::
 
 :::: {.content-hidden}
 <!--
@@ -36,35 +94,5 @@ it has one.
 -->
 ::: {.about-list}
 ## Experience
-:::
-::::
-
-:::: {.content-hidden}
-<!--
-Beyond statistics: not on the page until it has text. Write one or two
-sentences in place of each comment, delete any entry left without them, then
-delete this block's opening and closing :::: lines. The marks are the navbar's
-own, drawn by reference from assets/html/marks.html.
--->
-::: {.about-pursuits}
-## Beyond statistics
-
-::: {.about-pursuit}
-<svg class="about-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#mark-camera"></use></svg>
-
-**Photography** <!-- one or two sentences --> [Gallery →](photography.html)
-:::
-
-::: {.about-pursuit}
-<svg class="about-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#mark-king"></use></svg>
-
-**Chess** <!-- one or two sentences -->
-:::
-
-::: {.about-pursuit}
-<svg class="about-mark" viewBox="0 0 24 24" aria-hidden="true"><use href="#mark-piano"></use></svg>
-
-**Piano** <!-- one or two sentences -->
-:::
 :::
 ::::

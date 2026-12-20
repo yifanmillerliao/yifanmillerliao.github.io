@@ -14,9 +14,10 @@ Reads the originals in photos-source/, and for each one:
   - adds an entry to photos.yml if the photo is new, keeping any words that
     are already there. Nothing written by hand is ever overwritten.
   - regenerates _photo-grid.qmd, the markup the photography page includes,
-    and _photo-strip.qmd, the first few photographs on the home page.
+    _photo-strip.qmd, the first few photographs on the home page, and
+    _photo-row.qmd, the first three on the About page.
 
---partials-only rewrites just those two files from photos.yml. It never
+--partials-only rewrites just those three files from photos.yml. It never
 touches an image, an original or photos.yml, so a reorder in photos.yml shows
 on the next render without a full run.
 
@@ -32,6 +33,8 @@ DATA   = ROOT / "photos.yml"
 PARTIAL= ROOT / "_photo-grid.qmd"
 STRIP  = ROOT / "_photo-strip.qmd"
 STRIP_N = 6                # the home strip shows the first N entries of photos.yml
+ROW    = ROOT / "_photo-row.qmd"
+ROW_N  = 3                 # the About page's row: the first N
 GRID_W, FULL_W = 800, 2000
 SRGB = "/System/Library/ColorSync/Profiles/sRGB Profile.icc"
 
@@ -204,6 +207,11 @@ def write_if_changed(path, text):
     if not path.exists() or path.read_text() != text:
         path.write_text(text)
 
+def link_label(it):
+    """A link's name where its photograph has no alt text of its own."""
+    name = str(it.get("place") or it.get("date") or "").strip()
+    return f"Photograph, {name} — open in gallery" if name else "Photograph — open in gallery"
+
 def write_strip(items):
     """The home page's strip: the first STRIP_N photographs, uncropped.
 
@@ -230,10 +238,8 @@ def write_strip(items):
         w_one = (1005 - gap * (len(first) - 1)) * ar[i] / sum(ar)
         w_two = (820 - gap * (len(row) - 1)) * ar[i] / sum(ar[j] for j in row)
         w_strip = 180 * ar[i]
-        name = str(it.get("place") or it.get("date") or "").strip()
-        label = f"Photograph, {name} — open in gallery" if name else "Photograph — open in gallery"
         return (f'    <a class="photo-strip__item" href="photography.html#{esc(it["id"])}"'
-                f' style="--ar: {ar[i]:.5f}; aspect-ratio: {w} / {h}" aria-label="{esc(label)}">'
+                f' style="--ar: {ar[i]:.5f}; aspect-ratio: {w} / {h}" aria-label="{esc(link_label(it))}">'
                 f'<img src="{esc(it["image"])}"'
                 f' srcset="{esc(it["image"])} {w}w, {esc(it["full"])} {full_w}w"'
                 f' sizes="(min-width: 861px) {w_one:.0f}px, (min-width: 600px) {w_two:.0f}px, {w_strip:.0f}px"'
@@ -251,10 +257,33 @@ def write_strip(items):
         "</section>\n"
         "```\n")
 
+def write_row(items):
+    """The About page's row: the first ROW_N photographs, their grid copies.
+
+    The same layout as the strip's single row: each item grows in proportion
+    to its aspect ratio and keeps it, so the three share one height and fill
+    the text column (styles/pages/about-page.scss). Each links to its place in
+    the gallery; its alt text is photos.yml's, and where that is empty the
+    link takes the strip's name instead.
+    """
+    shown = [it for it in items if it.get("image") and it.get("width") and it.get("height")][:ROW_N]
+    def item(it):
+        w, h = int(it["width"]), int(it["height"])
+        alt = str(it.get("alt") or "").strip()
+        name = "" if alt else f' aria-label="{esc(link_label(it))}"'
+        return (f'  <a class="photo-row__item" href="photography.html#{esc(it["id"])}"'
+                f' style="--ar: {w / h:.5f}; aspect-ratio: {w} / {h}"{name}>'
+                f'<img src="{esc(it["image"])}" width="{w}" height="{h}" loading="lazy" decoding="async"'
+                f' alt="{esc(alt)}"></a>')
+    write_if_changed(ROW,
+        "```{=html}\n"
+        '<div class="photo-row">\n' + "\n".join(item(it) for it in shown) + "\n</div>\n"
+        "```\n")
+
 def partials_only():
-    """Rewrite the two partials from photos.yml alone. Nothing else is touched."""
+    """Rewrite the three partials from photos.yml alone. Nothing else is touched."""
     items = [it for it in read_yaml(DATA) if it.get("id") and (GRID / f"{it['id']}.jpg").exists()]
-    write_partial(items); write_strip(items)
+    write_partial(items); write_strip(items); write_row(items)
 
 # ---------- main -----------------------------------------------------------
 def main():
@@ -295,8 +324,8 @@ def main():
 
     items = [existing[i] for i in order if i in existing] + [existing[i] for i in fresh]
     items = [it for it in items if (SRC / f"{it['id']}.jpg").exists()]
-    write_yaml(items); write_partial(items); write_strip(items)
-    print(f"  {len(items)} photographs · photos.yml, _photo-grid.qmd and _photo-strip.qmd rewritten")
+    write_yaml(items); write_partial(items); write_strip(items); write_row(items)
+    print(f"  {len(items)} photographs · photos.yml, _photo-grid.qmd, _photo-strip.qmd and _photo-row.qmd rewritten")
 
 if __name__ == "__main__":
     main()

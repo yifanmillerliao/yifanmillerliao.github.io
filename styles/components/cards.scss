@@ -1,8 +1,9 @@
 /*-- scss:rules --*/
 
 // ── Project listing ──────────────────────────────────────────
-// The only cards on the site, the same on the home page and the Projects
-// page. Card = grouping semantics, not decoration.
+// The project cards, the same on the home page and the Projects page; the
+// About page's one quiet card takes their surface, hairline and corner
+// (about-page.scss). Card = grouping semantics, not decoration.
 //   - desktop, 1160 and up: one column of full-width cards, image left, copy
 //     right, so every cover gets the box it is authored for (1.32);
 //   - narrow desktop, 861–1159: two columns, each card the cover on top at
