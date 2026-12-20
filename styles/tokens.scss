@@ -159,6 +159,11 @@ $font-family-sans-serif: $font-family-body;
 $font-family-monospace:  SFMono-Regular, Menlo, Consolas, monospace;
 $headings-font-family:   "Spectral", Georgia, "Times New Roman", serif;
 $label-font-family:      "Spectral SC", Georgia, "Times New Roman", serif;
+// Chinese in the text (filters/cjk-lang.lua marks it lang="zh-Hans"): Source
+// Han Serif SC, Source Serif's CJK companion, served as a subset of just the
+// characters the site uses (assets/fonts/fonts.css, tools/cjk_subset.py);
+// then the system's own Chinese serifs.
+$font-family-cjk:        "Source Han Serif SC", "Songti SC", "Noto Serif SC", serif;
 
 // Sizes, by role.
 // Headings (Spectral 600). Spectral is small on its body, so these run larger

@@ -18,7 +18,8 @@
 // two `--site-rules` markers in each scheme's stylesheet) with the baseline's, lists the
 // site's selectors that matched nothing in any capture, and prints size
 // figures: stylesheet lines, breakpoints, !important, colour literals outside
-// the tokens file, and script lines.
+// the tokens file, and script lines. It also fails when a page uses a Chinese
+// character that the Chinese face's subset lacks (cjkCoverage).
 //
 // Fixed probes (PROBES) read the colour at points on the figure plates, the
 // lightbox sheets, the hero and the photographs, and compare it with the
@@ -791,6 +792,24 @@ function themeLists() {
   return { ok, desc: ok ? `dark = light + styles/tokens-dark.scss (${light.length} files)` : `the dark list is not the light list plus styles/tokens-dark.scss at the end: light ${light.join(' ')} | dark ${dark.join(' ')}` };
 }
 
+// Chinese characters: every CJK character a page uses has to be in the Chinese
+// face's subset, its unicode-range in the built assets/fonts/fonts.css, or it
+// is drawn from whatever system font has it. tools/cjk_subset.py rebuilds the
+// subset. The ranges are filters/cjk-lang.lua's.
+const CJK = /[\u2E80-\u2FDF\u3000-\u303F\u3040-\u30FF\u3100-\u312F\u3190-\u31FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFFEF\u{20000}-\u{3FFFF}]/gu;
+function cjkCoverage(pages) {
+  const css = fs.readFileSync(path.join(SITE, 'assets/fonts/fonts.css'), 'utf8');
+  const face = css.split('@font-face').find((b) => /font-family:\s*'Source Han Serif SC'/.test(b)) || '';
+  const have = new Set(), range = (face.match(/unicode-range:([^;]+);/) || [, ''])[1];
+  for (const [, a, b] of range.matchAll(/U\+([0-9A-F]+)(?:-([0-9A-F]+))?/gi)) for (let c = parseInt(a, 16); c <= parseInt(b || a, 16); c++) have.add(c);
+  const used = new Map();
+  for (const rel of pages) for (const [ch] of fs.readFileSync(path.join(SITE, rel), 'utf8').matchAll(CJK)) used.set(ch, (used.get(ch) || new Set()).add(keyOfPage(rel)));
+  const lacking = [...used].filter(([ch]) => !have.has(ch.codePointAt(0)));
+  const pageCount = new Set([...used.values()].flatMap((s) => [...s])).size;
+  if (lacking.length) return { ok: false, desc: `not in the Chinese face's subset: ${lacking.map(([ch, on]) => `${ch} (${[...on].join(', ')})`).join(', ')}; run tools/cjk_subset.py, then render` };
+  return { ok: true, desc: used.size ? `${used.size} on ${pageCount} page${pageCount === 1 ? '' : 's'} (${[...used.keys()].join('')}), all in the Chinese face's subset` : 'none on the site' };
+}
+
 // ── run ────────────────────────────────────────────────────────
 const findPages =(dir, rel = '') => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
   const r = path.posix.join(rel, e.name);
@@ -1499,6 +1518,8 @@ async function main() {
   say(`  script lines (non-blank): ${st.js.reduce((n, [, c]) => n + c, 0)} — ${st.js.map(([f, n]) => `${f} ${n}`).join(', ')}`);
   const tl = themeLists();
   say(`  theme lists: ${tl.ok ? '' : '!! '}${tl.desc}`);
+  const cjk = cjkCoverage(findPages(SITE));
+  say(`  Chinese characters: ${cjk.ok ? '' : '!! '}${cjk.desc}`);
 
   // What failed, apart from differences from the baseline (which saving one
   // approves): a run with none of these can become the baseline as it is.
@@ -1510,6 +1531,7 @@ async function main() {
   if (errors.length) failures.push('script errors');
   if (fontWarnings.size || b.fonts.errors.length) failures.push('fonts');
   if (!themeLists().ok) failures.push('theme lists');
+  if (!cjk.ok) failures.push('Chinese characters');
   if (switchTest.length) failures.push('the light/dark switch');
   if (pillTest.length) failures.push('the Contents button');
   if (surfaces.length) failures.push('browser surfaces');
