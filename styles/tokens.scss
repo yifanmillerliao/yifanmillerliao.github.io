@@ -159,7 +159,10 @@ $night-glow-cyan:   rgba(#62E6FF, .55);   // the card's title
 $night-glow-card:   rgba(#62E6FF, .22);   // around the card
 $night-glow-pink:   rgba(#FF86BE, .35);   // the heading, "the feeling is mutual"
 $night-glow-amber:  rgba(#FFC857, .45);   // the padlock
-$night-glow-dot:    rgba(#62E6FF, .7);    // the navbar's dot: 10.9:1 on the dark navbar, 1.3:1 on the light one
+// The navbar's dot: the night's cyan on the dark navbar (10.9:1); on the
+// light one that is 1.3:1, so there a darker cyan of the same hue, 3.6:1.
+$night-dot:         scheme(#0089AF, #62E6FF);
+$night-glow-dot:    rgba($night-dot, .7);
 // The card's pixel border, drawn by four offset shadows so its corners are
 // notched, and its glow; the glows on the type:
 $night-card-shadow: 0 (-4px) 0 0 $night-cyan, 0 4px 0 0 $night-cyan, (-4px) 0 0 0 $night-cyan, 4px 0 0 0 $night-cyan, 0 0 26px 4px $night-glow-card;
