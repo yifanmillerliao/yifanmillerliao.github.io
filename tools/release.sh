@@ -18,7 +18,8 @@
 #   1. this folder is on main with no uncommitted changes to tracked files, and
 #      main contains origin/main, so the push is a fast-forward;
 #   2. Quarto is the pinned version, and _quarto.yml pins the same one;
-#   3. the worktree renders, and the build holds no originals or archives;
+#   3. the worktree renders, the build holds no originals or archives, and
+#      the About page's secret section has its real handle, not "xxxx";
 #   4. tools/check passes against the baseline, both colour schemes, and the
 #      baseline has both. When the build is byte for byte the one the baseline
 #      was saved from (tools/build-hash.mjs; the baseline was a full, passing
@@ -120,6 +121,10 @@ fi
 originals=$(cd "$work/site/_site" && find . -type f \( -path './photos-source/*' -o -path './assets/img/source/*' \
   -o -name 'main_page.jpeg' -o -name '*.docx' -o -name '*.zip' \) | head -5)
 [[ -z $originals ]] || stop "the build contains originals or archives: $(echo $originals)"
+# The game's last line names an Instagram handle; "xxxx" holds its place.
+if grep -q 'xxxx' "$work/site/_site/assets/secret/secret.html" 2>/dev/null; then
+  stop "the secret section's handle is still the placeholder (INS:xxxx in assets/secret/secret.html)"
+fi
 
 # ── 4. tools/check ───────────────────────────────────────────────
 step "4. tools/check against this folder's baseline"
