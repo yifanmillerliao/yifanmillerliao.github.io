@@ -73,18 +73,28 @@
   box-shadow: var(--lift-0);
   overflow: hidden;
 }
-.about-game__board {
+// The picture's cell is the card's full height, in the board's light-square
+// tint, with the board centred in it: where the words wrap (narrow phones)
+// and the card grows taller than the board, the board gains an even margin
+// of its own tint rather than a gap under it.
+.about-game__picture {
   flex: none;
+  display: flex;
+  align-items: center;
+  background: var(--bg);
+  border-right: 1px solid var(--line);
+}
+.about-game__board {
   display: block;
   width: 136px;
   height: 136px;
-  border-right: 1px solid var(--line);
 }
 .about-game__light { fill: var(--bg); }
 .about-game__dark { fill: var(--line); }
 // In dark the page colour is the darker of the two tints, so the squares
 // swap and the board keeps its dark corner square (a1) dark.
 @if $scheme == dark {
+  .about-game__picture { background: var(--line); }
   .about-game__light { fill: var(--line); }
   .about-game__dark { fill: var(--bg); }
 }
