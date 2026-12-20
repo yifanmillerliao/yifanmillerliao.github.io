@@ -208,6 +208,12 @@ $text-aside:    17.5px;    // the egg's text, an article's description, a photo'
 $text-opening:  17.5px;    // the About page's opening paragraph, in the sans: about its body's size
 $text-opening-phone: 17px; // the same on a phone
 $text-signature: 21px;     // the About page's signature, in the italic: a step above the text
+
+// The focus fade's opacity range (filters/focus-fade.lua): a word's opacity
+// is 1 − range·f, f rising from 0 to 1 on a square curve to the paragraph's
+// end. In light .185, so the body text keeps 4.5:1 on the page to the last
+// word (4.50:1 at .815); in dark .32, the given curve (5.6:1 at .68).
+$focus-fade-range: scheme(.185, .32);
 $text-body-sm:  16.75px;   // abstract, callouts, card subtitles, a photo's title under it
 $text-ui:       16.25px;   // menu, buttons, tables, hover notes, card descriptions
 $text-meta:     15.75px;   // title-block details, footnotes, photo captions, the hero's buttons

@@ -2,13 +2,14 @@
 
 // ── Focus fade ───────────────────────────────────────────────
 // A paragraph that goes out of focus word by word (filters/focus-fade.lua,
-// which gives each word its blur and opacity, --blur and --fade). Each word is
-// its own inline box, so the filter applies to it alone; the spaces between
-// them are ordinary text. Printed, every word is sharp.
+// which gives each word its blur, --blur, and its place on the curve, --f).
+// Its opacity is 1 − range·f, the range per scheme ($focus-fade-range). Each
+// word is its own inline box, so the filter applies to it alone; the spaces
+// between them are ordinary text. Printed, every word is sharp.
 .focus-fade__word {
   display: inline-block;
   filter: blur(var(--blur));
-  opacity: var(--fade);
+  opacity: calc(1 - #{$focus-fade-range} * var(--f));
 }
 @media print {
   .focus-fade__word { filter: none; opacity: 1; }

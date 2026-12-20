@@ -9,14 +9,16 @@ div with the class and the phrase it starts at:
 From the first word of the phrase to the paragraph's end, each word becomes
 its own span, a little more blurred and faded than the one before, on a square
 curve: for word k of n (k = 0 … n − 1), f = (k / (n − 1))², blur
-0.8 + 2.8·f px and opacity 1 − 0.32·f. Computed here at every render, so the
-words can change without touching this file. The spaces between the words
+0.8 + 2.8·f px, and opacity 1 − range·f, the range the stylesheet's per scheme
+($focus-fade-range in styles/tokens.scss: .185 in light, so every word keeps
+4.5:1, and .32 in dark). This writes each word's blur and f, computed at every
+render, so the words can change without touching this file. The spaces between the words
 stay ordinary spaces, so the lines wrap as they would without the effect, and
 the words stay text for copying, search and screen readers. The look (and no
 blur in print) is in styles/components/focus-fade.scss.
 ]]
 
-local BLUR_FROM, BLUR_RANGE, FADE_RANGE = 0.8, 2.8, 0.32
+local BLUR_FROM, BLUR_RANGE = 0.8, 2.8
 
 local function num(x, places)
   local s = string.format("%." .. places .. "f", x):gsub("0+$", ""):gsub("%.$", "")
@@ -74,7 +76,7 @@ local function fade(para, phrase)
       out:extend(p.word)
     else
       local f = n > 1 and (k / (n - 1)) ^ 2 or 0
-      local style = "--blur: " .. num(BLUR_FROM + BLUR_RANGE * f, 2) .. "px; --fade: " .. num(1 - FADE_RANGE * f, 3)
+      local style = "--blur: " .. num(BLUR_FROM + BLUR_RANGE * f, 2) .. "px; --f: " .. num(f, 4)
       out:insert(pandoc.Span(p.word, pandoc.Attr("", { "focus-fade__word" }, { { "style", style } })))
       k = k + 1
     end
