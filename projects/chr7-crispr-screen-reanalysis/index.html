@@ -66,9 +66,9 @@ div.csl-indent {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-7dc211f2be606d896bd4599afe09d78f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-172fc8c13da0e7153e2bea67d396cb88.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-2ebfde0b03b24b96783a53a0a7480d08.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-172fc8c13da0e7153e2bea67d396cb88.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-d29c7f75f1b5a08f5f3c42786905035b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-13d695fc72876a47a54a6394d3540bf8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-d29c7f75f1b5a08f5f3c42786905035b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -824,6 +824,8 @@ Baeten, Jeremy T., Weihan Liu, Isabelle C. Preddy, Ningxuan Zhou, and Megan E. M
  * styles/components/scheme-toggle.scss.
  * Two copies of one button: an icon beside search, and the last item of the
  * opened menu on phones, where the navbar's row has no room for it.
+ * After it, the footer's year, the one other thing every page's frame keeps
+ * up to date here.
  */
 (function () {
   var KEY = "quarto-color-scheme";   // Quarto's: "alternate" is dark, "default" light
@@ -923,6 +925,24 @@ Baeten, Jeremy T., Weihan Liu, Isabelle C. Preddy, Ningxuan Zhou, and Megan E. M
   } else {
     add();
   }
+})();
+
+/*
+ * The footer's year. The page is built with the last commit's
+ * (tools/write_updated.py), which is what a visitor without script sees; once
+ * the visitor's own year is later, that is shown instead, so the year keeps
+ * up in a year without a release. It never goes back before the built one.
+ * (Quarto puts this fragment before the footer, so it waits for the page.)
+ */
+(function () {
+  function update() {
+    var year = document.querySelector(".nav-footer .footer-year");
+    if (!year) return;
+    var now = new Date().getFullYear();
+    if (now > parseInt(year.textContent, 10)) year.textContent = String(now);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", update);
+  else update();
 })();
 </script>
 <script>
@@ -1746,7 +1766,7 @@ document.addEventListener("click", function (e) {
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>© 2026 Miller Liao</p>
+<p>© <span class="footer-year">2026</span> Miller Liao</p>
 </div>   
     <div class="nav-footer-center">
       <ul class="footer-items list-unstyled">
@@ -1773,7 +1793,7 @@ document.addEventListener("click", function (e) {
 </ul>
     </div>
     <div class="nav-footer-right">
-<p>Updated 2026-12-19</p>
+<p>Updated 2026-12-20</p>
 </div>
   </div>
 </footer>

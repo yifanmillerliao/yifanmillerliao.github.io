@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>404 · Miller Liao</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="/site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="/site_libs/quarto-nav/headroom.min.js"></script>
+<script src="/site_libs/clipboard/clipboard.min.js"></script>
+<script src="/site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="/site_libs/quarto-search/fuse.min.js"></script>
+<script src="/site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="/">
+<script src="/site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="/site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="/site_libs/quarto-html/popper.min.js"></script>
+<script src="/site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="/site_libs/quarto-html/anchor.min.js"></script>
+<link href="/site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="/site_libs/quarto-html/quarto-syntax-highlighting-7dc211f2be606d896bd4599afe09d78f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="/site_libs/quarto-html/quarto-syntax-highlighting-dark-c8af445867406a9be745a4b5272ae24a.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="/site_libs/quarto-html/quarto-syntax-highlighting-7dc211f2be606d896bd4599afe09d78f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="/site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="/site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="/site_libs/bootstrap/bootstrap-d29c7f75f1b5a08f5f3c42786905035b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="/site_libs/bootstrap/bootstrap-dark-13d695fc72876a47a54a6394d3540bf8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="/site_libs/bootstrap/bootstrap-d29c7f75f1b5a08f5f3c42786905035b.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<!-- The faces, from the site itself (assets/fonts/: Google Fonts' files and stylesheet, addresses made local, and the Chinese face's subset). Each loads as a page needs it. -->
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<script>
+/*
+ * The eggs found so far: their ids, a JSON list in localStorage ("eggs-found").
+ * An egg records its own id when it is found, eggs.found("id"), and calls
+ * eggs.apply() when it is done showing itself (the four marks' egg: on opening,
+ * and when its dialog closes). With at least one id the page is marked
+ * .secret-unlocked, here, before it is drawn, so the About page's secret
+ * section and its band show without a flash; .secret-unseen as well, for the
+ * navbar's dot, until that section has been seen ("secret-seen"). Storage
+ * that is blocked records nothing and unlocks nothing. eggs.has("id") says
+ * whether one has been found (the home page's crane lights its lamp).
+ */
+(function () {
+  var KEY = "eggs-found", SEEN = "secret-seen", root = document.documentElement;
+  function list() {
+    try { var v = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+  function seen() {
+    try { return localStorage.getItem(SEEN) === "1"; } catch (e) { return true; }
+  }
+  function mark() {
+    var on = list().length > 0;
+    root.classList.toggle("secret-unlocked", on);
+    root.classList.toggle("secret-unseen", on && !seen());
+    return on;
+  }
+  window.eggs = {
+    has: function (id) { return list().indexOf(id) >= 0; },
+    found: function (id) {
+      try {
+        var l = list();
+        if (l.indexOf(id) < 0) { l.push(id); localStorage.setItem(KEY, JSON.stringify(l)); }
+      } catch (e) {}
+    },
+    apply: function () {
+      var on = mark();
+      document.dispatchEvent(new CustomEvent("eggs-change"));
+      return on;
+    },
+    seen: function () {
+      try { localStorage.setItem(SEEN, "1"); } catch (e) {}
+      root.classList.remove("secret-unseen");
+    }
+  };
+  mark();
+})();
+</script>
+<!-- The colour scheme the page shows, declared to the browser before the page
+     is drawn: "only light" while light shows, so a browser that darkens pages
+     itself leaves it alone; "only dark" while dark shows. It follows the visitor's
+     saved choice, else the device, as Quarto's switch does, and the
+     stylesheet's :root says the same (tokens.scss, $color-scheme). Printing
+     always takes the light stylesheet.
+     assets/html/scheme-toggle.html keeps it in step afterwards. -->
+<meta name="color-scheme" content="only light">
+<script>
+(function () {
+  var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  try {
+    var saved = window.localStorage.getItem("quarto-color-scheme");
+    if (saved) dark = saved === "alternate";
+  } catch (e) {}
+  document.querySelector('meta[name="color-scheme"]').content = dark ? "only dark" : "only light";
+  // Printing takes the light stylesheet, whatever shows on screen: the dark
+  // one (and Quarto's dark code colours) apply to the screen only, so a page
+  // printed while dark is not cream text on white paper.
+  var links = document.querySelectorAll("link.quarto-color-alternate");
+  for (var i = 0; i < links.length; i++) links[i].media = "screen";
+})();
+</script>
+<!-- The tab icon: favicon.svg, with favicon.ico (16 and 32) where SVG icons are not read, and apple-touch-icon.png for a phone's home screen; all three at the site root. -->
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+
+<meta property="og:title" content="404 – Miller Liao">
+<meta property="og:image" content="https://yifanmillerliao.github.io/assets/img/hero-forest.jpg">
+<meta property="og:image:alt" content="Fog drifting across a forested ridge in the Siguniang Mountains, China — photograph by Miller Liao">
+<meta property="og:site_name" content="Miller Liao">
+<meta name="twitter:title" content="404 – Miller Liao">
+<meta name="twitter:image" content="https://yifanmillerliao.github.io/assets/img/hero-forest.jpg">
+<meta name="twitter:image:alt" content="Fog drifting across a forested ridge in the Siguniang Mountains, China — photograph by Miller Liao">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="/index.html">
+    <span class="navbar-title">Miller Liao</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="/index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="/projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="/photography.html"> 
+<span class="menu-text">Photography</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="/about.html"> 
+<span class="menu-text">About Me</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+        
+    </div>
+<!-- main -->
+<main class="content column-page" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+
+<!-- The four marks for what the site collects: statistics, photography, chess,
+     piano. One copy, used through <use href="#mark-…"> by the navbar
+     (assets/html/marks-egg.html) and by the About page. Same stroke
+     weight, same size, drawn in currentColor. Hidden with zero size rather
+     than display: none, which would stop <use> from drawing them. -->
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="mark-stats" viewbox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3.8 4v16h16.4"></path><path d="M6.4 16.9 19.6 7.4"></path>
+      <circle cx="7.9" cy="14.3" r="1.15"></circle><circle cx="11.3" cy="14.9" r="1.15"></circle>
+      <circle cx="13.9" cy="10.3" r="1.15"></circle><circle cx="18.2" cy="9.9" r="1.15"></circle>
+    </g>
+  </symbol>
+  <symbol id="mark-camera" viewbox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 8.6h2.9l1.5-2.2h7.2l1.5 2.2H20a1.6 1.6 0 0 1 1.6 1.6v6.6A1.6 1.6 0 0 1 20 18.6H4a1.6 1.6 0 0 1-1.6-1.6v-6.6A1.6 1.6 0 0 1 4 8.6Z"></path>
+      <circle cx="12" cy="13.4" r="3.1"></circle>
+    </g>
+  </symbol>
+  <symbol id="mark-king" viewbox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2.6v4M10 4.3h4"></path>
+      <path d="M12 6.6c-2.9 1.5-4.4 3.4-4.4 5.6 0 2.2 1.5 4 4.4 5.6 2.9-1.6 4.4-3.4 4.4-5.6 0-2.2-1.5-4.1-4.4-5.6Z"></path>
+      <path d="M8.4 17.8h7.2l1.1 2.6H7.3Z"></path>
+    </g>
+  </symbol>
+  <symbol id="mark-piano" viewbox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2.8" y="6.4" width="18.4" height="11.2" rx="1.4"></rect>
+      <path d="M8.9 12.6v5"></path><path d="M15.1 12.6v5"></path>
+      <path d="M7.7 6.4h2.4v6h-2.4zM13.9 6.4h2.4v6h-2.4z" fill="currentColor" stroke="none"></path>
+    </g>
+  </symbol>
+</svg>
+
+
+
+
+<div class="not-found">
+  <div class="not-found__scene" aria-hidden="true"></div>
+  <h1 class="not-found__title">404</h1>
+  <p class="not-found__line">This page doesn’t exist.</p>
+  <p class="not-found__home"><a class="home-pill" href="/index.html">Back to home<span aria-hidden="true"> →</span></a></p>
+</div>
+
+
+
+</main> <!-- /main -->
+<script>
+/*
+ * The four marks beside the wordmark, and the small dialog (the egg) they
+ * open when all four are lit. Quarto's navbar template takes no markup, so the
+ * marks are put in here; their drawings are in assets/html/marks.html, and
+ * their look in styles/components/navbar-marks.scss and egg.scss.
+ */
+(function () {
+  /* Four marks for what the site collects: statistics, photography, chess,
+     piano. Quarto's navbar takes a wordmark and nothing else, so they go in
+     here, after the wordmark's link rather than inside it: the wordmark goes
+     home, the marks go nowhere. The drawings live once, in
+     assets/html/marks.html, and are drawn here by reference. Each is a boxed
+     toggle: pressed, the box fills with that mark's colour. */
+  var MARKS = [["stats", "Statistics"], ["camera", "Photography"], ["king", "Chess"], ["piano", "Piano"]];
+  function markButton(m) {
+    return '<button type="button" class="brand-mark" data-mark="' + m[0] + '" aria-pressed="false" aria-label="' + m[1] + '">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#mark-' + m[0] + '"></use></svg></button>';
+  }
+  function marks() { return Array.prototype.slice.call(document.querySelectorAll(".brand-mark")); }
+  function isLit(b) { return b.getAttribute("aria-pressed") === "true"; }
+
+  function addBrandMarks() {
+    var brand = document.querySelector(".navbar-brand");
+    if (!brand || document.querySelector(".brand-marks")) return;
+    brand.insertAdjacentHTML("afterend",
+      '<span class="brand-marks">' + MARKS.map(markButton).join("") + "</span>");
+    marks().forEach(function (b) { b.addEventListener("click", toggleMark); });
+  }
+
+  /* Light all four and the egg opens; closing it puts all four out again. */
+  var lastMark = null, eggTimer = 0;
+  function toggleMark(e) {
+    var b = e.currentTarget;
+    lastMark = b;
+    b.setAttribute("aria-pressed", isLit(b) ? "false" : "true");
+    clearTimeout(eggTimer);
+    // A beat before opening, so the fourth colour is seen to arrive.
+    if (marks().every(isLit)) {
+      eggTimer = setTimeout(function () { if (marks().every(isLit)) openEgg(); }, 350);
+    }
+  }
+
+  var CLOSE =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+  function eggDialog() {
+    var d = document.getElementById("egg");
+    if (d) return d;
+    d = document.createElement("dialog");
+    d.id = "egg";
+    d.className = "egg";
+    d.setAttribute("aria-labelledby", "egg-title");
+    d.innerHTML =
+      '<div class="egg__card">' +
+        '<button type="button" class="egg__close" aria-label="Close">' + CLOSE + "</button>" +
+        '<h2 class="egg__title" id="egg-title">Nice! You found something:</h2>' +
+        '<div class="egg__media"></div>' +
+        '<div class="egg__text">' +
+          '<p>Is finding <em>this</em> the reward? Or is <em>finding</em> this the reward?</p>' +
+          '<p>Funny, that\'s the same question I keep asking about what to do with my life.</p>' +
+          '<p>Anyways, while you are here, feel free to enjoy this piece of ... , uh, art.</p>' +
+        '</div>' +
+      "</div>";
+    document.body.appendChild(d);
+    d.querySelector(".egg__close").addEventListener("click", function () { d.close(); });
+    // A click on the scrim lands on the dialog element itself; one inside the
+    // card never does. Both ends of the click must be on the scrim, so a drag
+    // that starts in the card and ends outside it does not close it.
+    var downOnScrim = false;
+    d.addEventListener("pointerdown", function (e) { downOnScrim = e.target === d; });
+    d.addEventListener("click", function (e) {
+      if (e.target === d && downOnScrim) d.close();
+      downOnScrim = false;
+    });
+    // Esc, the scrim and the close button all end here. Once it is closed,
+    // what finding it unlocks shows (assets/html/eggs-head.html).
+    d.addEventListener("close", function () {
+      document.documentElement.classList.remove("egg-open", "egg-gutter");
+      marks().forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+      if (lastMark) lastMark.focus();
+      if (window.eggs) window.eggs.apply();
+    });
+    return d;
+  }
+
+  function openEgg() {
+    if (window.eggs) window.eggs.found("marks");   // found: recorded now, shown once it closes
+    var d = eggDialog(), media = d.querySelector(".egg__media");
+    if (!media.firstChild) {
+      // Fetched now, on the first opening, never with the page.
+      var offset = document.querySelector('meta[name="quarto:offset"]');
+      var img = document.createElement("img");
+      img.alt = "A chicken dancing";
+      img.width = 1400;
+      img.height = 781;
+      img.decoding = "async";
+      img.src = (offset ? offset.getAttribute("content") : "./") + "assets/img/egg/chicken.webp";
+      media.appendChild(img);
+    }
+    // Lock the page behind it. Where a scrollbar takes room (a classic one),
+    // keep its gutter, so the page does not shift sideways as it goes.
+    var root = document.documentElement;
+    root.classList.toggle("egg-gutter", window.innerWidth - root.clientWidth > 0);
+    root.classList.add("egg-open");
+    d.showModal();   // moves focus to the first control inside, the close button
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", addBrandMarks);
+  } else {
+    addBrandMarks();
+  }
+})();
+</script>
+<script>
+/*
+ * The light/dark switch. The site follows the device's scheme (Quarto's light
+ * and dark themes with respect-user-color-scheme, _quarto.yml); this lets a
+ * visitor keep the other one. It works Quarto's own switch,
+ * window.quartoToggleColorScheme (Quarto 1.9.38; re-check after an upgrade),
+ * and corrects what Quarto remembers: a choice that matches the device is
+ * forgotten, so from then on the site follows the device again. Quarto's own
+ * toggle is hidden (styles/quarto-overrides.scss); this one's look is in
+ * styles/components/scheme-toggle.scss.
+ * Two copies of one button: an icon beside search, and the last item of the
+ * opened menu on phones, where the navbar's row has no room for it.
+ * After it, the footer's year, the one other thing every page's frame keeps
+ * up to date here.
+ */
+(function () {
+  var KEY = "quarto-color-scheme";   // Quarto's: "alternate" is dark, "default" light
+  var device = window.matchMedia("(prefers-color-scheme: dark)");
+  var ICONS = {
+    // Shown in light: the switch to dark.
+    moon: '<path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z"/>',
+    // Shown in dark: the switch to light.
+    sun: '<circle cx="12" cy="12" r="3.9"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5 7 7M17 17l1.5 1.5M5.5 18.5 7 17M17 7l1.5-1.5"/>'
+  };
+  function isDark() { return document.body.classList.contains("quarto-dark"); }
+  function icon(name) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" ' +
+      'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONS[name] + "</g></svg>";
+  }
+
+  function flip() {
+    var toDark = !isDark();
+    try {
+      // Quarto flips from what it remembers, which can be stale; tell it
+      // what is showing, let it flip and save, then forget the choice if it
+      // is what the device would show anyway.
+      if (location.protocol !== "file:") localStorage.setItem(KEY, toDark ? "default" : "alternate");
+      window.quartoToggleColorScheme();
+      if (location.protocol !== "file:" && toDark === device.matches) localStorage.removeItem(KEY);
+    } catch (e) {
+      if (typeof window.quartoToggleColorScheme === "function") window.quartoToggleColorScheme();
+    }
+  }
+
+  // What the page declares to the browser follows what it shows
+  // (assets/html/scheme-head.html set it before the page was drawn).
+  function declare() {
+    var meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.content = isDark() ? "only dark" : "only light";
+    // theme-color, for the browser's own bars: the page ground of the scheme
+    // showing, read from the stylesheet (--bg) so it comes from the tokens.
+    // Quarto turns the other stylesheet on asynchronously, so it is read
+    // again on the next frames and when that stylesheet has loaded.
+    groundColour();
+    requestAnimationFrame(function () { requestAnimationFrame(groundColour); });
+  }
+  function groundColour() {
+    var theme = document.querySelector('meta[name="theme-color"]');
+    if (!theme) {
+      theme = document.createElement("meta");
+      theme.name = "theme-color";
+      document.head.appendChild(theme);
+    }
+    theme.content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  }
+  var sheets = document.querySelectorAll("link.quarto-color-alternate");
+  for (var i = 0; i < sheets.length; i++) sheets[i].addEventListener("load", groundColour);
+
+  var buttons = [];
+  function show() {
+    declare();
+    var dark = isDark(), label = dark ? "Light mode" : "Dark mode";
+    buttons.forEach(function (b) {
+      b.innerHTML = icon(dark ? "sun" : "moon") + (b.dataset.text ? '<span class="menu-text">' + label + "</span>" : "");
+      b.setAttribute("aria-label", label);
+      if (!b.dataset.text) b.title = label;
+    });
+  }
+
+  function add() {
+    declare();
+    new MutationObserver(declare).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    var tools = document.querySelector(".navbar .quarto-navbar-tools");
+    var menu = document.querySelector(".navbar .navbar-nav");
+    if (!tools || typeof window.quartoToggleColorScheme !== "function" || document.querySelector(".scheme-toggle")) return;
+    var bar = document.createElement("button");
+    bar.type = "button";
+    bar.className = "scheme-toggle";
+    tools.insertBefore(bar, tools.firstChild);
+    buttons.push(bar);
+    if (menu) {
+      var li = document.createElement("li");
+      li.className = "nav-item scheme-item";
+      var item = document.createElement("button");
+      item.type = "button";
+      item.className = "nav-link scheme-toggle";
+      item.dataset.text = "1";
+      li.appendChild(item);
+      menu.appendChild(li);
+      buttons.push(item);
+    }
+    buttons.forEach(function (b) { b.addEventListener("click", flip); });
+    show();
+    // Whatever changes the scheme (this switch, or the device while nothing
+    // is remembered), Quarto sets it on the body's class.
+    new MutationObserver(show).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", add);
+  } else {
+    add();
+  }
+})();
+
+/*
+ * The footer's year. The page is built with the last commit's
+ * (tools/write_updated.py), which is what a visitor without script sees; once
+ * the visitor's own year is later, that is shown instead, so the year keeps
+ * up in a year without a release. It never goes back before the built one.
+ * (Quarto puts this fragment before the footer, so it waits for the page.)
+ */
+(function () {
+  function update() {
+    var year = document.querySelector(".nav-footer .footer-year");
+    if (!year) return;
+    var now = new Date().getFullYear();
+    if (now > parseInt(year.textContent, 10)) year.textContent = String(now);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", update);
+  else update();
+})();
+</script>
+<script>
+/*
+ * Figure and table labels: wraps "FIG. N" and "TAB. N" in a span, so only the
+ * label carries terracotta (.fignum, styles/components/figures.scss).
+ */
+(function () {
+  /* Quarto emits "FIG.<nbsp>3 — caption" as one text node. Split off the label
+     so the number can carry terracotta without touching the article source.
+     Tables get the same treatment, since the numbering is part of the look. */
+  function markFigureNumbers() {
+    var caps = document.querySelectorAll(
+      "figcaption.quarto-float-caption, figure > figcaption, table > caption");
+    Array.prototype.forEach.call(caps, function (cap) {
+      if (cap.querySelector(".fignum")) return;
+      var node = null;
+      for (var i = 0; i < cap.childNodes.length; i++) {
+        if (cap.childNodes[i].nodeType === 3 && cap.childNodes[i].nodeValue.trim()) {
+          node = cap.childNodes[i];
+          break;
+        }
+      }
+      if (!node) return;
+      var m = node.nodeValue.match(/^(\s*)((?:FIG|TAB)\.[\s ]*\d+)(\s*[—:-]?\s*)/i);
+      if (!m) return;
+      var span = document.createElement("span");
+      span.className = "fignum";
+      span.textContent = m[2].replace(/[\s ]+/g, " ");
+      node.nodeValue = node.nodeValue.slice(m[0].length);
+      cap.insertBefore(document.createTextNode(" — "), node);
+      cap.insertBefore(span, cap.firstChild);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", markFigureNumbers);
+  } else {
+    markFigureNumbers();
+  }
+})();
+</script>
+<script>
+/*
+ * Marks the page while the lightbox shows an article's figure (body class
+ * lightbox-figure), so dark mode can give the figure its light plate there
+ * (styles/components/lightbox.scss) and leave any photograph opened in a
+ * lightbox as it is. Set on the click that opens it, which glightbox also
+ * answers; a keyboard Enter on the link is a click too.
+ */
+document.addEventListener("click", function (e) {
+  var link = e.target.closest && e.target.closest("a.lightbox");
+  if (link) document.body.classList.toggle("lightbox-figure", Boolean(link.closest(".quarto-float-fig")));
+}, true);
+</script>
+<script>
+/*
+ * Glossary notes: lets a note's bolded term open its hover card, not only the
+ * superscript beside it (.term-hover, styles/components/footnotes.scss).
+ */
+(function () {
+  /* Glossary notes are written as <strong>term</strong><sup-ref>. Only the
+     superscript is hoverable by default, which is a small target for a word
+     the reader is actually stuck on. Extend each note's trigger to cover the
+     term itself. Quarto builds its tippy instances after this script runs, so
+     this waits for load rather than DOMContentLoaded. */
+  /* The term must be immediately before the reference, with nothing but
+     whitespace between. previousElementSibling is not enough: it skips over
+     text nodes, so a run-in bold heading earlier in the same paragraph would
+     be claimed by a note at the end of the sentence: most of an article's
+     bold spans are not glossary terms. */
+  function adjacentStrong(ref) {
+    var n = ref.previousSibling;
+    while (n && n.nodeType === 3 && n.nodeValue.trim() === "") {
+      n = n.previousSibling;
+    }
+    return (n && n.nodeType === 1 && n.tagName === "STRONG") ? n : null;
+  }
+
+  function linkTermsToNotes() {
+    var refs = document.querySelectorAll('a[role="doc-noteref"]');
+    Array.prototype.forEach.call(refs, function (ref) {
+      var term = adjacentStrong(ref);
+      if (!term) return;
+      term.classList.add("term-hover");
+      if (!ref._tippy || typeof ref._tippy.setProps !== "function") return;
+      try {
+        ref._tippy.setProps({ triggerTarget: [term, ref] });
+      } catch (e) {
+        /* older tippy: the superscript stays the trigger, underline still hints */
+      }
+    });
+  }
+
+  if (document.readyState === "complete") {
+    linkTermsToNotes();
+  } else {
+    window.addEventListener("load", linkTermsToNotes);
+  }
+})();
+</script>
+<script>
+/*
+ * The bars' titles centred on their ink (styles/components/callouts.scss).
+ * A collapsible box's bar and the legend centre their items on one line; the
+ * title's ink is not centred in its own box, by an amount that depends on its
+ * letters: the small caps sit low in the line, and a "?" or a quote at the top
+ * of the first line, or anything below the baseline on the last, moves the
+ * ink. Each title is measured here, its first and last lines' letters in the
+ * faces they are drawn in, and moved by half the difference between the room above its ink
+ * and the room below (--ink-shift), as the bar and the text will be drawn:
+ * a bar's edges and a line's baseline snap to whole pixels, so the shift that
+ * balances them is chosen among those a pixel or two either side. Measured again when the fonts arrive, at load, and whenever a bar
+ * changes width or the page changes height.
+ */
+(function () {
+  var SEL = "div.callout .callout-title-container, .callout-legend__text";
+  var ctx = document.createElement("canvas").getContext("2d");
+
+  /* The face a run of letters is drawn in, as the canvas names it, and its
+     case. */
+  function face(e) {
+    var s = getComputedStyle(e);
+    return {
+      font: s.fontStyle + " " + s.fontWeight + " " + s.fontSize + " " + s.fontFamily,
+      t: function (x) { return s.textTransform === "lowercase" ? x.toLowerCase() : s.textTransform === "uppercase" ? x.toUpperCase() : x; }
+    };
+  }
+  function metrics(f, text) { ctx.font = f.font; return ctx.measureText(f.t(text)); }
+
+  /* The first line's letters and the last line's, read from where each
+     character falls, run by run in each run's own face (the legend's x̄ has
+     its own), with each line's baseline from where its letters are laid out
+     (Chrome rounds the half-leading, so it is read, not worked out); the
+     screen-reader-only label is not drawn. */
+  function lines(el) {
+    var rows = {}, keys = [], faces = new Map();
+    var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        return n.parentElement.closest(".screen-reader-only") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var range = document.createRange(), n;
+    while ((n = walk.nextNode())) {
+      var p = n.parentElement;
+      if (!faces.has(p)) { var f = face(p); f.ascent = metrics(f, "x").fontBoundingBoxAscent; faces.set(p, f); }
+      var fc = faces.get(p);
+      for (var i = 0; i < n.data.length; i++) {
+        if (/\s/.test(n.data[i])) continue;
+        range.setStart(n, i); range.setEnd(n, i + 1);
+        var r = range.getClientRects()[0];
+        if (!r) continue;
+        var base = r.top + fc.ascent, k = Math.round(base);
+        if (!(k in rows)) { rows[k] = { runs: [], base: base }; keys.push(k); }
+        var runs = rows[k].runs, last = runs[runs.length - 1];
+        if (last && last.face === fc) last.text += n.data[i];
+        else runs.push({ face: fc, text: n.data[i] });
+        if (p === el) rows[k].base = base;   // the line's own face sets its baseline
+      }
+    }
+    keys.sort(function (a, b) { return a - b; });
+    return keys.length ? [rows[keys[0]], rows[keys[keys.length - 1]]] : null;
+  }
+
+  /* How far a line's ink reaches above its baseline, and below: each run
+     of letters measured in its own face. */
+  function ink(row) {
+    var a = 0, d = 0;
+    row.runs.forEach(function (run) {
+      var m = metrics(run.face, run.text);
+      a = Math.max(a, m.actualBoundingBoxAscent); d = Math.max(d, m.actualBoundingBoxDescent);
+    });
+    return { a: a, d: d };
+  }
+
+  function centre(el) {
+    var l = lines(el);
+    if (!l) return;
+    var first = ink(l[0]), last = ink(l[1]);
+    // Where the bar's painted edges and the lines' baselines land (both snap
+    // to whole pixels), and the rows the ink fills about them (whole device
+    // pixels, outward; a row the ink covers by less than a quarter, as a
+    // round letter's overshoot below the line does, is not seen). The shift
+    // that balances the room above the ink and below it is tried, and the
+    // pixels on either side of it, as they will be drawn.
+    var dpr = window.devicePixelRatio || 1, y = window.scrollY, seen = .25;
+    var bar = (el.closest(".callout-header, .callout-legend") || el).getBoundingClientRect();
+    var barTop = Math.round(bar.top + y), barBottom = Math.round(bar.bottom + y);
+    var up = function (v) { return Math.floor(v * dpr + seen) / dpr; }, down = function (v) { return Math.ceil(v * dpr - seen) / dpr; };
+    var shift = parseFloat(el.style.getPropertyValue("--ink-shift")) || 0;
+    var b1 = l[0].base - shift + y;   // the first line's baseline, unmoved
+    var b2 = l[1].base - shift + y;   // the last line's
+    var gaps = function (sft) {
+      return [up(Math.round(b1 + sft) - first.a) - barTop,
+              barBottom - down(Math.round(b2 + sft) + last.d)];
+    };
+    var g0 = gaps(0), ideal = (g0[1] - g0[0]) / 2, best = null;
+    for (var k = -4; k <= 4; k++) {
+      var sft = Math.round((ideal + k / dpr) * dpr) / dpr, g = gaps(sft), d = Math.abs(g[0] - g[1]);
+      if (!best || d < best.d - 1e-6 || (Math.abs(d - best.d) < 1e-6 && Math.abs(sft - ideal) < Math.abs(best.s - ideal))) best = { s: sft, d: d };
+    }
+    el.style.setProperty("--ink-shift", best.s + "px");
+  }
+
+  function all() { document.querySelectorAll(SEL).forEach(centre); }
+
+  function start() {
+    if (!document.querySelector(SEL)) return;
+    all();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
+    window.addEventListener("load", all);
+    if ("ResizeObserver" in window) {
+      // Again whenever a bar changes width (its lines wrap anew), or the page
+      // changes height above it (where the bar lands decides how it snaps).
+      var sizes = new WeakMap();
+      var ro = new ResizeObserver(function (entries) {
+        var again = false;
+        entries.forEach(function (e) {
+          var k = e.target === document.body ? Math.round(e.contentRect.height * 4) : Math.round(e.contentRect.width);
+          if (sizes.get(e.target) !== k) { sizes.set(e.target, k); again = true; }
+        });
+        if (again) all();
+      });
+      ro.observe(document.body);
+      document.querySelectorAll(SEL).forEach(function (el) { ro.observe(el); });
+    }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
+</script>
+<script>
+/*
+ * The contents on a phone. Below 768px Quarto hides the margin column, and the
+ * article's contents (#TOC) with it. On a page that has contents, a pill at
+ * the bottom right opens them as a sheet from the foot of the screen
+ * (styles/components/contents-sheet.scss). The pill shows once the reader is
+ * past the title block.
+ *
+ * The pill's label is the contents' own title, and the entries are the margin
+ * contents' own links, copied each time the sheet opens, with the current
+ * section marked as Quarto marks it there (.active). Choosing an entry closes
+ * the sheet and goes to its section; Esc, the close button or the dimmed page
+ * close it and give focus back to the pill.
+ */
+(function () {
+  var toc = document.getElementById("TOC");
+  var list = toc && toc.querySelector("ul");
+  var heading = toc && toc.querySelector("#toc-title, .toc-title, h2");
+  if (!list || !heading || typeof HTMLDialogElement !== "function") return;
+  var title = heading.textContent.trim();
+
+  var LIST =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M9 6.5h11M9 12h11M9 17.5h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' +
+    '<circle cx="4.5" cy="6.5" r="1.3" fill="currentColor"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor"/>' +
+    '<circle cx="4.5" cy="17.5" r="1.3" fill="currentColor"/></svg>';
+  var CLOSE =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+  var pill = document.createElement("button");
+  pill.type = "button";
+  pill.className = "contents-pill";
+  pill.setAttribute("aria-haspopup", "dialog");
+  pill.innerHTML = LIST + "<span></span>";
+  pill.lastChild.textContent = title;
+
+  var sheet = document.createElement("dialog");
+  sheet.className = "contents-sheet";
+  sheet.setAttribute("aria-labelledby", "contents-sheet-title");
+  sheet.innerHTML =
+    '<div class="contents-sheet__inner">' +
+    '<div class="contents-sheet__head">' +
+    '<div class="contents-sheet__title" id="contents-sheet-title"></div>' +
+    '<button type="button" class="contents-sheet__close" aria-label="Close">' + CLOSE + "</button>" +
+    "</div>" +
+    '<div class="contents-sheet__list"></div>' +
+    "</div>";
+  sheet.querySelector(".contents-sheet__title").textContent = title;
+  var body = sheet.querySelector(".contents-sheet__list");
+
+  // The margin contents' links, as they stand: no ids (they would repeat),
+  // none of Quarto's hooks (its scrollspy and collapse act on #TOC alone).
+  function fill() {
+    var copy = list.cloneNode(true);
+    copy.removeAttribute("class");
+    Array.prototype.forEach.call(copy.querySelectorAll("[id]"), function (el) { el.removeAttribute("id"); });
+    Array.prototype.forEach.call(copy.querySelectorAll("ul"), function (el) { el.removeAttribute("class"); });
+    var from = list.querySelectorAll("a"), to = copy.querySelectorAll("a");
+    for (var i = 0; i < to.length; i++) {
+      to[i].removeAttribute("data-scroll-target");
+      to[i].className = "";
+      if (from[i] && from[i].classList.contains("active")) {
+        to[i].className = "active";
+        to[i].setAttribute("aria-current", "location");
+      }
+    }
+    body.replaceChildren(copy);
+  }
+
+  var jumping = null;
+  pill.addEventListener("click", function () {
+    fill();
+    sheet.showModal();
+    var current = body.querySelector("a.active");
+    if (current) current.scrollIntoView({ block: "nearest" });
+  });
+  sheet.querySelector(".contents-sheet__close").addEventListener("click", function () { sheet.close(); });
+  // A click on the dimmed page lands on the dialog itself, outside its box.
+  sheet.addEventListener("click", function (event) { if (event.target === sheet) sheet.close(); });
+  // Quarto writes the contents' links out in full, with the folder's address
+  // (…/article/#section), so a link is this page's own when the paths match
+  // once a trailing index.html is set aside.
+  var page = function (path) { return path.replace(/index\.html$/, ""); };
+  body.addEventListener("click", function (event) {
+    var link = event.target.closest("a");
+    if (!link || !link.hash || page(link.pathname) !== page(location.pathname)) return;
+    event.preventDefault();
+    jumping = link.hash;
+    sheet.close();
+  });
+  // Closed: after an entry, go to its section and put focus on its heading,
+  // where reading picks up (in this order, since going to a fragment moves
+  // focus to the page itself); otherwise focus goes back to the pill.
+  sheet.addEventListener("close", function () {
+    var hash = jumping;
+    jumping = null;
+    var target = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (!target) { pill.focus(); return; }
+    if (location.hash === hash) target.scrollIntoView();
+    else location.hash = hash;
+    var h = target.matches("h1, h2, h3, h4") ? target : target.querySelector("h1, h2, h3, h4");
+    if (h) {
+      if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1");
+      h.focus({ preventScroll: true });
+    }
+  });
+  // Widened past the phone tier, the margin contents are back: close.
+  var wide = window.matchMedia("(min-width: 768px)");
+  var onWide = function (event) { if (event.matches && sheet.open) sheet.close(); };
+  if (wide.addEventListener) wide.addEventListener("change", onWide);
+
+  // At the top of the article the pill would sit over its opening lines, so
+  // it waits until the title block, down to the author and date row, has
+  // gone off the top of the screen, and goes again when that row comes back.
+  // Hidden, it is out of the tab order too.
+  var block = document.querySelector("#title-block-header .quarto-title-meta") || document.getElementById("title-block-header");
+  if (block && typeof IntersectionObserver === "function") {
+    pill.classList.add("contents-pill--away");
+    new IntersectionObserver(function (entries) {
+      var seen = entries[entries.length - 1];
+      pill.classList.toggle("contents-pill--away", seen.boundingClientRect.bottom > 0);
+    }).observe(block);
+  }
+
+  document.body.appendChild(pill);
+  document.body.appendChild(sheet);
+  document.body.classList.add("has-contents-pill");
+})();
+</script>
+<script>
+/*
+ * Table edges: a wide table on a narrow screen scrolls inside its own frame
+ * (styles/components/article-tables.scss). This marks the frame while there
+ * is more table to reach at its start or its end, so the frame shows a faint
+ * shadow on that side, and gives the shadow the body rows' place, so it never
+ * lies under the headings. A table that fits gets no shadow. Without this
+ * script the tables still scroll, only unshadowed.
+ */
+(function () {
+  function edges(box) {
+    var table = box.querySelector("table"), body = table && table.tBodies[0];
+    if (body) {
+      var frame = box.getBoundingClientRect(), rows = body.getBoundingClientRect();
+      box.style.setProperty("--table-body-top", (rows.top - frame.top) + "px");
+      box.style.setProperty("--table-body-height", rows.height + "px");
+    }
+    var reach = box.scrollWidth - box.clientWidth;
+    box.classList.toggle("table-more-start", reach > 1 && box.scrollLeft > 1);
+    box.classList.toggle("table-more-end", reach > 1 && box.scrollLeft < reach - 1);
+  }
+
+  function init() {
+    var boxes = document.querySelectorAll("figure.quarto-float-tbl > div[aria-describedby]");
+    Array.prototype.forEach.call(boxes, function (box) {
+      edges(box);
+      box.addEventListener("scroll", function () { edges(box); }, { passive: true });
+      // A width change (a turned phone, the fonts arriving) moves the reach:
+      // the frame's own, or the table's inside it.
+      if (typeof ResizeObserver === "function") {
+        var watch = new ResizeObserver(function () { edges(box); });
+        watch.observe(box);
+        if (box.querySelector("table")) watch.observe(box.querySelector("table"));
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/yifanmillerliao\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© <span class="footer-year">2026</span> Miller Liao</p>
+</div>   
+    <div class="nav-footer-center">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item">
+    <a class="nav-link" href="/index.html">
+<p>Home</p>
+</a>
+  </li>  
+    <li class="nav-item">
+    <a class="nav-link" href="/projects.html">
+<p>Projects</p>
+</a>
+  </li>  
+    <li class="nav-item">
+    <a class="nav-link" href="/photography.html">
+<p>Photography</p>
+</a>
+  </li>  
+    <li class="nav-item">
+    <a class="nav-link" href="/about.html">
+<p>About Me</p>
+</a>
+  </li>  
+</ul>
+    </div>
+    <div class="nav-footer-right">
+<p>Updated 2026-12-20</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
