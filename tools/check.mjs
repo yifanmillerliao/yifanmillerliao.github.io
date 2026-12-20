@@ -7,7 +7,8 @@
 //     baseline's;
 //   - reports any sideways overflow, with what sticks out;
 //   - measures every line of text against the ground under its letters, using
-//     the text's computed colour, and reports anything under 4.5:1.
+//     the text's computed colour, and reports anything under 4.5:1 (not text
+//     inside aria-hidden, which is decoration and never read);
 // The home page is captured once more with the easter egg open.
 //
 // The two schemes are two baselines in one folder: light captures are named
@@ -20,7 +21,8 @@
 // figures: stylesheet lines, breakpoints, !important, colour literals outside
 // the tokens file, and script lines. It also fails when a page uses a Chinese
 // character that the Chinese face's subset lacks (cjkCoverage), or the About
-// page's secret section one that its pixel face lacks (pixelCoverage).
+// page's secret section one that its pixel face lacks (pixelCoverage), or a
+// project has no topic (projectTopics).
 //
 // The About page is captured as a visitor first finds it, its secret section
 // locked, and again unlocked (VARIANTS); the section's game and the navbar's
@@ -421,7 +423,9 @@ function collect(rootSel, selectorParts, watch = []) {
     const tw = d.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
     while ((n = tw.nextNode())) {
       if (!n.nodeValue.trim()) continue;
-      const el = n.parentElement; if (!el || hidden(el) || el.closest('mjx-container, svg')) continue;
+      // Text inside aria-hidden is decoration, never read (the home page's peek
+      // card, greyed under its veil): no contrast is asked of it.
+      const el = n.parentElement; if (!el || hidden(el) || el.closest('mjx-container, svg, [aria-hidden="true"]')) continue;
       const s = getComputedStyle(el), fill = s.webkitTextFillColor && s.webkitTextFillColor !== s.color ? s.webkitTextFillColor : s.color;
       const fg = rgba(fill); fg[3] *= opacity(el); const cb = clipBox(el);
       const rg = d.createRange(); rg.selectNodeContents(n);
@@ -691,8 +695,15 @@ const STATES = [
   { page: 'index', name: 'search', sel: '#quarto-search .aa-DetachedSearchButton', states: ['base', 'hover', 'focus'], graphics: [ICON('.aa-DetachedSearchButtonIcon')] },   // drawn by a mask on the icon's box (quarto-overrides.scss)
   { page: 'index', name: 'menu-button', sel: '.navbar-toggler', states: ['base', 'focus'], graphics: [ICON('.navbar-toggler-icon')] },
   { page: 'index', name: 'switch', sel: '.quarto-navbar-tools .scheme-toggle', states: ['base', 'hover', 'focus'], graphics: [ICON('svg')] },
-  { page: 'index', name: 'button', sel: '.cta:not(.cta--quiet)', states: ['base', 'hover', 'focus'] },
-  { page: 'index', name: 'button-quiet', sel: '.cta--quiet', states: ['base', 'hover', 'focus'], graphics: [['outline', null, 'border-color: transparent', ['base']]] },
+  // The hero's three doors, each under the pointer and focused (the ring
+  // inset); the peek's pill and the photo strip's, likewise; the peek's ring
+  // is drawn on its pill (`ring`). The footer's row of pages.
+  { page: 'index', name: 'door-1', sel: '.door--1', states: ['hover', 'focus'] },
+  { page: 'index', name: 'door-2', sel: '.door--2', states: ['hover', 'focus'] },
+  { page: 'index', name: 'door-3', sel: '.door--3', states: ['hover', 'focus'] },
+  { page: 'index', name: 'peek', sel: '.home-peek', states: ['hover', 'focus'], ring: '.home-peek__pill' },
+  { page: 'index', name: 'photos-pill', sel: '.photo-strip__more .home-pill', states: ['hover', 'focus'] },
+  { page: 'index', name: 'footer-link', sel: '.nav-footer-center .nav-link:not([aria-current])', states: ['hover', 'focus'] },
   // In the opened menu below the navbar's breakpoint.
   { page: 'index', name: 'nav-link', sel: '.navbar .nav-link:not(.active)', states: ['hover', 'focus'], menu: true },
   { page: 'index', name: 'nav-current', sel: '.navbar .nav-link.active', states: ['base'], menu: true, graphics: [['current rule', null, 'box-shadow: none']] },
@@ -713,6 +724,7 @@ const STATES = [
   // The secret section's navbar dot (in the bar, and in the phone menu), and
   // its game.
   { page: 'about', name: 'nav-dot', sel: '#quarto-header .nav-link[href$="about.html"]', states: ['base'], menu: true, unlock: 'unseen', graphics: [['dot', null, '--secret-dot: 0']] },
+  { page: 'about', name: 'menu-dot', sel: '.navbar-toggler', states: ['base'], unlock: 'unseen', graphics: [['dot', '.navbar-toggler-icon', '--secret-dot: 0']] },
   { page: 'about', name: 'game', sel: '.secret .tot', states: ['question', 'reveal', 'result'], unlock: 'seen', tall: true },
 ];
 // Pages in another state, captured whole like a page, at every width in each
@@ -849,6 +861,22 @@ function cjkCoverage(pages) {
   const pageCount = new Set([...used.values()].flatMap((s) => [...s])).size;
   if (lacking.length) return { ok: false, desc: `not in the Chinese face's subset: ${lacking.map(([ch, on]) => `${ch} (${[...on].join(', ')})`).join(', ')}; run tools/cjk_subset.py, then render` };
   return { ok: true, desc: used.size ? `${used.size} on ${pageCount} page${pageCount === 1 ? '' : 's'} (${[...used.keys()].join('')}), all in the Chinese face's subset` : 'none on the site' };
+}
+
+// Topics: every project the site builds has its topic in project-topics.tsv,
+// one line per project folder, and every card on the Projects page carries
+// one (tools/listings.py writes them in after the render).
+function projectTopics() {
+  const file = path.join(ROOT, 'project-topics.tsv');
+  const listed = new Map(fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\n').filter((l) => l.trim() && !l.startsWith('#')).map((l) => l.split('\t').map((x) => x.trim())) : []);
+  const dir = path.join(SITE, 'projects');
+  const built = fs.existsSync(dir) ? fs.readdirSync(dir).filter((d) => fs.existsSync(path.join(dir, d, 'index.html'))) : [];
+  const none = built.filter((slug) => !listed.get(slug));
+  const page = path.join(SITE, 'projects.html');
+  const cards = fs.existsSync(page) ? [...fs.readFileSync(page, 'utf8').matchAll(/<div class="g-col-1[^"]*" data-index="\d+"[^>]*>/g)].map((m) => m[0]) : [];
+  const bare = cards.filter((c) => !/data-topic="[^"]+"/.test(c)).length;
+  if (none.length || bare) return { ok: false, desc: `${none.length ? `no topic in project-topics.tsv for ${none.join(', ')}` : ''}${none.length && bare ? '; ' : ''}${bare ? `${bare} card${bare === 1 ? '' : 's'} on the Projects page without one` : ''}` };
+  return { ok: true, desc: `${built.length} projects, each with its topic (${[...new Set(built.map((sl) => listed.get(sl)))].join(', ')})` };
 }
 
 // The secret section's pixel face: every character in its words (the
@@ -1046,7 +1074,7 @@ async function runUnit(t, u) {
         const res = await capture(key, w, vh, { ...info, height: vh, overflow: 0, offenders: [] }, regionOf(at), scheme);
         out.results.push(res);
         if (grown) await metrics(w, vh);
-        await measureGraphics(`${page} ${st.name} ${state} @${w}`, scheme, [...(st.graphics || []).filter((g) => !g[3] || g[3].includes(state)), ...(state === 'focus' ? [RING] : [])], res);
+        await measureGraphics(`${page} ${st.name} ${state} @${w}`, scheme, [...(st.graphics || []).filter((g) => !g[3] || g[3].includes(state)), ...(state === 'focus' ? [st.ring ? [RING[0], st.ring, RING[2]] : RING] : [])], res);
         if (forced) await t.s('CSS.forcePseudoState', { nodeId: forced, forcedPseudoClasses: [] });
       }
     }
@@ -1631,6 +1659,8 @@ async function main() {
   say(`  Chinese characters: ${cjk.ok ? '' : '!! '}${cjk.desc}`);
   const pixel = pixelCoverage();
   say(`  pixel face: ${pixel.ok ? '' : '!! '}${pixel.desc}`);
+  const topics = projectTopics();
+  say(`  project topics: ${topics.ok ? '' : '!! '}${topics.desc}`);
 
   // What failed, apart from differences from the baseline (which saving one
   // approves): a run with none of these can become the baseline as it is.
@@ -1644,6 +1674,7 @@ async function main() {
   if (!themeLists().ok) failures.push('theme lists');
   if (!cjk.ok) failures.push('Chinese characters');
   if (!pixel.ok) failures.push('pixel face');
+  if (!topics.ok) failures.push('project topics');
   if (switchTest.length) failures.push('the light/dark switch');
   if (pillTest.length) failures.push('the Contents button');
   if (surfaces.length) failures.push('browser surfaces');
