@@ -764,17 +764,20 @@ const VARIANTS = [
   { page: 'about', name: 'unlocked', unlock: 'seen' },
 ];
 // The About page's secret section: the storage a visitor's browser would hold
-// (eggs-found; secret-seen; no game played), and the wait for its words.
+// (eggs-found; secret-seen; no game played, Miller's two drawn picks fixed
+// here, A on the third question and B on the sixth, so every run captures the
+// same game), and the wait for its words.
 // 'lamp': the home page's king found instead, and the section seen, so the
 // crane's lamp is lit and no dot shows.
-const UNLOCK = (mode) => `(() => { localStorage.removeItem('this-or-that');
+const UNLOCK = (mode) => `(() => { localStorage.removeItem('this-or-that'); localStorage.setItem('this-or-that-v2', '{"answers":[],"draws":{"2":"A","5":"B"}}');
   ${mode ? `localStorage.setItem('eggs-found', '${mode === 'lamp' ? '["construction"]' : '["marks"]'}'); ${mode === 'unseen' ? "localStorage.removeItem('secret-seen');" : "localStorage.setItem('secret-seen', '1');"}` : "localStorage.removeItem('eggs-found'); localStorage.removeItem('secret-seen');"} })()`;
 const SECRET_READY = `(async () => { for (let i = 0; i < 200 && !document.querySelector('.secret .tot__panel'); i++) await new Promise((r) => setTimeout(r, 25));
   return Boolean(document.querySelector('.secret .tot__panel')); })()`;
 // The game played: the pick that is revealed, then the rest, to the result.
-// These picks agree with Miller's on three of five, so the result shows its
-// middle band and two questions picked differently.
-const PICKS = ['A', 'A', 'B', 'A', 'A'];
+// These picks agree with Miller's on two of six, so the result shows its
+// middle band and four questions picked differently, the third (words and a
+// note) and the sixth (a picture) among them.
+const PICKS = ['A', 'A', 'B', 'A', 'A', 'A'];
 const PLAY = (from, to) => `(async () => { const wait = () => new Promise((r) => setTimeout(r, 30)), picks = ${JSON.stringify(PICKS)};
   for (let k = ${from}; k < ${to}; k++) {
     const n = document.querySelector('.tot__button--next'); if (n) { n.click(); await wait(); }
