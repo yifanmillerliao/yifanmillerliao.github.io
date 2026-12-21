@@ -12,10 +12,15 @@
  * section has been at least half in view, or has filled half the screen, it
  * counts as seen and the navbar's dot goes for good.
  *
- * The game, This or That?, reads its questions, Miller's picks, the score
- * bands, the handle and its note, and its own labels from the fragment's
- * markup, shows the handle as written, as plain text and never a link, and keeps
- * the visitor's answers in localStorage ("this-or-that"). Nothing is sent
+ * The game, This or That?, reads its questions (a question's words, or a
+ * picture in their place, and a line under it if it has one), Miller's picks,
+ * the score bands, the handle and its note, and its own labels from the
+ * fragment's markup, shows the handle as written, as plain text and never a
+ * link, and keeps the visitor's answers in localStorage ("this-or-that-v2").
+ * Where Miller's pick is "random" it is drawn once a game, A or B with equal
+ * chance, and kept with the answers, so a reload shows the same picks; "Play
+ * again" draws again. A game saved under the old key ("this-or-that", five
+ * questions) is dropped, and that visitor starts afresh. Nothing is sent
  * anywhere.
  */
 (function () {
@@ -75,23 +80,38 @@
   function play(game) {
     var label = game.dataset;
     var qs = [].map.call(game.querySelectorAll(".tot__data > li"), function (li) {
-      return { q: text(li, "[data-q]"), A: text(li, "[data-a]"), B: text(li, "[data-b]"), pick: li.getAttribute("data-pick") };
+      var img = li.querySelector("img[data-img]");
+      return { q: text(li, "[data-q]"), A: text(li, "[data-a]"), B: text(li, "[data-b]"), note: text(li, "[data-note]"),
+               img: img ? { src: img.getAttribute("src"), alt: img.getAttribute("alt") || "", width: img.getAttribute("width"), height: img.getAttribute("height") } : null,
+               pick: li.getAttribute("data-pick"), random: li.getAttribute("data-pick") === "random" };
     });
     var bands = [].map.call(game.querySelectorAll(".tot__bands > li"), function (li) {
       return { from: +li.getAttribute("data-from"), to: +li.getAttribute("data-to"), title: text(li, "[data-title]"), line: text(li, "[data-line]") };
     });
     var invite = text(game, "[data-invite]"), handle = text(game, "[data-handle]"), handleNote = text(game, "[data-handle-note]");
     var board = game.querySelector(".tot__board"), live = game.querySelector(".tot__live");
-    var KEY = "this-or-that", answers = load();
+    var KEY = "this-or-that-v2", OLD = "this-or-that", answers = [], draws = {};
+    load();
 
     function text(el, sel) { var e = el.querySelector(sel); return e ? e.textContent.trim() : ""; }
-    function load() {
-      try {
-        var v = JSON.parse(localStorage.getItem(KEY) || "{}").answers;
-        return Array.isArray(v) ? v.filter(function (x) { return x === "A" || x === "B"; }).slice(0, qs.length) : [];
-      } catch (e) { return []; }
+    function ab(x) { return x === "A" || x === "B"; }
+    function draw() { return Math.random() < 0.5 ? "A" : "B"; }
+    // Miller's pick for each "random" question, drawn anew.
+    function drawAll() {
+      draws = {};
+      qs.forEach(function (item, i) { if (item.random) draws[i] = draw(); });
     }
-    function save() { try { localStorage.setItem(KEY, JSON.stringify({ answers: answers })); } catch (e) {} }
+    function load() {
+      var v = {};
+      try { localStorage.removeItem(OLD); v = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) {}
+      answers = Array.isArray(v.answers) ? v.answers.filter(ab).slice(0, qs.length) : [];
+      var saved = v.draws || {}, whole = true;
+      drawAll();
+      qs.forEach(function (item, i) { if (item.random) { if (ab(saved[i])) draws[i] = saved[i]; else whole = false; } });
+      if (!whole) { answers = []; save(); }   // draws lost or never made: a new game, kept from now
+    }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify({ answers: answers, draws: draws })); } catch (e) {} }
+    function pickOf(i) { return qs[i].random ? draws[i] : qs[i].pick; }
     function el(tag, cls, words) {
       var e = document.createElement(tag);
       if (cls) e.className = cls;
@@ -101,7 +121,9 @@
     function say(words) { live.textContent = ""; setTimeout(function () { live.textContent = words; }, 30); }
     function progress(k, panel) {
       var row = el("div", "tot__progress");
-      row.appendChild(el("p", "tot__count", k + " / " + qs.length));
+      var count = el("p", "tot__count", k + " / " + qs.length);
+      count.id = "tot-count";
+      row.appendChild(count);
       var sq = el("span", "tot__squares");
       sq.setAttribute("aria-hidden", "true");
       for (var i = 0; i < qs.length; i++) sq.appendChild(el("i", i < k ? "is-on" : null));
@@ -115,15 +137,35 @@
       return p;
     }
 
+    function picture(img, cls) {
+      var e = el("img", cls);
+      e.src = img.src; e.alt = img.alt;
+      if (img.width) e.width = +img.width;
+      if (img.height) e.height = +img.height;
+      e.decoding = "async";
+      return e;
+    }
+
     function question(k, focus) {
       var item = qs[k], p = panel();
       progress(k + 1, p);
-      var q = el("p", "tot__question", item.q);
-      q.id = "tot-q";
-      p.appendChild(q);
+      // The question's words, or its picture in their place; a picture without
+      // words, the options are named by the count line instead.
+      if (item.img) p.appendChild(picture(item.img, "tot__image"));
+      else {
+        var q = el("p", "tot__question", item.q);
+        q.id = "tot-q";
+        p.appendChild(q);
+      }
+      if (item.note) {
+        var note = el("p", "tot__note", item.note);
+        note.id = "tot-note";
+        p.appendChild(note);
+      }
       var opts = el("div", "tot__options");
       opts.setAttribute("role", "group");
-      opts.setAttribute("aria-labelledby", "tot-q");
+      opts.setAttribute("aria-labelledby", item.img ? "tot-count" : "tot-q");
+      if (item.note) opts.setAttribute("aria-describedby", "tot-note");
       var buttons = ["A", "B"].map(function (o) {
         var b = el("button", "tot__option");
         b.type = "button";
@@ -154,11 +196,11 @@
     }
 
     function reveal(k, buttons, after, focus) {
-      var item = qs[k], you = answers[k], same = you === item.pick;
+      var item = qs[k], you = answers[k], miller = pickOf(k), same = you === miller;
       buttons.forEach(function (b) {
         var o = b.getAttribute("data-opt"), tags = b.querySelector(".tot__tags");
         b.disabled = true;
-        if (o === item.pick) { b.classList.add("is-miller"); tags.appendChild(el("span", "tot__tag tot__tag--miller", label.miller)); }
+        if (o === miller) { b.classList.add("is-miller"); tags.appendChild(el("span", "tot__tag tot__tag--miller", label.miller)); }
         if (o === you) { b.classList.add("is-you"); tags.appendChild(el("span", "tot__tag tot__tag--you", label.you)); }
       });
       var verdict = el("p", "tot__verdict " + (same ? "is-same" : "is-different"), same ? label.same : label.different);
@@ -174,13 +216,13 @@
       after.hidden = false;
       if (focus) {
         next.focus();
-        say(label.you + ": " + item[you] + " " + label.miller + ": " + item[item.pick] + " " + verdict.textContent);
+        say(label.you + ": " + item[you] + " " + label.miller + ": " + item[miller] + " " + verdict.textContent);
       }
     }
 
     function result(focus) {
       var p = panel("tot__panel--result"), score = 0;
-      qs.forEach(function (item, i) { if (answers[i] === item.pick) score++; });
+      qs.forEach(function (item, i) { if (answers[i] === pickOf(i)) score++; });
       var b = bands.filter(function (x) { return score >= x.from && score <= x.to; })[0] || { title: "", line: "" };
       progress(qs.length, p);
       var row = el("div", "tot__score-row");
@@ -191,10 +233,11 @@
       p.appendChild(row);
       p.appendChild(el("p", "tot__band-line", b.line));
       qs.forEach(function (item, i) {
-        if (answers[i] === item.pick) return;
-        p.appendChild(el("p", "tot__diff-q", item.q));
+        if (answers[i] === pickOf(i)) return;
+        // the question's words, or its picture, small, where they would be
+        p.appendChild(item.img ? picture(item.img, "tot__diff-img") : el("p", "tot__diff-q", item.q));
         var d = el("div", "tot__diff");
-        [["you", answers[i]], ["miller", item.pick]].forEach(function (w) {
+        [["you", answers[i]], ["miller", pickOf(i)]].forEach(function (w) {
           var c = el("div", "tot__pick tot__pick--" + w[0]);
           c.appendChild(el("span", "tot__pick-label", label[w[0]]));
           c.appendChild(el("p", null, item[w[1]]));
@@ -213,7 +256,7 @@
       end.appendChild(insLine);
       var again = el("button", "tot__button tot__button--ghost", label.again);
       again.type = "button";
-      again.addEventListener("click", function () { answers = []; save(); question(0, true); });
+      again.addEventListener("click", function () { answers = []; drawAll(); save(); question(0, true); });
       end.appendChild(again);
       p.appendChild(end);
       if (focus) {
