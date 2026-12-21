@@ -360,6 +360,11 @@ $build-px:          3px;
 $build-wide-from:   720px;   // the scene's wide layout from this width (the script's WIDE_MIN: 240 art pixels)
 $build-words-over:  960px;   // from a scene this wide its words sit over its top left (Miller's, 2026-12-19)
 $build-words-width: 470px;   // their width there (Miller's)
+// The secret section's game, its picture question (secret-section.scss):
+// never wider than its own pixels, and at most these (Miller's, 2026-12-20).
+$tot-image-phone: 240px;     // below 600
+$tot-image:       280px;     // from 600
+$tot-image-diff:  96px;      // in the result's list of disagreements
 
 // ── Breakpoints ──────────────────────────────────────────────
 // Widths where the layout changes, used through the mixins at the end of

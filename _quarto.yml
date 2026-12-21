@@ -67,8 +67,10 @@ project:
     # need no line: Quarto copies a stylesheet's images beside it.)
     - "assets/fonts/**"
     # The About page's secret section: its words and its script, fetched and
-    # run only on that page (its band's images are the stylesheet's).
+    # run only on that page (its band's images are the stylesheet's), and the
+    # game's picture, named only in those words.
     - "assets/secret/**"
+    - "assets/img/secret/cat-meme.webp"
 
 website:
   title: "Miller Liao"
