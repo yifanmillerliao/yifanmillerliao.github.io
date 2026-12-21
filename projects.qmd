@@ -1,5 +1,12 @@
 ---
 pagetitle: "Projects"
+# The page's description for search and sharing only (description-meta and
+# the share cards' keys): never shown on the page.
+description-meta: &description "A selection of projects in statistical modeling, data analysis, visualization, and research."
+open-graph:
+  description: *description
+twitter-card:
+  description: *description
 page-layout: full
 toc: false
 format:

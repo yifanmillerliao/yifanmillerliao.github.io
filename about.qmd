@@ -1,5 +1,12 @@
 ---
 title: "About Me"
+# The page's description for search and sharing only (description-meta and
+# the share cards' keys): never shown on the page.
+description-meta: &description "My name is Yifan Liao (廖一帆). I grew up in Shenzhen, moved to Chicago in 2023, and study Statistics and Physics at the University of Chicago."
+open-graph:
+  description: *description
+twitter-card:
+  description: *description
 toc: false
 # The secret section's mount, after the page's content (assets/html/secret-mount.html).
 include-after-body:

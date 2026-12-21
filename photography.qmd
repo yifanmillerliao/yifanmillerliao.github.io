@@ -1,6 +1,13 @@
 ---
 title: "Photography"
 pagetitle: "Photography"
+# The page's description for search and sharing only (description-meta and
+# the share cards' keys): never shown on the page.
+description-meta: &description "Landscapes and street scenes from China, the United States, and Europe."
+open-graph:
+  description: *description
+twitter-card:
+  description: *description
 page-layout: full
 toc: false
 body-classes: page-photos
