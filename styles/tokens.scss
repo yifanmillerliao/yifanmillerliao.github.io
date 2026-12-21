@@ -293,6 +293,8 @@ $label-lg: 15.5px;
 $label-md: 15px;
 $label-sm: 14.25px;
 $label-xs: 13.75px;   // chips and pills
+$label-credit:     11.5px;   // the postcard's photo credit below 861, a caption under the kicker (Miller's, 2026-12-21)
+$label-credit-min: 10.5px;   // the same at its smallest, where the hero is narrower than 350px
 
 // ── Spacing ──────────────────────────────────────────────────
 // The steps in use, named by size. Most sit on a 2px grid; the odd ones are

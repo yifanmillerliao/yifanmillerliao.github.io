@@ -353,10 +353,16 @@ $photo-shade-layer: radial-gradient(120% 55% at 100% 100%,
   }
   .home-hero__kicker .split__dot { display: none; }
   .home-hero__kicker .split__half { display: block; }
+  // The credit a caption, a clear step under the kicker: 11.5px from a 350px
+  // hero, in proportion below it (3.29% of the hero's width), never under
+  // 10.5px.
   .home-hero__credit {
     grid-row: 4;
     justify-self: end;
     margin: $space-12 var(--inset-x) calc(var(--inset-y) - #{$space-4});
+    font-size: clamp(#{$label-credit-min}, calc(100cqi * .0329), #{$label-credit});
+    letter-spacing: .06em;
+    line-height: 1.45;
     text-align: right;
     color: $photo-credit;
     text-shadow: $photo-credit-halo;
@@ -373,9 +379,10 @@ $photo-shade-layer: radial-gradient(120% 55% at 100% 100%,
 // the kicker and the shade's trees fill the bottom right (background-size
 // is the larger of 120% of the width and 1.2 × 3:2 of the height, which is
 // 1.2 × cover whatever the frame's shape).
-// The kicker and the credit take the same share of the photograph at every
-// phone width: full size from a 350px hero (a 390 phone), smaller in
-// proportion below it, so neither runs from the fog into the ridge.
+// The kicker takes the same share of the photograph at every phone width:
+// full size from a 350px hero (a 390 phone), smaller in proportion below it,
+// so it never runs from the fog into the ridge (the credit has its own size,
+// above).
 // The buttons stacked, full width.
 @include below($bp-phone) {
   .home-hero__photo {
@@ -386,7 +393,6 @@ $photo-shade-layer: radial-gradient(120% 55% at 100% 100%,
     background-position: 10% 0%;
   }
   .home-hero__kicker { font-size: min($label-lg, calc(100cqi * .04429)); }   // 15.5 / 350
-  .home-hero__credit { font-size: min($label-sm, calc(100cqi * .04072)); }   // 14.25 / 350
   // One line from 320 up: "Miller Liao" is 4.97em wide in Spectral 600 at
   // this tracking, so the name comes down from 39px only where the hero is
   // under 195px wide.
