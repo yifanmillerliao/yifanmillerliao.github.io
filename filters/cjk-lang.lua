@@ -52,3 +52,12 @@ function Str(el)
   if #out == 1 and out[1].t == "Str" then return nil end
   return pandoc.Span(out, pandoc.Attr("", { "zh-word" }))
 end
+
+-- A page's description for search (description-meta) is a tag's value in the
+-- head, never shown: Str above has run on the metadata too, so it is made
+-- plain text again, or its spans would be written into the tag.
+function Meta(m)
+  if m["description-meta"] == nil then return nil end
+  m["description-meta"] = pandoc.utils.stringify(m["description-meta"])
+  return m
+end
