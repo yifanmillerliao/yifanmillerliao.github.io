@@ -1,148 +1,408 @@
 /*-- scss:rules --*/
 
-// ── Photography page ─────────────────────────────────────────
-// A masonry gallery: equal-width columns, every photograph at its own aspect
-// ratio, never cropped. The columns are filled by assets/html/photo-grid.html,
-// which puts each figure in the shortest column in data order — CSS columns
-// would reorder them down each column instead.
-//
-// --mut measures 3.3:1 on the greige page, short of AA for the small caption
-// type, so the captions use the warm grey text step ($mut-text, 4.7:1).
+// ── Photography page: a wall of pinned cards ─────────────────
+// Every photograph sits on a card, written by tools/build_photos.py
+// (_photo-grid.qmd), in equal columns filled by assets/html/photo-grid.html,
+// which puts each card in the shortest column in photos.yml's order (CSS
+// columns would reorder them down each column). From 861 the page's content
+// runs min(100vw - 80px, 1200px), centred (the page column is widened in
+// quarto-overrides.scss); below, the screen less 20px a side, as every wide
+// page.
 
+// ── The header ───────────────────────────────────────────────
+// Quarto's title block gives the page its one h1, in the site's page-title
+// style, and the rule under it: the empty .quarto-title-meta's top border
+// (components/article-header.scss). Stacked below 861: the title and its
+// rule, the sentences 16px under the rule, the count 10px under them, the
+// first card 36px under the count. From 861 the title block steps aside
+// (display: contents), so its title, the count and its rule join the page's
+// grid: the title and the count on one row, sharing a baseline, the rule
+// under the whole row, the sentences 20px under it, the first cards 42px
+// under the sentences.
+body.page-photos #title-block-header { margin-bottom: 0; }
+body.page-photos #title-block-header .title { margin-bottom: 0; }
+body.page-photos #title-block-header .quarto-title-meta { padding-top: 0; }
+.photo-intro {
+  margin-top: $space-16;
+  p {
+    margin: 0 0 $space-2;
+    font-size: $text-photo-intro;
+    line-height: 1.6;
+    color: var(--body);
+  }
+  p:last-child { margin-bottom: 0; }
+}
+@include below($bp-phone) {
+  .photo-intro p { margin-bottom: $space-4; font-size: $text-photo-intro-phone; }
+}
 .photo-count {
   @include label($label-lg);
   letter-spacing: .06em;
   color: $sage-text;
-  margin: -$space-6 0 $space-30;
+  margin: $space-10 0 0;
+}
+.photo-grid { margin-top: $space-36; }
+@include from($bp-narrow) {
+  body.page-photos main.content {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "title count" "rule rule" "intro intro" "grid grid";
+    align-items: baseline;
+  }
+  body.page-photos #title-block-header,
+  body.page-photos #title-block-header .quarto-title { display: contents; }
+  body.page-photos #title-block-header .title { grid-area: title; }
+  .photo-count { grid-area: count; margin: 0; }
+  body.page-photos #title-block-header .quarto-title-meta { grid-area: rule; }
+  .photo-intro { grid-area: intro; margin-top: $space-20; }
+  .photo-grid { grid-area: grid; margin-top: $space-42; }
 }
 
+// ── The columns ──────────────────────────────────────────────
+// Three from 861, 34px apart, 28px between the cards in a column; two from
+// 600, 24px apart, 24px between; one on a phone, 24px between.
 .photo-grid {
   display: flex;
   align-items: flex-start;
-  gap: $space-26;                       // between columns
+  gap: $space-34;
 }
 .photo-col {
   flex: 1 1 0;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: $space-58;                       // between photographs, clearly larger, so a
-}                                  // caption reads with the picture above it
+  gap: $space-28;
+}
+@include below($bp-narrow) {
+  .photo-grid { gap: $space-24; }
+  .photo-col { gap: $space-24; }
+}
 
-// Photographs are figures, not cards: no border, no shadow, no hover lift.
-// Each carries its id, so the home strip can link to one; the margin keeps it
-// clear of the fixed navbar when the page opens on it.
+// The pins' blur and gradients, drawn once, take no room.
+.pin-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+// ── The card ─────────────────────────────────────────────────
+// A print pinned to the wall: square, as a print is (Miller's), on paper
+// with a faint grain, a 1px frame and a soft shadow; no tilt, no lift. Inside,
+// from the edge: 7px of paper (6px below 600; none at the bottom), the 1px
+// gold line, 5px of paper (4px), the 2px mount with its inset ring, and the
+// photograph, uncropped. The whole card is the link (its hit area stretched
+// over it); each card keeps its id, so the home strip can link to it, and its
+// scroll margin clears the fixed navbar.
 .photo-item {
+  position: relative;
   margin: 0;
-  break-inside: avoid;
+  padding: $space-7 $space-7 0;
+  border: 1px solid $card-line;
+  border-radius: 0;
+  background-color: $card-paper;
+  background-image: $card-grain;
+  background-size: $card-grain-size $card-grain-size;
+  box-shadow: $card-shadow;
   scroll-margin-top: $space-104;
 }
 .photo-item__link {
   display: block;
-  line-height: 0;
   cursor: zoom-in;
+  text-decoration: none;
+  &::after { content: ""; position: absolute; inset: 0; z-index: 2; }   // a click anywhere on the card opens it
+  &:focus-visible { outline: none; }                                     // the ring goes round the whole card
 }
-// Quarto adds `figure` and `figure-img` to this markup, which brings the
-// article figure's hairline border with it. Photographs take the frame off
-// again, and need the matching specificity to do it.
+.photo-item:has(.photo-item__link:focus-visible) { @include focus-ring; }
+.photo-frame {
+  display: block;
+  padding: $space-5;
+  border: 1px solid transparent;
+  border-image: $gold-line 1;
+}
+.photo-bevel {
+  display: block;
+  padding: $space-2;
+  background: $card-bevel;
+  box-shadow: inset 0 0 0 1px $card-bevel-ring;
+}
+.photo-shot { position: relative; display: block; line-height: 0; }
+// Quarto adds `figure-img` to these images, and with it the article figure's
+// hairline frame and Bootstrap's half-rem under it; a photograph takes both
+// off again, with the specificity to do so, so the mount is even all round.
 .photo-grid .photo-item img,
 .photo-grid figure img.figure-img {
+  display: block;
   width: 100%;
   height: auto;
-  display: block;
+  margin: 0;
   border: 0;
-  border-radius: var(--r-media);
-  background: var(--bg);           // holds the reserved box before the load
+  border-radius: 0;
   box-shadow: none;
+  background: var(--bg);           // holds the reserved box before the load
+  transition: filter .2s;
+}
+@include below($bp-phone) {
+  .photo-item { padding: $space-6 $space-6 0; }
+  .photo-frame { padding: $space-4; }
 }
 
-.photo-grid figcaption.photo-cap {
-  display: block;
-  margin-top: $space-13;
-  padding-left: $space-14;
-  border-left: 2px solid var(--line);
-  line-height: 1.47;
-  text-align: left;
-  font-size: $text-meta;
+// The label under the gold frame: up to three lines, 3px apart, centred.
+// The date (with Miller's place before it), the exposure, the gear (or his
+// camera words); his title, where he writes one, above them all. The last
+// line and "View larger" share one place (.photo-label__swap), so the cue
+// takes its place without moving the card.
+.photo-label {
+  display: grid;
+  justify-items: center;
+  row-gap: $space-3;
+  margin: 0;
+  padding: $space-10 $space-8 $space-12;
+  text-align: center;
+  line-height: 1.35;
 }
-.photo-grid .photo-cap__title {
-  display: block;
+.photo-label__title {
+  font-family: $headings-font-family;
   font-weight: 600;
-  font-size: $text-body-sm;
+  font-size: $text-photo-title;
   color: var(--ink);
 }
-.photo-grid .photo-cap__desc {
-  display: block;
-  margin-top: $space-4;
-  font-size: $text-meta;
+.photo-label__date {
+  @include label($text-photo-line);
+  line-height: 1.35;
+  letter-spacing: .08em;
+  color: var(--ink);
+}
+.photo-label__exp {
+  font-size: $text-photo-line;
   color: var(--body);
+  font-variant-numeric: lining-nums tabular-nums;
 }
-// Place on the left, date on the right. The date is never broken (it has
-// hyphens to break at): where the two do not fit on one line, the line
-// breaks before the date, which keeps to the right.
-.photo-grid .photo-cap__meta {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 $space-12;
-  margin-top: $space-8;
-  @include label($label-sm);
-  letter-spacing: .03em;
-  color: $mut-text;
-  > :last-child { margin-left: auto; white-space: nowrap; }
+.photo-label__gear { font-size: $text-photo-gear; color: $mut-text; }
+.photo-label__swap { display: grid; justify-items: center; }
+.photo-label__swap > * { grid-area: 1 / 1; transition: opacity .2s; }
+.photo-label__cue {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-5;
+  opacity: 0;
+  @include label($text-photo-cue);
+  line-height: 1.35;
+  letter-spacing: .08em;
+  color: $terra-text;
+}
+.photo-label__glass { width: $text-photo-gear; height: $text-photo-gear; flex: none; }
+
+// Between two fields, a drawn hairline (read out as a comma: its hidden
+// ", "), never a character.
+.photo-sep {
+  position: relative;
+  display: inline-block;
+  width: 1px;
+  height: .78em;
+  margin: 0 .62em;
+  vertical-align: -.06em;
+  background: $card-sep;
 }
 
-// Three columns from 861, two from 600, and on a phone one, each photograph
-// the width of the page (photo-grid.html deals them).
-@include below($bp-narrow) { .photo-grid { gap: $space-22; } .photo-col { gap: $space-48; } }
-@include below($bp-phone) { .photo-col { gap: $space-40; } }
+// ── The pin ──────────────────────────────────────────────────
+// One coloured thumbtack at the top of each card, inside it: it may cover
+// the gold line, never the photograph (its head ends 1.8px above the mount).
+.photo-pin {
+  position: absolute;
+  left: calc(50% - #{$pin-size} / 2);
+  top: $pin-top;
+  z-index: 3;
+  width: $pin-size;
+  height: $pin-size;
+  overflow: visible;
+  pointer-events: none;
+}
+@include below($bp-phone) { .photo-pin { top: $pin-top-phone; } }
 
-// ── Lightbox, only on this page ──────────────────────────────
-// The global rules are tuned for the article's long figure captions: they hide
-// the description below 1280px and on phones. A photo caption is two lines, so
-// here it stays, under the picture on a phone and beside a portrait on a wide
-// screen. Every selector below is scoped to .page-photos so the article's
-// lightbox is untouched.
+// ── The hover cue: a viewfinder over the photograph, "View larger" under it
+// Shown on a fine pointer's hover and on keyboard focus, never on touch.
+.photo-finder {
+  position: absolute;
+  inset: $space-12;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(1.07);
+  filter: $finder-glow;
+  transition: opacity .22s ease, transform .32s cubic-bezier(.2, .7, .3, 1);
+  i { position: absolute; width: $finder-arm; height: $finder-arm; border: 0 solid $finder-line; }
+  i:nth-child(1) { top: 0; left: 0; border-top-width: $finder-weight; border-left-width: $finder-weight; }
+  i:nth-child(2) { top: 0; right: 0; border-top-width: $finder-weight; border-right-width: $finder-weight; }
+  i:nth-child(3) { bottom: 0; left: 0; border-bottom-width: $finder-weight; border-left-width: $finder-weight; }
+  i:nth-child(4) { bottom: 0; right: 0; border-bottom-width: $finder-weight; border-right-width: $finder-weight; }
+}
+@mixin photo-cue {
+  .photo-finder { opacity: 1; transform: none; }
+  .photo-shot img { filter: brightness(1.03); }
+  .photo-label__swap > :first-child { opacity: 0; }
+  .photo-label__cue { opacity: 1; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .photo-item:hover { @include photo-cue; }
+}
+.photo-item:has(.photo-item__link:focus-visible) { @include photo-cue; }
+@media (prefers-reduced-motion: reduce) {
+  .photo-finder { transform: none; transition: opacity .22s ease; }
+}
+
+// ── The lightbox, on this page only ──────────────────────────
+// A white gallery wall: the photograph hangs alone on the page's own paper,
+// in its gold frame (the card's line, 10px of the wall, the mount), with the
+// card's label under it, larger; the frame and the label are centred as one.
+// Every rule is scoped to body.page-photos, and outweighs the articles' own
+// (components/lightbox.scss), which this page leaves as they are. What
+// glightbox writes inline on each slide is answered in quarto-overrides.scss.
 body.page-photos {
-
-  .glightbox-container .gslide-desc,
-  .glightbox-container .gslide-title {
-    font-family: $font-family-body;
+  .goverlay { background: $greige; opacity: 1; }
+  .glightbox-container .gslide-inner-content { width: 100%; }
+  // As wide as the frame (or the label), no wider: a click outside it, on the
+  // wall, closes the lightbox.
+  .glightbox-container .ginner-container {
+    width: fit-content;
+    max-width: none;
+    height: auto;
+    margin: 0 auto;
+    flex-direction: column;
+    align-items: center;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .glightbox-container .gslide-media {
+    width: auto;
+    background: transparent;
+    box-shadow: none;
+  }
+  .glightbox-container .gslide-image {
+    padding: $space-10;
+    border: 1px solid transparent;
+    border-image: $gold-line 1;
+    background: transparent;
+    box-shadow: $lb-frame-shadow;
+  }
+  .glightbox-container .gslide-image img {
+    box-sizing: content-box;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    padding: $space-2;
+    border: 0;
+    border-radius: 0;
+    background: $card-bevel;
+    box-shadow: inset 0 0 0 1px $card-bevel-ring;
+    filter: none;
+    object-fit: contain;
+  }
+  .glightbox-container .gslide-description,
+  &.glightbox-mobile .glightbox-container .gslide-description {
+    position: static;
+    flex: none;
+    width: auto;
+    max-height: none;
+    margin: $space-20 0 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+  }
+  .glightbox-container .gdesc-inner { padding: 0; }
+  // In the page's own type, not glightbox's (its Arial, and on a phone its
+  // grey over every line): each line keeps its colour, at every width.
+  .glightbox-container .gslide-desc {
+    margin: 0;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    color: var(--body);
+  }
+  .glightbox-container .photo-lb {
+    display: grid;
+    justify-items: center;
+    row-gap: $space-4;
+    text-align: center;
+    line-height: 1.4;
+    p { margin: 0; }
+  }
+  .glightbox-container .photo-lb__title {
+    font-family: $headings-font-family;
+    font-weight: 600;
+    font-size: $text-aside;
+    color: var(--ink);
+  }
+  .glightbox-container .photo-lb__date {
+    @include label($text-photo-lb);
+    line-height: 1.4;
+    letter-spacing: .08em;
+    color: var(--ink);
+  }
+  .glightbox-container .photo-lb__exp {
+    font-size: $text-photo-lb;
+    color: var(--body);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .glightbox-container .photo-lb__gear { font-size: $text-photo-line; color: $mut-text; }
+  .glightbox-container .photo-lb .photo-lb__desc {   // outweighs .photo-lb p's margin
+    max-width: 60ch;
+    margin-top: $space-6;          // 10px under the line above, with the 4px between lines
     font-size: $text-meta;
     line-height: 1.51;
     color: var(--body);
   }
-  // The photograph's title is caption text: the body face, as under the
-  // picture in the grid.
-  .glightbox-container .gslide-title {
-    font-weight: 600;
-    font-size: $text-aside;
+
+  // The counter, top left: the slide's place and the total (photo-grid.html).
+  .photo-lb-count {
+    position: absolute;
+    top: $space-24;
+    left: $space-32;
+    z-index: 10;
+    margin: 0;
+    @include label($text-photo-lb);
+    letter-spacing: .08em;
     color: var(--ink);
-    margin-bottom: $space-6;
+    opacity: .85;
   }
-
-  &.glightbox-mobile .glightbox-container .gslide-description {
-    position: static;
-    max-height: none;
-    background: $panel;
-    padding: $space-14 $space-18 $space-20;
+  // Close, top right, and previous and next, at the sides: glightbox's own
+  // buttons and names, drawn anew (their artwork is photo-grid.html's).
+  .glightbox-container .gbtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    opacity: 1;
+    &:focus-visible { @include focus-ring; }
+    svg { width: auto; height: auto; overflow: visible; }
+    path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   }
-  &.glightbox-mobile .glightbox-container .gslide-desc,
-  &.glightbox-mobile .glightbox-container .gslide-title { color: var(--body); }
-  &.glightbox-mobile .glightbox-container .gslide-title { color: var(--ink); }
-  &.glightbox-mobile .glightbox-container .ginner-container {
-    background: $panel;
-    border-radius: var(--r-media);
-    overflow: hidden;
-    height: auto;
-    max-height: 94vh;
+  .glightbox-container .gclose {
+    position: absolute;
+    top: $space-16;
+    right: $space-24;
+    width: $space-40;
+    height: $space-40;
   }
-  &.glightbox-mobile .glightbox-container .gslide-image img {
-    max-height: calc(100vh - 230px);
-    max-height: calc(100dvh - 230px);
+  .glightbox-container .gprev,
+  .glightbox-container .gnext {
+    position: absolute;
+    top: 50%;
+    width: $space-44;
+    height: $space-44;
+    transform: translateY(-50%);
+    border: 1px solid $card-line;
+    border-radius: 50%;           // round: the shape is the button
+    background: $card-paper;
   }
-
-  // One gallery for the page, so the arrows work; glightbox hides them only
-  // when a gallery holds a single slide.
+  .glightbox-container .gprev { left: $space-28; }
+  .glightbox-container .gnext { right: $space-28; }
   .glightbox-container .gbtn.glightbox-button-hidden { display: none; }
+}
+@include below($bp-phone) {
+  body.page-photos .photo-lb-count { top: $space-18; left: $space-20; }
+  body.page-photos .glightbox-container .photo-lb { padding: 0 $space-16; }   // the frame's own margin from the screen's edge
+  body.page-photos .glightbox-container .gclose { top: $space-10; right: $space-14; }
+  body.page-photos .glightbox-container .gprev,
+  body.page-photos .glightbox-container .gnext { display: none; }   // swiping takes over
 }

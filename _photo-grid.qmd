@@ -1,265 +1,370 @@
 ```{=html}
+<svg class="pin-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><filter id="pin-blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.1"/></filter><radialGradient id="pin-red" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="#F28B7E"/><stop offset=".55" stop-color="#D8483B"/><stop offset="1" stop-color="#8E2A22"/></radialGradient><radialGradient id="pin-orange" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="#F6B877"/><stop offset=".55" stop-color="#E8842C"/><stop offset="1" stop-color="#9A5216"/></radialGradient><radialGradient id="pin-yellow" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="#F7E08A"/><stop offset=".55" stop-color="#E7BE2E"/><stop offset="1" stop-color="#9C7B12"/></radialGradient><radialGradient id="pin-green" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="#93CE98"/><stop offset=".55" stop-color="#4E9E58"/><stop offset="1" stop-color="#2C6334"/></radialGradient><radialGradient id="pin-cyan" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="#86D3D8"/><stop offset=".55" stop-color="#2FA6B0"/><stop offset="1" stop-color="#1A6A71"/></radialGradient><radialGradient id="pin-blue" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="#8BA8E4"/><stop offset=".55" stop-color="#3D69C4"/><stop offset="1" stop-color="#233F80"/></radialGradient><radialGradient id="pin-violet" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="#BC9BE2"/><stop offset=".55" stop-color="#8656BF"/><stop offset="1" stop-color="#55307F"/></radialGradient></defs></svg>
 <p class="photo-count mono">26 photographs, 2022–2026</p>
 <div class="photo-grid" data-columns="3">
 <figure class="photo-item" id="2025-08-31-01">
-  <a class="lightbox photo-item__link" href="assets/photos/full/2025-08-31-01.jpg" data-gallery="photos"
-     data-desc-position="bottom" data-glightbox="description: 2025-08-31">
-    <img src="assets/photos/grid/2025-08-31-01.jpg" srcset="assets/photos/grid/2025-08-31-01.jpg 800w, assets/photos/mid/2025-08-31-01.jpg 1200w, assets/photos/full/2025-08-31-01.jpg 2000w"
-         sizes="(min-width: 1145px) 319.17px, (min-width: 861px) calc((100vw - 187.5px) / 3), (min-width: 600px) calc((100vw - 62px) / 2), calc(100vw - 40px)"
-         width="800" height="533" style="aspect-ratio: 800 / 533" loading="lazy" decoding="async"
-         alt="">
+  <svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/><circle r="6" fill="url(#pin-yellow)"/><circle r="6" fill="none" stroke="#9C7B12" stroke-width=".45" opacity=".8"/><ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/></svg>
+  <a class="lightbox photo-item__link" href="assets/photos/full/2025-08-31-01.jpg" data-gallery="photos" data-glightbox="description: .photo-lb-2025-08-31-01" aria-label="Photograph, 2025-08-31 — open in gallery">
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="assets/photos/grid/2025-08-31-01.jpg" srcset="assets/photos/grid/2025-08-31-01.jpg 800w, assets/photos/mid/2025-08-31-01.jpg 1200w, assets/photos/full/2025-08-31-01.jpg 2000w"
+           sizes="(min-width: 1280px) 345.33px, (min-width: 861px) calc((100vw - 148px) / 3 - 32px), (min-width: 600px) calc((100vw - 64px) / 2 - 32px), calc(100vw - 68px)"
+           width="800" height="533" style="aspect-ratio: 800 / 533" loading="lazy" decoding="async"
+           alt="">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  <figcaption class="photo-cap"><span class="photo-cap__meta"><span></span><span>2025-08-31</span></span></figcaption>
+  <figcaption class="photo-label"><span class="photo-label__line photo-label__date">2025-08-31</span><span class="photo-label__line photo-label__exp"><i>f</i>/4<span class="photo-sep"><span class="visually-hidden">, </span></span>1/30&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;100<span class="photo-sep"><span class="visually-hidden">, </span></span>24&nbsp;mm</span><span class="photo-label__swap"><span class="photo-label__line photo-label__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-120mm f/4 S</span><span class="photo-label__cue" aria-hidden="true"><svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>View larger</span></span></figcaption>
+  <div class="glightbox-desc photo-lb-2025-08-31-01" hidden><div class="photo-lb"><p class="photo-lb__date">2025-08-31</p><p class="photo-lb__exp"><i>f</i>/4<span class="photo-sep"><span class="visually-hidden">, </span></span>1/30&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;100<span class="photo-sep"><span class="visually-hidden">, </span></span>24&nbsp;mm</p><p class="photo-lb__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-120mm f/4 S</p></div></div>
 </figure>
 <figure class="photo-item" id="2025-08-25-01">
-  <a class="lightbox photo-item__link" href="assets/photos/full/2025-08-25-01.jpg" data-gallery="photos"
-     data-desc-position="right" data-glightbox="description: 2025-08-25">
-    <img src="assets/photos/grid/2025-08-25-01.jpg" srcset="assets/photos/grid/2025-08-25-01.jpg 621w, assets/photos/mid/2025-08-25-01.jpg 1200w, assets/photos/full/2025-08-25-01.jpg 1552w"
-         sizes="(min-width: 1145px) 319.17px, (min-width: 861px) calc((100vw - 187.5px) / 3), (min-width: 600px) calc((100vw - 62px) / 2), calc(100vw - 40px)"
-         width="621" height="800" style="aspect-ratio: 621 / 800" loading="lazy" decoding="async"
-         alt="">
+  <svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/><circle r="6" fill="url(#pin-red)"/><circle r="6" fill="none" stroke="#8E2A22" stroke-width=".45" opacity=".8"/><ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/></svg>
+  <a class="lightbox photo-item__link" href="assets/photos/full/2025-08-25-01.jpg" data-gallery="photos" data-glightbox="description: .photo-lb-2025-08-25-01" aria-label="Photograph, 2025-08-25 — open in gallery">
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="assets/photos/grid/2025-08-25-01.jpg" srcset="assets/photos/grid/2025-08-25-01.jpg 621w, assets/photos/mid/2025-08-25-01.jpg 1200w, assets/photos/full/2025-08-25-01.jpg 1552w"
+           sizes="(min-width: 1280px) 345.33px, (min-width: 861px) calc((100vw - 148px) / 3 - 32px), (min-width: 600px) calc((100vw - 64px) / 2 - 32px), calc(100vw - 68px)"
+           width="621" height="800" style="aspect-ratio: 621 / 800" loading="lazy" decoding="async"
+           alt="">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  <figcaption class="photo-cap"><span class="photo-cap__meta"><span></span><span>2025-08-25</span></span></figcaption>
+  <figcaption class="photo-label"><span class="photo-label__line photo-label__date">2025-08-25</span><span class="photo-label__line photo-label__exp"><i>f</i>/2.8<span class="photo-sep"><span class="visually-hidden">, </span></span>1/125&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;7200<span class="photo-sep"><span class="visually-hidden">, </span></span>28&nbsp;mm</span><span class="photo-label__swap"><span class="photo-label__line photo-label__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>Tamron 28-75mm F/2.8 Di III VXD G2</span><span class="photo-label__cue" aria-hidden="true"><svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>View larger</span></span></figcaption>
+  <div class="glightbox-desc photo-lb-2025-08-25-01" hidden><div class="photo-lb"><p class="photo-lb__date">2025-08-25</p><p class="photo-lb__exp"><i>f</i>/2.8<span class="photo-sep"><span class="visually-hidden">, </span></span>1/125&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;7200<span class="photo-sep"><span class="visually-hidden">, </span></span>28&nbsp;mm</p><p class="photo-lb__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>Tamron 28-75mm F/2.8 Di III VXD G2</p></div></div>
 </figure>
 <figure class="photo-item" id="2024-11-17-01">
-  <a class="lightbox photo-item__link" href="assets/photos/full/2024-11-17-01.jpg" data-gallery="photos"
-     data-desc-position="right" data-glightbox="description: 2024-11-17">
-    <img src="assets/photos/grid/2024-11-17-01.jpg" srcset="assets/photos/grid/2024-11-17-01.jpg 560w, assets/photos/mid/2024-11-17-01.jpg 1200w, assets/photos/full/2024-11-17-01.jpg 1401w"
-         sizes="(min-width: 1145px) 319.17px, (min-width: 861px) calc((100vw - 187.5px) / 3), (min-width: 600px) calc((100vw - 62px) / 2), calc(100vw - 40px)"
-         width="560" height="800" style="aspect-ratio: 560 / 800" loading="lazy" decoding="async"
-         alt="">
+  <svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/><circle r="6" fill="url(#pin-orange)"/><circle r="6" fill="none" stroke="#9A5216" stroke-width=".45" opacity=".8"/><ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/></svg>
+  <a class="lightbox photo-item__link" href="assets/photos/full/2024-11-17-01.jpg" data-gallery="photos" data-glightbox="description: .photo-lb-2024-11-17-01" aria-label="Photograph, 2024-11-17 — open in gallery">
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="assets/photos/grid/2024-11-17-01.jpg" srcset="assets/photos/grid/2024-11-17-01.jpg 560w, assets/photos/mid/2024-11-17-01.jpg 1200w, assets/photos/full/2024-11-17-01.jpg 1401w"
+           sizes="(min-width: 1280px) 345.33px, (min-width: 861px) calc((100vw - 148px) / 3 - 32px), (min-width: 600px) calc((100vw - 64px) / 2 - 32px), calc(100vw - 68px)"
+           width="560" height="800" style="aspect-ratio: 560 / 800" loading="lazy" decoding="async"
+           alt="">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  <figcaption class="photo-cap"><span class="photo-cap__meta"><span></span><span>2024-11-17</span></span></figcaption>
+  <figcaption class="photo-label"><span class="photo-label__line photo-label__date">2024-11-17</span><span class="photo-label__line photo-label__exp"><i>f</i>/6.3<span class="photo-sep"><span class="visually-hidden">, </span></span>1/500&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;1100<span class="photo-sep"><span class="visually-hidden">, </span></span>200&nbsp;mm</span><span class="photo-label__swap"><span class="photo-label__line photo-label__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-200mm f/4-6.3 VR</span><span class="photo-label__cue" aria-hidden="true"><svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>View larger</span></span></figcaption>
+  <div class="glightbox-desc photo-lb-2024-11-17-01" hidden><div class="photo-lb"><p class="photo-lb__date">2024-11-17</p><p class="photo-lb__exp"><i>f</i>/6.3<span class="photo-sep"><span class="visually-hidden">, </span></span>1/500&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;1100<span class="photo-sep"><span class="visually-hidden">, </span></span>200&nbsp;mm</p><p class="photo-lb__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-200mm f/4-6.3 VR</p></div></div>
 </figure>
 <figure class="photo-item" id="2026-04-21-01">
-  <a class="lightbox photo-item__link" href="assets/photos/full/2026-04-21-01.jpg" data-gallery="photos"
-     data-desc-position="bottom" data-glightbox="description: 2026-04-21">
-    <img src="assets/photos/grid/2026-04-21-01.jpg" srcset="assets/photos/grid/2026-04-21-01.jpg 800w, assets/photos/mid/2026-04-21-01.jpg 1200w, assets/photos/full/2026-04-21-01.jpg 2000w"
-         sizes="(min-width: 1145px) 319.17px, (min-width: 861px) calc((100vw - 187.5px) / 3), (min-width: 600px) calc((100vw - 62px) / 2), calc(100vw - 40px)"
-         width="800" height="500" style="aspect-ratio: 800 / 500" loading="lazy" decoding="async"
-         alt="">
+  <svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/><circle r="6" fill="url(#pin-violet)"/><circle r="6" fill="none" stroke="#55307F" stroke-width=".45" opacity=".8"/><ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/></svg>
+  <a class="lightbox photo-item__link" href="assets/photos/full/2026-04-21-01.jpg" data-gallery="photos" data-glightbox="description: .photo-lb-2026-04-21-01" aria-label="Photograph, 2026-04-21 — open in gallery">
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="assets/photos/grid/2026-04-21-01.jpg" srcset="assets/photos/grid/2026-04-21-01.jpg 800w, assets/photos/mid/2026-04-21-01.jpg 1200w, assets/photos/full/2026-04-21-01.jpg 2000w"
+           sizes="(min-width: 1280px) 345.33px, (min-width: 861px) calc((100vw - 148px) / 3 - 32px), (min-width: 600px) calc((100vw - 64px) / 2 - 32px), calc(100vw - 68px)"
+           width="800" height="500" style="aspect-ratio: 800 / 500" loading="lazy" decoding="async"
+           alt="">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  <figcaption class="photo-cap"><span class="photo-cap__meta"><span></span><span>2026-04-21</span></span></figcaption>
+  <figcaption class="photo-label"><span class="photo-label__line photo-label__date">2026-04-21</span><span class="photo-label__line photo-label__exp"><i>f</i>/4<span class="photo-sep"><span class="visually-hidden">, </span></span>1/1000&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;400<span class="photo-sep"><span class="visually-hidden">, </span></span>120&nbsp;mm</span><span class="photo-label__swap"><span class="photo-label__line photo-label__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-120mm f/4 S</span><span class="photo-label__cue" aria-hidden="true"><svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>View larger</span></span></figcaption>
+  <div class="glightbox-desc photo-lb-2026-04-21-01" hidden><div class="photo-lb"><p class="photo-lb__date">2026-04-21</p><p class="photo-lb__exp"><i>f</i>/4<span class="photo-sep"><span class="visually-hidden">, </span></span>1/1000&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;400<span class="photo-sep"><span class="visually-hidden">, </span></span>120&nbsp;mm</p><p class="photo-lb__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-120mm f/4 S</p></div></div>
 </figure>
 <figure class="photo-item" id="2024-11-22-01">
-  <a class="lightbox photo-item__link" href="assets/photos/full/2024-11-22-01.jpg" data-gallery="photos"
-     data-desc-position="right" data-glightbox="description: 2024-11-22">
-    <img src="assets/photos/grid/2024-11-22-01.jpg" srcset="assets/photos/grid/2024-11-22-01.jpg 533w, assets/photos/mid/2024-11-22-01.jpg 1200w, assets/photos/full/2024-11-22-01.jpg 1333w"
-         sizes="(min-width: 1145px) 319.17px, (min-width: 861px) calc((100vw - 187.5px) / 3), (min-width: 600px) calc((100vw - 62px) / 2), calc(100vw - 40px)"
-         width="533" height="800" style="aspect-ratio: 533 / 800" loading="lazy" decoding="async"
-         alt="">
+  <svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/><circle r="6" fill="url(#pin-cyan)"/><circle r="6" fill="none" stroke="#1A6A71" stroke-width=".45" opacity=".8"/><ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/></svg>
+  <a class="lightbox photo-item__link" href="assets/photos/full/2024-11-22-01.jpg" data-gallery="photos" data-glightbox="description: .photo-lb-2024-11-22-01" aria-label="Photograph, 2024-11-22 — open in gallery">
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="assets/photos/grid/2024-11-22-01.jpg" srcset="assets/photos/grid/2024-11-22-01.jpg 533w, assets/photos/mid/2024-11-22-01.jpg 1200w, assets/photos/full/2024-11-22-01.jpg 1333w"
+           sizes="(min-width: 1280px) 345.33px, (min-width: 861px) calc((100vw - 148px) / 3 - 32px), (min-width: 600px) calc((100vw - 64px) / 2 - 32px), calc(100vw - 68px)"
+           width="533" height="800" style="aspect-ratio: 533 / 800" loading="lazy" decoding="async"
+           alt="">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  <figcaption class="photo-cap"><span class="photo-cap__meta"><span></span><span>2024-11-22</span></span></figcaption>
+  <figcaption class="photo-label"><span class="photo-label__line photo-label__date">2024-11-22</span><span class="photo-label__line photo-label__exp"><i>f</i>/6.3<span class="photo-sep"><span class="visually-hidden">, </span></span>1/250&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;220<span class="photo-sep"><span class="visually-hidden">, </span></span>170&nbsp;mm</span><span class="photo-label__swap"><span class="photo-label__line photo-label__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-200mm f/4-6.3 VR</span><span class="photo-label__cue" aria-hidden="true"><svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>View larger</span></span></figcaption>
+  <div class="glightbox-desc photo-lb-2024-11-22-01" hidden><div class="photo-lb"><p class="photo-lb__date">2024-11-22</p><p class="photo-lb__exp"><i>f</i>/6.3<span class="photo-sep"><span class="visually-hidden">, </span></span>1/250&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;220<span class="photo-sep"><span class="visually-hidden">, </span></span>170&nbsp;mm</p><p class="photo-lb__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-200mm f/4-6.3 VR</p></div></div>
 </figure>
 <figure class="photo-item" id="2025-12-17-01">
-  <a class="lightbox photo-item__link" href="assets/photos/full/2025-12-17-01.jpg" data-gallery="photos"
-     data-desc-position="bottom" data-glightbox="description: 2025-12-17">
-    <img src="assets/photos/grid/2025-12-17-01.jpg" srcset="assets/photos/grid/2025-12-17-01.jpg 800w, assets/photos/mid/2025-12-17-01.jpg 1200w, assets/photos/full/2025-12-17-01.jpg 2000w"
-         sizes="(min-width: 1145px) 319.17px, (min-width: 861px) calc((100vw - 187.5px) / 3), (min-width: 600px) calc((100vw - 62px) / 2), calc(100vw - 40px)"
-         width="800" height="533" style="aspect-ratio: 800 / 533" loading="lazy" decoding="async"
-         alt="">
+  <svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/><circle r="6" fill="url(#pin-yellow)"/><circle r="6" fill="none" stroke="#9C7B12" stroke-width=".45" opacity=".8"/><ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/></svg>
+  <a class="lightbox photo-item__link" href="assets/photos/full/2025-12-17-01.jpg" data-gallery="photos" data-glightbox="description: .photo-lb-2025-12-17-01" aria-label="Photograph, 2025-12-17 — open in gallery">
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="assets/photos/grid/2025-12-17-01.jpg" srcset="assets/photos/grid/2025-12-17-01.jpg 800w, assets/photos/mid/2025-12-17-01.jpg 1200w, assets/photos/full/2025-12-17-01.jpg 2000w"
+           sizes="(min-width: 1280px) 345.33px, (min-width: 861px) calc((100vw - 148px) / 3 - 32px), (min-width: 600px) calc((100vw - 64px) / 2 - 32px), calc(100vw - 68px)"
+           width="800" height="533" style="aspect-ratio: 800 / 533" loading="lazy" decoding="async"
+           alt="">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  <figcaption class="photo-cap"><span class="photo-cap__meta"><span></span><span>2025-12-17</span></span></figcaption>
+  <figcaption class="photo-label"><span class="photo-label__line photo-label__date">2025-12-17</span><span class="photo-label__line photo-label__exp"><i>f</i>/4<span class="photo-sep"><span class="visually-hidden">, </span></span>1/30&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;500<span class="photo-sep"><span class="visually-hidden">, </span></span>24&nbsp;mm</span><span class="photo-label__swap"><span class="photo-label__line photo-label__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-120mm f/4 S</span><span class="photo-label__cue" aria-hidden="true"><svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>View larger</span></span></figcaption>
+  <div class="glightbox-desc photo-lb-2025-12-17-01" hidden><div class="photo-lb"><p class="photo-lb__date">2025-12-17</p><p class="photo-lb__exp"><i>f</i>/4<span class="photo-sep"><span class="visually-hidden">, </span></span>1/30&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;500<span class="photo-sep"><span class="visually-hidden">, </span></span>24&nbsp;mm</p><p class="photo-lb__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-120mm f/4 S</p></div></div>
 </figure>
 <figure class="photo-item" id="2024-10-22-01">
-  <a class="lightbox photo-item__link" href="assets/photos/full/2024-10-22-01.jpg" data-gallery="photos"
-     data-desc-position="right" data-glightbox="description: 2024-10-22">
-    <img src="assets/photos/grid/2024-10-22-01.jpg" srcset="assets/photos/grid/2024-10-22-01.jpg 533w, assets/photos/mid/2024-10-22-01.jpg 1200w, assets/photos/full/2024-10-22-01.jpg 1333w"
-         sizes="(min-width: 1145px) 319.17px, (min-width: 861px) calc((100vw - 187.5px) / 3), (min-width: 600px) calc((100vw - 62px) / 2), calc(100vw - 40px)"
-         width="533" height="800" style="aspect-ratio: 533 / 800" loading="lazy" decoding="async"
-         alt="">
+  <svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/><circle r="6" fill="url(#pin-blue)"/><circle r="6" fill="none" stroke="#233F80" stroke-width=".45" opacity=".8"/><ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/></svg>
+  <a class="lightbox photo-item__link" href="assets/photos/full/2024-10-22-01.jpg" data-gallery="photos" data-glightbox="description: .photo-lb-2024-10-22-01" aria-label="Photograph, 2024-10-22 — open in gallery">
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="assets/photos/grid/2024-10-22-01.jpg" srcset="assets/photos/grid/2024-10-22-01.jpg 533w, assets/photos/mid/2024-10-22-01.jpg 1200w, assets/photos/full/2024-10-22-01.jpg 1333w"
+           sizes="(min-width: 1280px) 345.33px, (min-width: 861px) calc((100vw - 148px) / 3 - 32px), (min-width: 600px) calc((100vw - 64px) / 2 - 32px), calc(100vw - 68px)"
+           width="533" height="800" style="aspect-ratio: 533 / 800" loading="lazy" decoding="async"
+           alt="">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  <figcaption class="photo-cap"><span class="photo-cap__meta"><span></span><span>2024-10-22</span></span></figcaption>
+  <figcaption class="photo-label"><span class="photo-label__line photo-label__date">2024-10-22</span><span class="photo-label__line photo-label__exp"><i>f</i>/4.5<span class="photo-sep"><span class="visually-hidden">, </span></span>1/500&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;100<span class="photo-sep"><span class="visually-hidden">, </span></span>24&nbsp;mm</span><span class="photo-label__swap"><span class="photo-label__line photo-label__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-200mm f/4-6.3 VR</span><span class="photo-label__cue" aria-hidden="true"><svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>View larger</span></span></figcaption>
+  <div class="glightbox-desc photo-lb-2024-10-22-01" hidden><div class="photo-lb"><p class="photo-lb__date">2024-10-22</p><p class="photo-lb__exp"><i>f</i>/4.5<span class="photo-sep"><span class="visually-hidden">, </span></span>1/500&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;100<span class="photo-sep"><span class="visually-hidden">, </span></span>24&nbsp;mm</p><p class="photo-lb__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-200mm f/4-6.3 VR</p></div></div>
 </figure>
 <figure class="photo-item" id="2024-12-16-01">
-  <a class="lightbox photo-item__link" href="assets/photos/full/2024-12-16-01.jpg" data-gallery="photos"
-     data-desc-position="bottom" data-glightbox="description: 2024-12-16">
-    <img src="assets/photos/grid/2024-12-16-01.jpg" srcset="assets/photos/grid/2024-12-16-01.jpg 800w, assets/photos/mid/2024-12-16-01.jpg 1200w, assets/photos/full/2024-12-16-01.jpg 2000w"
-         sizes="(min-width: 1145px) 319.17px, (min-width: 861px) calc((100vw - 187.5px) / 3), (min-width: 600px) calc((100vw - 62px) / 2), calc(100vw - 40px)"
-         width="800" height="533" style="aspect-ratio: 800 / 533" loading="lazy" decoding="async"
-         alt="">
+  <svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/><circle r="6" fill="url(#pin-orange)"/><circle r="6" fill="none" stroke="#9A5216" stroke-width=".45" opacity=".8"/><ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/></svg>
+  <a class="lightbox photo-item__link" href="assets/photos/full/2024-12-16-01.jpg" data-gallery="photos" data-glightbox="description: .photo-lb-2024-12-16-01" aria-label="Photograph, 2024-12-16 — open in gallery">
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="assets/photos/grid/2024-12-16-01.jpg" srcset="assets/photos/grid/2024-12-16-01.jpg 800w, assets/photos/mid/2024-12-16-01.jpg 1200w, assets/photos/full/2024-12-16-01.jpg 2000w"
+           sizes="(min-width: 1280px) 345.33px, (min-width: 861px) calc((100vw - 148px) / 3 - 32px), (min-width: 600px) calc((100vw - 64px) / 2 - 32px), calc(100vw - 68px)"
+           width="800" height="533" style="aspect-ratio: 800 / 533" loading="lazy" decoding="async"
+           alt="">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  <figcaption class="photo-cap"><span class="photo-cap__meta"><span></span><span>2024-12-16</span></span></figcaption>
+  <figcaption class="photo-label"><span class="photo-label__line photo-label__date">2024-12-16</span><span class="photo-label__line photo-label__exp"><i>f</i>/4<span class="photo-sep"><span class="visually-hidden">, </span></span>1/60&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;640<span class="photo-sep"><span class="visually-hidden">, </span></span>24&nbsp;mm</span><span class="photo-label__swap"><span class="photo-label__line photo-label__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-200mm f/4-6.3 VR</span><span class="photo-label__cue" aria-hidden="true"><svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>View larger</span></span></figcaption>
+  <div class="glightbox-desc photo-lb-2024-12-16-01" hidden><div class="photo-lb"><p class="photo-lb__date">2024-12-16</p><p class="photo-lb__exp"><i>f</i>/4<span class="photo-sep"><span class="visually-hidden">, </span></span>1/60&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;640<span class="photo-sep"><span class="visually-hidden">, </span></span>24&nbsp;mm</p><p class="photo-lb__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-200mm f/4-6.3 VR</p></div></div>
 </figure>
 <figure class="photo-item" id="2025-12-18-01">
-  <a class="lightbox photo-item__link" href="assets/photos/full/2025-12-18-01.jpg" data-gallery="photos"
-     data-desc-position="bottom" data-glightbox="description: 2025-12-18">
-    <img src="assets/photos/grid/2025-12-18-01.jpg" srcset="assets/photos/grid/2025-12-18-01.jpg 800w, assets/photos/mid/2025-12-18-01.jpg 1200w, assets/photos/full/2025-12-18-01.jpg 2000w"
-         sizes="(min-width: 1145px) 319.17px, (min-width: 861px) calc((100vw - 187.5px) / 3), (min-width: 600px) calc((100vw - 62px) / 2), calc(100vw - 40px)"
-         width="800" height="533" style="aspect-ratio: 800 / 533" loading="lazy" decoding="async"
-         alt="">
+  <svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/><circle r="6" fill="url(#pin-red)"/><circle r="6" fill="none" stroke="#8E2A22" stroke-width=".45" opacity=".8"/><ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/></svg>
+  <a class="lightbox photo-item__link" href="assets/photos/full/2025-12-18-01.jpg" data-gallery="photos" data-glightbox="description: .photo-lb-2025-12-18-01" aria-label="Photograph, 2025-12-18 — open in gallery">
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="assets/photos/grid/2025-12-18-01.jpg" srcset="assets/photos/grid/2025-12-18-01.jpg 800w, assets/photos/mid/2025-12-18-01.jpg 1200w, assets/photos/full/2025-12-18-01.jpg 2000w"
+           sizes="(min-width: 1280px) 345.33px, (min-width: 861px) calc((100vw - 148px) / 3 - 32px), (min-width: 600px) calc((100vw - 64px) / 2 - 32px), calc(100vw - 68px)"
+           width="800" height="533" style="aspect-ratio: 800 / 533" loading="lazy" decoding="async"
+           alt="">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  <figcaption class="photo-cap"><span class="photo-cap__meta"><span></span><span>2025-12-18</span></span></figcaption>
+  <figcaption class="photo-label"><span class="photo-label__line photo-label__date">2025-12-18</span><span class="photo-label__line photo-label__exp"><i>f</i>/4<span class="photo-sep"><span class="visually-hidden">, </span></span>30&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;25600<span class="photo-sep"><span class="visually-hidden">, </span></span>14&nbsp;mm</span><span class="photo-label__swap"><span class="photo-label__line photo-label__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 14-30mm f/4 S</span><span class="photo-label__cue" aria-hidden="true"><svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>View larger</span></span></figcaption>
+  <div class="glightbox-desc photo-lb-2025-12-18-01" hidden><div class="photo-lb"><p class="photo-lb__date">2025-12-18</p><p class="photo-lb__exp"><i>f</i>/4<span class="photo-sep"><span class="visually-hidden">, </span></span>30&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;25600<span class="photo-sep"><span class="visually-hidden">, </span></span>14&nbsp;mm</p><p class="photo-lb__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 14-30mm f/4 S</p></div></div>
 </figure>
 <figure class="photo-item" id="2025-04-14-01">
-  <a class="lightbox photo-item__link" href="assets/photos/full/2025-04-14-01.jpg" data-gallery="photos"
-     data-desc-position="bottom" data-glightbox="description: 2025-04-14">
-    <img src="assets/photos/grid/2025-04-14-01.jpg" srcset="assets/photos/grid/2025-04-14-01.jpg 800w, assets/photos/mid/2025-04-14-01.jpg 1200w, assets/photos/full/2025-04-14-01.jpg 2000w"
-         sizes="(min-width: 1145px) 319.17px, (min-width: 861px) calc((100vw - 187.5px) / 3), (min-width: 600px) calc((100vw - 62px) / 2), calc(100vw - 40px)"
-         width="800" height="533" style="aspect-ratio: 800 / 533" loading="lazy" decoding="async"
-         alt="">
+  <svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/><circle r="6" fill="url(#pin-violet)"/><circle r="6" fill="none" stroke="#55307F" stroke-width=".45" opacity=".8"/><ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/></svg>
+  <a class="lightbox photo-item__link" href="assets/photos/full/2025-04-14-01.jpg" data-gallery="photos" data-glightbox="description: .photo-lb-2025-04-14-01" aria-label="Photograph, 2025-04-14 — open in gallery">
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="assets/photos/grid/2025-04-14-01.jpg" srcset="assets/photos/grid/2025-04-14-01.jpg 800w, assets/photos/mid/2025-04-14-01.jpg 1200w, assets/photos/full/2025-04-14-01.jpg 2000w"
+           sizes="(min-width: 1280px) 345.33px, (min-width: 861px) calc((100vw - 148px) / 3 - 32px), (min-width: 600px) calc((100vw - 64px) / 2 - 32px), calc(100vw - 68px)"
+           width="800" height="533" style="aspect-ratio: 800 / 533" loading="lazy" decoding="async"
+           alt="">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  <figcaption class="photo-cap"><span class="photo-cap__meta"><span></span><span>2025-04-14</span></span></figcaption>
+  <figcaption class="photo-label"><span class="photo-label__line photo-label__date">2025-04-14</span><span class="photo-label__line photo-label__exp"><i>f</i>/7.1<span class="photo-sep"><span class="visually-hidden">, </span></span>1/500&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;100<span class="photo-sep"><span class="visually-hidden">, </span></span>28&nbsp;mm</span><span class="photo-label__swap"><span class="photo-label__line photo-label__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>Tamron 28-75mm F/2.8 Di III VXD G2</span><span class="photo-label__cue" aria-hidden="true"><svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>View larger</span></span></figcaption>
+  <div class="glightbox-desc photo-lb-2025-04-14-01" hidden><div class="photo-lb"><p class="photo-lb__date">2025-04-14</p><p class="photo-lb__exp"><i>f</i>/7.1<span class="photo-sep"><span class="visually-hidden">, </span></span>1/500&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;100<span class="photo-sep"><span class="visually-hidden">, </span></span>28&nbsp;mm</p><p class="photo-lb__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>Tamron 28-75mm F/2.8 Di III VXD G2</p></div></div>
 </figure>
 <figure class="photo-item" id="2023-09-04-01">
-  <a class="lightbox photo-item__link" href="assets/photos/full/2023-09-04-01.jpg" data-gallery="photos"
-     data-desc-position="right" data-glightbox="description: 2023-09-04">
-    <img src="assets/photos/grid/2023-09-04-01.jpg" srcset="assets/photos/grid/2023-09-04-01.jpg 533w, assets/photos/mid/2023-09-04-01.jpg 1200w, assets/photos/full/2023-09-04-01.jpg 1333w"
-         sizes="(min-width: 1145px) 319.17px, (min-width: 861px) calc((100vw - 187.5px) / 3), (min-width: 600px) calc((100vw - 62px) / 2), calc(100vw - 40px)"
-         width="533" height="800" style="aspect-ratio: 533 / 800" loading="lazy" decoding="async"
-         alt="">
+  <svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/><circle r="6" fill="url(#pin-green)"/><circle r="6" fill="none" stroke="#2C6334" stroke-width=".45" opacity=".8"/><ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/></svg>
+  <a class="lightbox photo-item__link" href="assets/photos/full/2023-09-04-01.jpg" data-gallery="photos" data-glightbox="description: .photo-lb-2023-09-04-01" aria-label="Photograph, 2023-09-04 — open in gallery">
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="assets/photos/grid/2023-09-04-01.jpg" srcset="assets/photos/grid/2023-09-04-01.jpg 533w, assets/photos/mid/2023-09-04-01.jpg 1200w, assets/photos/full/2023-09-04-01.jpg 1333w"
+           sizes="(min-width: 1280px) 345.33px, (min-width: 861px) calc((100vw - 148px) / 3 - 32px), (min-width: 600px) calc((100vw - 64px) / 2 - 32px), calc(100vw - 68px)"
+           width="533" height="800" style="aspect-ratio: 533 / 800" loading="lazy" decoding="async"
+           alt="">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  <figcaption class="photo-cap"><span class="photo-cap__meta"><span></span><span>2023-09-04</span></span></figcaption>
+  <figcaption class="photo-label"><span class="photo-label__line photo-label__date">2023-09-04</span><span class="photo-label__line photo-label__exp"><i>f</i>/4<span class="photo-sep"><span class="visually-hidden">, </span></span>1/25&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;360<span class="photo-sep"><span class="visually-hidden">, </span></span>24&nbsp;mm</span><span class="photo-label__swap"><span class="photo-label__line photo-label__gear">Nikon Z 7II<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-200mm f/4-6.3 VR</span><span class="photo-label__cue" aria-hidden="true"><svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>View larger</span></span></figcaption>
+  <div class="glightbox-desc photo-lb-2023-09-04-01" hidden><div class="photo-lb"><p class="photo-lb__date">2023-09-04</p><p class="photo-lb__exp"><i>f</i>/4<span class="photo-sep"><span class="visually-hidden">, </span></span>1/25&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;360<span class="photo-sep"><span class="visually-hidden">, </span></span>24&nbsp;mm</p><p class="photo-lb__gear">Nikon Z 7II<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-200mm f/4-6.3 VR</p></div></div>
 </figure>
 <figure class="photo-item" id="2026-07-12-01">
-  <a class="lightbox photo-item__link" href="assets/photos/full/2026-07-12-01.jpg" data-gallery="photos"
-     data-desc-position="right" data-glightbox="description: 2026-07-12">
-    <img src="assets/photos/grid/2026-07-12-01.jpg" srcset="assets/photos/grid/2026-07-12-01.jpg 533w, assets/photos/mid/2026-07-12-01.jpg 1200w, assets/photos/full/2026-07-12-01.jpg 1333w"
-         sizes="(min-width: 1145px) 319.17px, (min-width: 861px) calc((100vw - 187.5px) / 3), (min-width: 600px) calc((100vw - 62px) / 2), calc(100vw - 40px)"
-         width="533" height="800" style="aspect-ratio: 533 / 800" loading="lazy" decoding="async"
-         alt="">
+  <svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/><circle r="6" fill="url(#pin-blue)"/><circle r="6" fill="none" stroke="#233F80" stroke-width=".45" opacity=".8"/><ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/></svg>
+  <a class="lightbox photo-item__link" href="assets/photos/full/2026-07-12-01.jpg" data-gallery="photos" data-glightbox="description: .photo-lb-2026-07-12-01" aria-label="Photograph, 2026-07-12 — open in gallery">
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="assets/photos/grid/2026-07-12-01.jpg" srcset="assets/photos/grid/2026-07-12-01.jpg 533w, assets/photos/mid/2026-07-12-01.jpg 1200w, assets/photos/full/2026-07-12-01.jpg 1333w"
+           sizes="(min-width: 1280px) 345.33px, (min-width: 861px) calc((100vw - 148px) / 3 - 32px), (min-width: 600px) calc((100vw - 64px) / 2 - 32px), calc(100vw - 68px)"
+           width="533" height="800" style="aspect-ratio: 533 / 800" loading="lazy" decoding="async"
+           alt="">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  <figcaption class="photo-cap"><span class="photo-cap__meta"><span></span><span>2026-07-12</span></span></figcaption>
+  <figcaption class="photo-label"><span class="photo-label__line photo-label__date">2026-07-12</span><span class="photo-label__line photo-label__exp"><i>f</i>/8<span class="photo-sep"><span class="visually-hidden">, </span></span>1/2&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;100<span class="photo-sep"><span class="visually-hidden">, </span></span>18&nbsp;mm</span><span class="photo-label__swap"><span class="photo-label__line photo-label__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 14-30mm f/4 S</span><span class="photo-label__cue" aria-hidden="true"><svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>View larger</span></span></figcaption>
+  <div class="glightbox-desc photo-lb-2026-07-12-01" hidden><div class="photo-lb"><p class="photo-lb__date">2026-07-12</p><p class="photo-lb__exp"><i>f</i>/8<span class="photo-sep"><span class="visually-hidden">, </span></span>1/2&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;100<span class="photo-sep"><span class="visually-hidden">, </span></span>18&nbsp;mm</p><p class="photo-lb__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 14-30mm f/4 S</p></div></div>
 </figure>
 <figure class="photo-item" id="2026-08-27-01">
-  <a class="lightbox photo-item__link" href="assets/photos/full/2026-08-27-01.jpg" data-gallery="photos"
-     data-desc-position="bottom" data-glightbox="description: 2026-08-27">
-    <img src="assets/photos/grid/2026-08-27-01.jpg" srcset="assets/photos/grid/2026-08-27-01.jpg 800w, assets/photos/mid/2026-08-27-01.jpg 1200w, assets/photos/full/2026-08-27-01.jpg 2000w"
-         sizes="(min-width: 1145px) 319.17px, (min-width: 861px) calc((100vw - 187.5px) / 3), (min-width: 600px) calc((100vw - 62px) / 2), calc(100vw - 40px)"
-         width="800" height="533" style="aspect-ratio: 800 / 533" loading="lazy" decoding="async"
-         alt="">
+  <svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/><circle r="6" fill="url(#pin-yellow)"/><circle r="6" fill="none" stroke="#9C7B12" stroke-width=".45" opacity=".8"/><ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/></svg>
+  <a class="lightbox photo-item__link" href="assets/photos/full/2026-08-27-01.jpg" data-gallery="photos" data-glightbox="description: .photo-lb-2026-08-27-01" aria-label="Photograph, 2026-08-27 — open in gallery">
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="assets/photos/grid/2026-08-27-01.jpg" srcset="assets/photos/grid/2026-08-27-01.jpg 800w, assets/photos/mid/2026-08-27-01.jpg 1200w, assets/photos/full/2026-08-27-01.jpg 2000w"
+           sizes="(min-width: 1280px) 345.33px, (min-width: 861px) calc((100vw - 148px) / 3 - 32px), (min-width: 600px) calc((100vw - 64px) / 2 - 32px), calc(100vw - 68px)"
+           width="800" height="533" style="aspect-ratio: 800 / 533" loading="lazy" decoding="async"
+           alt="">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  <figcaption class="photo-cap"><span class="photo-cap__meta"><span></span><span>2026-08-27</span></span></figcaption>
+  <figcaption class="photo-label"><span class="photo-label__line photo-label__date">2026-08-27</span><span class="photo-label__line photo-label__exp"><i>f</i>/4<span class="photo-sep"><span class="visually-hidden">, </span></span>1/640&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;100<span class="photo-sep"><span class="visually-hidden">, </span></span>35&nbsp;mm</span><span class="photo-label__swap"><span class="photo-label__line photo-label__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-120mm f/4 S</span><span class="photo-label__cue" aria-hidden="true"><svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>View larger</span></span></figcaption>
+  <div class="glightbox-desc photo-lb-2026-08-27-01" hidden><div class="photo-lb"><p class="photo-lb__date">2026-08-27</p><p class="photo-lb__exp"><i>f</i>/4<span class="photo-sep"><span class="visually-hidden">, </span></span>1/640&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;100<span class="photo-sep"><span class="visually-hidden">, </span></span>35&nbsp;mm</p><p class="photo-lb__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-120mm f/4 S</p></div></div>
 </figure>
 <figure class="photo-item" id="2026-08-28-01">
-  <a class="lightbox photo-item__link" href="assets/photos/full/2026-08-28-01.jpg" data-gallery="photos"
-     data-desc-position="bottom" data-glightbox="description: 2026-08-28">
-    <img src="assets/photos/grid/2026-08-28-01.jpg" srcset="assets/photos/grid/2026-08-28-01.jpg 800w, assets/photos/mid/2026-08-28-01.jpg 1200w, assets/photos/full/2026-08-28-01.jpg 2000w"
-         sizes="(min-width: 1145px) 319.17px, (min-width: 861px) calc((100vw - 187.5px) / 3), (min-width: 600px) calc((100vw - 62px) / 2), calc(100vw - 40px)"
-         width="800" height="533" style="aspect-ratio: 800 / 533" loading="lazy" decoding="async"
-         alt="">
+  <svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/><circle r="6" fill="url(#pin-red)"/><circle r="6" fill="none" stroke="#8E2A22" stroke-width=".45" opacity=".8"/><ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/></svg>
+  <a class="lightbox photo-item__link" href="assets/photos/full/2026-08-28-01.jpg" data-gallery="photos" data-glightbox="description: .photo-lb-2026-08-28-01" aria-label="Photograph, 2026-08-28 — open in gallery">
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="assets/photos/grid/2026-08-28-01.jpg" srcset="assets/photos/grid/2026-08-28-01.jpg 800w, assets/photos/mid/2026-08-28-01.jpg 1200w, assets/photos/full/2026-08-28-01.jpg 2000w"
+           sizes="(min-width: 1280px) 345.33px, (min-width: 861px) calc((100vw - 148px) / 3 - 32px), (min-width: 600px) calc((100vw - 64px) / 2 - 32px), calc(100vw - 68px)"
+           width="800" height="533" style="aspect-ratio: 800 / 533" loading="lazy" decoding="async"
+           alt="">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  <figcaption class="photo-cap"><span class="photo-cap__meta"><span></span><span>2026-08-28</span></span></figcaption>
+  <figcaption class="photo-label"><span class="photo-label__line photo-label__date">2026-08-28</span><span class="photo-label__line photo-label__exp"><i>f</i>/7.1<span class="photo-sep"><span class="visually-hidden">, </span></span>1/30&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;100<span class="photo-sep"><span class="visually-hidden">, </span></span>24&nbsp;mm</span><span class="photo-label__swap"><span class="photo-label__line photo-label__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-120mm f/4 S</span><span class="photo-label__cue" aria-hidden="true"><svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>View larger</span></span></figcaption>
+  <div class="glightbox-desc photo-lb-2026-08-28-01" hidden><div class="photo-lb"><p class="photo-lb__date">2026-08-28</p><p class="photo-lb__exp"><i>f</i>/7.1<span class="photo-sep"><span class="visually-hidden">, </span></span>1/30&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;100<span class="photo-sep"><span class="visually-hidden">, </span></span>24&nbsp;mm</p><p class="photo-lb__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-120mm f/4 S</p></div></div>
 </figure>
 <figure class="photo-item" id="2026-08-29-01">
-  <a class="lightbox photo-item__link" href="assets/photos/full/2026-08-29-01.jpg" data-gallery="photos"
-     data-desc-position="bottom" data-glightbox="description: 2026-08-29">
-    <img src="assets/photos/grid/2026-08-29-01.jpg" srcset="assets/photos/grid/2026-08-29-01.jpg 800w, assets/photos/mid/2026-08-29-01.jpg 1200w, assets/photos/full/2026-08-29-01.jpg 2000w"
-         sizes="(min-width: 1145px) 319.17px, (min-width: 861px) calc((100vw - 187.5px) / 3), (min-width: 600px) calc((100vw - 62px) / 2), calc(100vw - 40px)"
-         width="800" height="533" style="aspect-ratio: 800 / 533" loading="lazy" decoding="async"
-         alt="">
+  <svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/><circle r="6" fill="url(#pin-violet)"/><circle r="6" fill="none" stroke="#55307F" stroke-width=".45" opacity=".8"/><ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/></svg>
+  <a class="lightbox photo-item__link" href="assets/photos/full/2026-08-29-01.jpg" data-gallery="photos" data-glightbox="description: .photo-lb-2026-08-29-01" aria-label="Photograph, 2026-08-29 — open in gallery">
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="assets/photos/grid/2026-08-29-01.jpg" srcset="assets/photos/grid/2026-08-29-01.jpg 800w, assets/photos/mid/2026-08-29-01.jpg 1200w, assets/photos/full/2026-08-29-01.jpg 2000w"
+           sizes="(min-width: 1280px) 345.33px, (min-width: 861px) calc((100vw - 148px) / 3 - 32px), (min-width: 600px) calc((100vw - 64px) / 2 - 32px), calc(100vw - 68px)"
+           width="800" height="533" style="aspect-ratio: 800 / 533" loading="lazy" decoding="async"
+           alt="">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  <figcaption class="photo-cap"><span class="photo-cap__meta"><span></span><span>2026-08-29</span></span></figcaption>
+  <figcaption class="photo-label"><span class="photo-label__line photo-label__date">2026-08-29</span><span class="photo-label__line photo-label__exp"><i>f</i>/8<span class="photo-sep"><span class="visually-hidden">, </span></span>1/200&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;100<span class="photo-sep"><span class="visually-hidden">, </span></span>300&nbsp;mm</span><span class="photo-label__swap"><span class="photo-label__line photo-label__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>Tamron 70-300mm F/4.5-6.3 Di III RXD</span><span class="photo-label__cue" aria-hidden="true"><svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>View larger</span></span></figcaption>
+  <div class="glightbox-desc photo-lb-2026-08-29-01" hidden><div class="photo-lb"><p class="photo-lb__date">2026-08-29</p><p class="photo-lb__exp"><i>f</i>/8<span class="photo-sep"><span class="visually-hidden">, </span></span>1/200&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;100<span class="photo-sep"><span class="visually-hidden">, </span></span>300&nbsp;mm</p><p class="photo-lb__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>Tamron 70-300mm F/4.5-6.3 Di III RXD</p></div></div>
 </figure>
 <figure class="photo-item" id="2024-06-10-01">
-  <a class="lightbox photo-item__link" href="assets/photos/full/2024-06-10-01.jpg" data-gallery="photos"
-     data-desc-position="bottom" data-glightbox="description: 2024-06-10">
-    <img src="assets/photos/grid/2024-06-10-01.jpg" srcset="assets/photos/grid/2024-06-10-01.jpg 800w, assets/photos/mid/2024-06-10-01.jpg 1200w, assets/photos/full/2024-06-10-01.jpg 2000w"
-         sizes="(min-width: 1145px) 319.17px, (min-width: 861px) calc((100vw - 187.5px) / 3), (min-width: 600px) calc((100vw - 62px) / 2), calc(100vw - 40px)"
-         width="800" height="533" style="aspect-ratio: 800 / 533" loading="lazy" decoding="async"
-         alt="">
+  <svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/><circle r="6" fill="url(#pin-orange)"/><circle r="6" fill="none" stroke="#9A5216" stroke-width=".45" opacity=".8"/><ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/></svg>
+  <a class="lightbox photo-item__link" href="assets/photos/full/2024-06-10-01.jpg" data-gallery="photos" data-glightbox="description: .photo-lb-2024-06-10-01" aria-label="Photograph, 2024-06-10 — open in gallery">
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="assets/photos/grid/2024-06-10-01.jpg" srcset="assets/photos/grid/2024-06-10-01.jpg 800w, assets/photos/mid/2024-06-10-01.jpg 1200w, assets/photos/full/2024-06-10-01.jpg 2000w"
+           sizes="(min-width: 1280px) 345.33px, (min-width: 861px) calc((100vw - 148px) / 3 - 32px), (min-width: 600px) calc((100vw - 64px) / 2 - 32px), calc(100vw - 68px)"
+           width="800" height="533" style="aspect-ratio: 800 / 533" loading="lazy" decoding="async"
+           alt="">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  <figcaption class="photo-cap"><span class="photo-cap__meta"><span></span><span>2024-06-10</span></span></figcaption>
+  <figcaption class="photo-label"><span class="photo-label__line photo-label__date">2024-06-10</span><span class="photo-label__swap"><span class="photo-label__line photo-label__exp"><i>f</i>/2.8<span class="photo-sep"><span class="visually-hidden">, </span></span>1/25&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;1250<span class="photo-sep"><span class="visually-hidden">, </span></span>28&nbsp;mm</span><span class="photo-label__cue" aria-hidden="true"><svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>View larger</span></span></figcaption>
+  <div class="glightbox-desc photo-lb-2024-06-10-01" hidden><div class="photo-lb"><p class="photo-lb__date">2024-06-10</p><p class="photo-lb__exp"><i>f</i>/2.8<span class="photo-sep"><span class="visually-hidden">, </span></span>1/25&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;1250<span class="photo-sep"><span class="visually-hidden">, </span></span>28&nbsp;mm</p></div></div>
 </figure>
 <figure class="photo-item" id="2025-03-17-01">
-  <a class="lightbox photo-item__link" href="assets/photos/full/2025-03-17-01.jpg" data-gallery="photos"
-     data-desc-position="right" data-glightbox="description: 2025-03-17">
-    <img src="assets/photos/grid/2025-03-17-01.jpg" srcset="assets/photos/grid/2025-03-17-01.jpg 533w, assets/photos/mid/2025-03-17-01.jpg 1200w, assets/photos/full/2025-03-17-01.jpg 1333w"
-         sizes="(min-width: 1145px) 319.17px, (min-width: 861px) calc((100vw - 187.5px) / 3), (min-width: 600px) calc((100vw - 62px) / 2), calc(100vw - 40px)"
-         width="533" height="800" style="aspect-ratio: 533 / 800" loading="lazy" decoding="async"
-         alt="">
+  <svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/><circle r="6" fill="url(#pin-blue)"/><circle r="6" fill="none" stroke="#233F80" stroke-width=".45" opacity=".8"/><ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/></svg>
+  <a class="lightbox photo-item__link" href="assets/photos/full/2025-03-17-01.jpg" data-gallery="photos" data-glightbox="description: .photo-lb-2025-03-17-01" aria-label="Photograph, 2025-03-17 — open in gallery">
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="assets/photos/grid/2025-03-17-01.jpg" srcset="assets/photos/grid/2025-03-17-01.jpg 533w, assets/photos/mid/2025-03-17-01.jpg 1200w, assets/photos/full/2025-03-17-01.jpg 1333w"
+           sizes="(min-width: 1280px) 345.33px, (min-width: 861px) calc((100vw - 148px) / 3 - 32px), (min-width: 600px) calc((100vw - 64px) / 2 - 32px), calc(100vw - 68px)"
+           width="533" height="800" style="aspect-ratio: 533 / 800" loading="lazy" decoding="async"
+           alt="">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  <figcaption class="photo-cap"><span class="photo-cap__meta"><span></span><span>2025-03-17</span></span></figcaption>
+  <figcaption class="photo-label"><span class="photo-label__line photo-label__date">2025-03-17</span><span class="photo-label__line photo-label__exp"><i>f</i>/4<span class="photo-sep"><span class="visually-hidden">, </span></span>1/250&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;1600<span class="photo-sep"><span class="visually-hidden">, </span></span>24&nbsp;mm</span><span class="photo-label__swap"><span class="photo-label__line photo-label__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-200mm f/4-6.3 VR</span><span class="photo-label__cue" aria-hidden="true"><svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>View larger</span></span></figcaption>
+  <div class="glightbox-desc photo-lb-2025-03-17-01" hidden><div class="photo-lb"><p class="photo-lb__date">2025-03-17</p><p class="photo-lb__exp"><i>f</i>/4<span class="photo-sep"><span class="visually-hidden">, </span></span>1/250&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;1600<span class="photo-sep"><span class="visually-hidden">, </span></span>24&nbsp;mm</p><p class="photo-lb__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-200mm f/4-6.3 VR</p></div></div>
 </figure>
 <figure class="photo-item" id="2026-03-15-01">
-  <a class="lightbox photo-item__link" href="assets/photos/full/2026-03-15-01.jpg" data-gallery="photos"
-     data-desc-position="bottom" data-glightbox="description: 2026-03-15">
-    <img src="assets/photos/grid/2026-03-15-01.jpg" srcset="assets/photos/grid/2026-03-15-01.jpg 800w, assets/photos/mid/2026-03-15-01.jpg 1200w, assets/photos/full/2026-03-15-01.jpg 2000w"
-         sizes="(min-width: 1145px) 319.17px, (min-width: 861px) calc((100vw - 187.5px) / 3), (min-width: 600px) calc((100vw - 62px) / 2), calc(100vw - 40px)"
-         width="800" height="533" style="aspect-ratio: 800 / 533" loading="lazy" decoding="async"
-         alt="">
+  <svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/><circle r="6" fill="url(#pin-green)"/><circle r="6" fill="none" stroke="#2C6334" stroke-width=".45" opacity=".8"/><ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/></svg>
+  <a class="lightbox photo-item__link" href="assets/photos/full/2026-03-15-01.jpg" data-gallery="photos" data-glightbox="description: .photo-lb-2026-03-15-01" aria-label="Photograph, 2026-03-15 — open in gallery">
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="assets/photos/grid/2026-03-15-01.jpg" srcset="assets/photos/grid/2026-03-15-01.jpg 800w, assets/photos/mid/2026-03-15-01.jpg 1200w, assets/photos/full/2026-03-15-01.jpg 2000w"
+           sizes="(min-width: 1280px) 345.33px, (min-width: 861px) calc((100vw - 148px) / 3 - 32px), (min-width: 600px) calc((100vw - 64px) / 2 - 32px), calc(100vw - 68px)"
+           width="800" height="533" style="aspect-ratio: 800 / 533" loading="lazy" decoding="async"
+           alt="">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  <figcaption class="photo-cap"><span class="photo-cap__meta"><span></span><span>2026-03-15</span></span></figcaption>
+  <figcaption class="photo-label"><span class="photo-label__line photo-label__date">2026-03-15</span><span class="photo-label__line photo-label__exp"><i>f</i>/8<span class="photo-sep"><span class="visually-hidden">, </span></span>1/25&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;320<span class="photo-sep"><span class="visually-hidden">, </span></span>24&nbsp;mm</span><span class="photo-label__swap"><span class="photo-label__line photo-label__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-120mm f/4 S</span><span class="photo-label__cue" aria-hidden="true"><svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>View larger</span></span></figcaption>
+  <div class="glightbox-desc photo-lb-2026-03-15-01" hidden><div class="photo-lb"><p class="photo-lb__date">2026-03-15</p><p class="photo-lb__exp"><i>f</i>/8<span class="photo-sep"><span class="visually-hidden">, </span></span>1/25&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;320<span class="photo-sep"><span class="visually-hidden">, </span></span>24&nbsp;mm</p><p class="photo-lb__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-120mm f/4 S</p></div></div>
 </figure>
 <figure class="photo-item" id="2025-09-01-01">
-  <a class="lightbox photo-item__link" href="assets/photos/full/2025-09-01-01.jpg" data-gallery="photos"
-     data-desc-position="right" data-glightbox="description: 2025-09-01">
-    <img src="assets/photos/grid/2025-09-01-01.jpg" srcset="assets/photos/grid/2025-09-01-01.jpg 531w, assets/photos/mid/2025-09-01-01.jpg 1200w, assets/photos/full/2025-09-01-01.jpg 1328w"
-         sizes="(min-width: 1145px) 319.17px, (min-width: 861px) calc((100vw - 187.5px) / 3), (min-width: 600px) calc((100vw - 62px) / 2), calc(100vw - 40px)"
-         width="531" height="800" style="aspect-ratio: 531 / 800" loading="lazy" decoding="async"
-         alt="">
+  <svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/><circle r="6" fill="url(#pin-red)"/><circle r="6" fill="none" stroke="#8E2A22" stroke-width=".45" opacity=".8"/><ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/></svg>
+  <a class="lightbox photo-item__link" href="assets/photos/full/2025-09-01-01.jpg" data-gallery="photos" data-glightbox="description: .photo-lb-2025-09-01-01" aria-label="Photograph, 2025-09-01 — open in gallery">
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="assets/photos/grid/2025-09-01-01.jpg" srcset="assets/photos/grid/2025-09-01-01.jpg 531w, assets/photos/mid/2025-09-01-01.jpg 1200w, assets/photos/full/2025-09-01-01.jpg 1328w"
+           sizes="(min-width: 1280px) 345.33px, (min-width: 861px) calc((100vw - 148px) / 3 - 32px), (min-width: 600px) calc((100vw - 64px) / 2 - 32px), calc(100vw - 68px)"
+           width="531" height="800" style="aspect-ratio: 531 / 800" loading="lazy" decoding="async"
+           alt="">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  <figcaption class="photo-cap"><span class="photo-cap__meta"><span></span><span>2025-09-01</span></span></figcaption>
+  <figcaption class="photo-label"><span class="photo-label__line photo-label__date">2025-09-01</span><span class="photo-label__line photo-label__exp"><i>f</i>/11<span class="photo-sep"><span class="visually-hidden">, </span></span>1/50&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;100<span class="photo-sep"><span class="visually-hidden">, </span></span>24&nbsp;mm</span><span class="photo-label__swap"><span class="photo-label__line photo-label__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-120mm f/4 S</span><span class="photo-label__cue" aria-hidden="true"><svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>View larger</span></span></figcaption>
+  <div class="glightbox-desc photo-lb-2025-09-01-01" hidden><div class="photo-lb"><p class="photo-lb__date">2025-09-01</p><p class="photo-lb__exp"><i>f</i>/11<span class="photo-sep"><span class="visually-hidden">, </span></span>1/50&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;100<span class="photo-sep"><span class="visually-hidden">, </span></span>24&nbsp;mm</p><p class="photo-lb__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-120mm f/4 S</p></div></div>
 </figure>
 <figure class="photo-item" id="2024-04-09-01">
-  <a class="lightbox photo-item__link" href="assets/photos/full/2024-04-09-01.jpg" data-gallery="photos"
-     data-desc-position="right" data-glightbox="description: 2024-04-09">
-    <img src="assets/photos/grid/2024-04-09-01.jpg" srcset="assets/photos/grid/2024-04-09-01.jpg 516w, assets/photos/mid/2024-04-09-01.jpg 1200w, assets/photos/full/2024-04-09-01.jpg 1291w"
-         sizes="(min-width: 1145px) 319.17px, (min-width: 861px) calc((100vw - 187.5px) / 3), (min-width: 600px) calc((100vw - 62px) / 2), calc(100vw - 40px)"
-         width="516" height="800" style="aspect-ratio: 516 / 800" loading="lazy" decoding="async"
-         alt="">
+  <svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/><circle r="6" fill="url(#pin-yellow)"/><circle r="6" fill="none" stroke="#9C7B12" stroke-width=".45" opacity=".8"/><ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/></svg>
+  <a class="lightbox photo-item__link" href="assets/photos/full/2024-04-09-01.jpg" data-gallery="photos" data-glightbox="description: .photo-lb-2024-04-09-01" aria-label="Photograph, 2024-04-09 — open in gallery">
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="assets/photos/grid/2024-04-09-01.jpg" srcset="assets/photos/grid/2024-04-09-01.jpg 516w, assets/photos/mid/2024-04-09-01.jpg 1200w, assets/photos/full/2024-04-09-01.jpg 1291w"
+           sizes="(min-width: 1280px) 345.33px, (min-width: 861px) calc((100vw - 148px) / 3 - 32px), (min-width: 600px) calc((100vw - 64px) / 2 - 32px), calc(100vw - 68px)"
+           width="516" height="800" style="aspect-ratio: 516 / 800" loading="lazy" decoding="async"
+           alt="">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  <figcaption class="photo-cap"><span class="photo-cap__meta"><span></span><span>2024-04-09</span></span></figcaption>
+  <figcaption class="photo-label"><span class="photo-label__line photo-label__date">2024-04-09</span><span class="photo-label__line photo-label__exp"><i>f</i>/6.3<span class="photo-sep"><span class="visually-hidden">, </span></span>1/250&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;64<span class="photo-sep"><span class="visually-hidden">, </span></span>200&nbsp;mm</span><span class="photo-label__swap"><span class="photo-label__line photo-label__gear">Nikon Z 7II<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-200mm f/4-6.3 VR</span><span class="photo-label__cue" aria-hidden="true"><svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>View larger</span></span></figcaption>
+  <div class="glightbox-desc photo-lb-2024-04-09-01" hidden><div class="photo-lb"><p class="photo-lb__date">2024-04-09</p><p class="photo-lb__exp"><i>f</i>/6.3<span class="photo-sep"><span class="visually-hidden">, </span></span>1/250&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;64<span class="photo-sep"><span class="visually-hidden">, </span></span>200&nbsp;mm</p><p class="photo-lb__gear">Nikon Z 7II<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-200mm f/4-6.3 VR</p></div></div>
 </figure>
 <figure class="photo-item" id="2024-12-29-01">
-  <a class="lightbox photo-item__link" href="assets/photos/full/2024-12-29-01.jpg" data-gallery="photos"
-     data-desc-position="bottom" data-glightbox="description: 2024-12-29">
-    <img src="assets/photos/grid/2024-12-29-01.jpg" srcset="assets/photos/grid/2024-12-29-01.jpg 800w, assets/photos/mid/2024-12-29-01.jpg 1200w, assets/photos/full/2024-12-29-01.jpg 2000w"
-         sizes="(min-width: 1145px) 319.17px, (min-width: 861px) calc((100vw - 187.5px) / 3), (min-width: 600px) calc((100vw - 62px) / 2), calc(100vw - 40px)"
-         width="800" height="506" style="aspect-ratio: 800 / 506" loading="lazy" decoding="async"
-         alt="">
+  <svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/><circle r="6" fill="url(#pin-orange)"/><circle r="6" fill="none" stroke="#9A5216" stroke-width=".45" opacity=".8"/><ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/></svg>
+  <a class="lightbox photo-item__link" href="assets/photos/full/2024-12-29-01.jpg" data-gallery="photos" data-glightbox="description: .photo-lb-2024-12-29-01" aria-label="Photograph, 2024-12-29 — open in gallery">
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="assets/photos/grid/2024-12-29-01.jpg" srcset="assets/photos/grid/2024-12-29-01.jpg 800w, assets/photos/mid/2024-12-29-01.jpg 1200w, assets/photos/full/2024-12-29-01.jpg 2000w"
+           sizes="(min-width: 1280px) 345.33px, (min-width: 861px) calc((100vw - 148px) / 3 - 32px), (min-width: 600px) calc((100vw - 64px) / 2 - 32px), calc(100vw - 68px)"
+           width="800" height="506" style="aspect-ratio: 800 / 506" loading="lazy" decoding="async"
+           alt="">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  <figcaption class="photo-cap"><span class="photo-cap__meta"><span></span><span>2024-12-29</span></span></figcaption>
+  <figcaption class="photo-label"><span class="photo-label__line photo-label__date">2024-12-29</span><span class="photo-label__line photo-label__exp"><i>f</i>/7.1<span class="photo-sep"><span class="visually-hidden">, </span></span>1/250&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;100<span class="photo-sep"><span class="visually-hidden">, </span></span>25.5&nbsp;mm</span><span class="photo-label__swap"><span class="photo-label__line photo-label__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 14-30mm f/4 S</span><span class="photo-label__cue" aria-hidden="true"><svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>View larger</span></span></figcaption>
+  <div class="glightbox-desc photo-lb-2024-12-29-01" hidden><div class="photo-lb"><p class="photo-lb__date">2024-12-29</p><p class="photo-lb__exp"><i>f</i>/7.1<span class="photo-sep"><span class="visually-hidden">, </span></span>1/250&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;100<span class="photo-sep"><span class="visually-hidden">, </span></span>25.5&nbsp;mm</p><p class="photo-lb__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 14-30mm f/4 S</p></div></div>
 </figure>
 <figure class="photo-item" id="2022-10-29-01">
-  <a class="lightbox photo-item__link" href="assets/photos/full/2022-10-29-01.jpg" data-gallery="photos"
-     data-desc-position="bottom" data-glightbox="description: 2022-10-29">
-    <img src="assets/photos/grid/2022-10-29-01.jpg" srcset="assets/photos/grid/2022-10-29-01.jpg 800w, assets/photos/mid/2022-10-29-01.jpg 1200w, assets/photos/full/2022-10-29-01.jpg 2000w"
-         sizes="(min-width: 1145px) 319.17px, (min-width: 861px) calc((100vw - 187.5px) / 3), (min-width: 600px) calc((100vw - 62px) / 2), calc(100vw - 40px)"
-         width="800" height="600" style="aspect-ratio: 800 / 600" loading="lazy" decoding="async"
-         alt="">
+  <svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/><circle r="6" fill="url(#pin-blue)"/><circle r="6" fill="none" stroke="#233F80" stroke-width=".45" opacity=".8"/><ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/></svg>
+  <a class="lightbox photo-item__link" href="assets/photos/full/2022-10-29-01.jpg" data-gallery="photos" data-glightbox="description: .photo-lb-2022-10-29-01" aria-label="Photograph, 2022-10-29 — open in gallery">
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="assets/photos/grid/2022-10-29-01.jpg" srcset="assets/photos/grid/2022-10-29-01.jpg 800w, assets/photos/mid/2022-10-29-01.jpg 1200w, assets/photos/full/2022-10-29-01.jpg 2000w"
+           sizes="(min-width: 1280px) 345.33px, (min-width: 861px) calc((100vw - 148px) / 3 - 32px), (min-width: 600px) calc((100vw - 64px) / 2 - 32px), calc(100vw - 68px)"
+           width="800" height="600" style="aspect-ratio: 800 / 600" loading="lazy" decoding="async"
+           alt="">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  <figcaption class="photo-cap"><span class="photo-cap__meta"><span></span><span>2022-10-29</span></span></figcaption>
+  <figcaption class="photo-label"><span class="photo-label__line photo-label__date">2022-10-29</span><span class="photo-label__line photo-label__exp"><i>f</i>/4.1<span class="photo-sep"><span class="visually-hidden">, </span></span>1/200&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;50<span class="photo-sep"><span class="visually-hidden">, </span></span>22&nbsp;mm</span><span class="photo-label__swap"><span class="photo-label__line photo-label__gear">Xiaomi 12S Ultra</span><span class="photo-label__cue" aria-hidden="true"><svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>View larger</span></span></figcaption>
+  <div class="glightbox-desc photo-lb-2022-10-29-01" hidden><div class="photo-lb"><p class="photo-lb__date">2022-10-29</p><p class="photo-lb__exp"><i>f</i>/4.1<span class="photo-sep"><span class="visually-hidden">, </span></span>1/200&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;50<span class="photo-sep"><span class="visually-hidden">, </span></span>22&nbsp;mm</p><p class="photo-lb__gear">Xiaomi 12S Ultra</p></div></div>
 </figure>
 <figure class="photo-item" id="2026-10-24-01">
-  <a class="lightbox photo-item__link" href="assets/photos/full/2026-10-24-01.jpg" data-gallery="photos"
-     data-desc-position="bottom" data-glightbox="description: 2026-10-24">
-    <img src="assets/photos/grid/2026-10-24-01.jpg" srcset="assets/photos/grid/2026-10-24-01.jpg 800w, assets/photos/mid/2026-10-24-01.jpg 1200w, assets/photos/full/2026-10-24-01.jpg 2000w"
-         sizes="(min-width: 1145px) 319.17px, (min-width: 861px) calc((100vw - 187.5px) / 3), (min-width: 600px) calc((100vw - 62px) / 2), calc(100vw - 40px)"
-         width="800" height="533" style="aspect-ratio: 800 / 533" loading="lazy" decoding="async"
-         alt="">
+  <svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/><circle r="6" fill="url(#pin-violet)"/><circle r="6" fill="none" stroke="#55307F" stroke-width=".45" opacity=".8"/><ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/></svg>
+  <a class="lightbox photo-item__link" href="assets/photos/full/2026-10-24-01.jpg" data-gallery="photos" data-glightbox="description: .photo-lb-2026-10-24-01" aria-label="Photograph, 2026-10-24 — open in gallery">
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="assets/photos/grid/2026-10-24-01.jpg" srcset="assets/photos/grid/2026-10-24-01.jpg 800w, assets/photos/mid/2026-10-24-01.jpg 1200w, assets/photos/full/2026-10-24-01.jpg 2000w"
+           sizes="(min-width: 1280px) 345.33px, (min-width: 861px) calc((100vw - 148px) / 3 - 32px), (min-width: 600px) calc((100vw - 64px) / 2 - 32px), calc(100vw - 68px)"
+           width="800" height="533" style="aspect-ratio: 800 / 533" loading="lazy" decoding="async"
+           alt="">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  <figcaption class="photo-cap"><span class="photo-cap__meta"><span></span><span>2026-10-24</span></span></figcaption>
+  <figcaption class="photo-label"><span class="photo-label__line photo-label__date">2026-10-24</span><span class="photo-label__line photo-label__exp"><i>f</i>/4<span class="photo-sep"><span class="visually-hidden">, </span></span>1/500&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;5600<span class="photo-sep"><span class="visually-hidden">, </span></span>120&nbsp;mm</span><span class="photo-label__swap"><span class="photo-label__line photo-label__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-120mm f/4 S</span><span class="photo-label__cue" aria-hidden="true"><svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>View larger</span></span></figcaption>
+  <div class="glightbox-desc photo-lb-2026-10-24-01" hidden><div class="photo-lb"><p class="photo-lb__date">2026-10-24</p><p class="photo-lb__exp"><i>f</i>/4<span class="photo-sep"><span class="visually-hidden">, </span></span>1/500&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;5600<span class="photo-sep"><span class="visually-hidden">, </span></span>120&nbsp;mm</p><p class="photo-lb__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-120mm f/4 S</p></div></div>
 </figure>
 <figure class="photo-item" id="2026-10-24-02">
-  <a class="lightbox photo-item__link" href="assets/photos/full/2026-10-24-02.jpg" data-gallery="photos"
-     data-desc-position="right" data-glightbox="description: 2026-10-24">
-    <img src="assets/photos/grid/2026-10-24-02.jpg" srcset="assets/photos/grid/2026-10-24-02.jpg 533w, assets/photos/mid/2026-10-24-02.jpg 1200w, assets/photos/full/2026-10-24-02.jpg 1333w"
-         sizes="(min-width: 1145px) 319.17px, (min-width: 861px) calc((100vw - 187.5px) / 3), (min-width: 600px) calc((100vw - 62px) / 2), calc(100vw - 40px)"
-         width="533" height="800" style="aspect-ratio: 533 / 800" loading="lazy" decoding="async"
-         alt="">
+  <svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/><circle r="6" fill="url(#pin-green)"/><circle r="6" fill="none" stroke="#2C6334" stroke-width=".45" opacity=".8"/><ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/></svg>
+  <a class="lightbox photo-item__link" href="assets/photos/full/2026-10-24-02.jpg" data-gallery="photos" data-glightbox="description: .photo-lb-2026-10-24-02" aria-label="Photograph, 2026-10-24 — open in gallery">
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="assets/photos/grid/2026-10-24-02.jpg" srcset="assets/photos/grid/2026-10-24-02.jpg 533w, assets/photos/mid/2026-10-24-02.jpg 1200w, assets/photos/full/2026-10-24-02.jpg 1333w"
+           sizes="(min-width: 1280px) 345.33px, (min-width: 861px) calc((100vw - 148px) / 3 - 32px), (min-width: 600px) calc((100vw - 64px) / 2 - 32px), calc(100vw - 68px)"
+           width="533" height="800" style="aspect-ratio: 533 / 800" loading="lazy" decoding="async"
+           alt="">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  <figcaption class="photo-cap"><span class="photo-cap__meta"><span></span><span>2026-10-24</span></span></figcaption>
+  <figcaption class="photo-label"><span class="photo-label__line photo-label__date">2026-10-24</span><span class="photo-label__line photo-label__exp"><i>f</i>/11<span class="photo-sep"><span class="visually-hidden">, </span></span>1/250&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;220<span class="photo-sep"><span class="visually-hidden">, </span></span>120&nbsp;mm</span><span class="photo-label__swap"><span class="photo-label__line photo-label__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-120mm f/4 S</span><span class="photo-label__cue" aria-hidden="true"><svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>View larger</span></span></figcaption>
+  <div class="glightbox-desc photo-lb-2026-10-24-02" hidden><div class="photo-lb"><p class="photo-lb__date">2026-10-24</p><p class="photo-lb__exp"><i>f</i>/11<span class="photo-sep"><span class="visually-hidden">, </span></span>1/250&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;220<span class="photo-sep"><span class="visually-hidden">, </span></span>120&nbsp;mm</p><p class="photo-lb__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-120mm f/4 S</p></div></div>
 </figure>
 <figure class="photo-item" id="2026-10-24-03">
-  <a class="lightbox photo-item__link" href="assets/photos/full/2026-10-24-03.jpg" data-gallery="photos"
-     data-desc-position="bottom" data-glightbox="description: 2026-10-24">
-    <img src="assets/photos/grid/2026-10-24-03.jpg" srcset="assets/photos/grid/2026-10-24-03.jpg 800w, assets/photos/mid/2026-10-24-03.jpg 1200w, assets/photos/full/2026-10-24-03.jpg 2000w"
-         sizes="(min-width: 1145px) 319.17px, (min-width: 861px) calc((100vw - 187.5px) / 3), (min-width: 600px) calc((100vw - 62px) / 2), calc(100vw - 40px)"
-         width="800" height="533" style="aspect-ratio: 800 / 533" loading="lazy" decoding="async"
-         alt="">
+  <svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/><circle r="6" fill="url(#pin-red)"/><circle r="6" fill="none" stroke="#8E2A22" stroke-width=".45" opacity=".8"/><ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/></svg>
+  <a class="lightbox photo-item__link" href="assets/photos/full/2026-10-24-03.jpg" data-gallery="photos" data-glightbox="description: .photo-lb-2026-10-24-03" aria-label="Photograph, 2026-10-24 — open in gallery">
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="assets/photos/grid/2026-10-24-03.jpg" srcset="assets/photos/grid/2026-10-24-03.jpg 800w, assets/photos/mid/2026-10-24-03.jpg 1200w, assets/photos/full/2026-10-24-03.jpg 2000w"
+           sizes="(min-width: 1280px) 345.33px, (min-width: 861px) calc((100vw - 148px) / 3 - 32px), (min-width: 600px) calc((100vw - 64px) / 2 - 32px), calc(100vw - 68px)"
+           width="800" height="533" style="aspect-ratio: 800 / 533" loading="lazy" decoding="async"
+           alt="">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  <figcaption class="photo-cap"><span class="photo-cap__meta"><span></span><span>2026-10-24</span></span></figcaption>
+  <figcaption class="photo-label"><span class="photo-label__line photo-label__date">2026-10-24</span><span class="photo-label__line photo-label__exp"><i>f</i>/14<span class="photo-sep"><span class="visually-hidden">, </span></span>1/30&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;320<span class="photo-sep"><span class="visually-hidden">, </span></span>120&nbsp;mm</span><span class="photo-label__swap"><span class="photo-label__line photo-label__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-120mm f/4 S</span><span class="photo-label__cue" aria-hidden="true"><svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>View larger</span></span></figcaption>
+  <div class="glightbox-desc photo-lb-2026-10-24-03" hidden><div class="photo-lb"><p class="photo-lb__date">2026-10-24</p><p class="photo-lb__exp"><i>f</i>/14<span class="photo-sep"><span class="visually-hidden">, </span></span>1/30&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;320<span class="photo-sep"><span class="visually-hidden">, </span></span>120&nbsp;mm</p><p class="photo-lb__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-120mm f/4 S</p></div></div>
 </figure>
 <figure class="photo-item" id="2026-10-24-04">
-  <a class="lightbox photo-item__link" href="assets/photos/full/2026-10-24-04.jpg" data-gallery="photos"
-     data-desc-position="right" data-glightbox="description: 2026-10-24">
-    <img src="assets/photos/grid/2026-10-24-04.jpg" srcset="assets/photos/grid/2026-10-24-04.jpg 533w, assets/photos/mid/2026-10-24-04.jpg 1200w, assets/photos/full/2026-10-24-04.jpg 1333w"
-         sizes="(min-width: 1145px) 319.17px, (min-width: 861px) calc((100vw - 187.5px) / 3), (min-width: 600px) calc((100vw - 62px) / 2), calc(100vw - 40px)"
-         width="533" height="800" style="aspect-ratio: 533 / 800" loading="lazy" decoding="async"
-         alt="">
+  <svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/><circle r="6" fill="url(#pin-orange)"/><circle r="6" fill="none" stroke="#9A5216" stroke-width=".45" opacity=".8"/><ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/></svg>
+  <a class="lightbox photo-item__link" href="assets/photos/full/2026-10-24-04.jpg" data-gallery="photos" data-glightbox="description: .photo-lb-2026-10-24-04" aria-label="Photograph, 2026-10-24 — open in gallery">
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="assets/photos/grid/2026-10-24-04.jpg" srcset="assets/photos/grid/2026-10-24-04.jpg 533w, assets/photos/mid/2026-10-24-04.jpg 1200w, assets/photos/full/2026-10-24-04.jpg 1333w"
+           sizes="(min-width: 1280px) 345.33px, (min-width: 861px) calc((100vw - 148px) / 3 - 32px), (min-width: 600px) calc((100vw - 64px) / 2 - 32px), calc(100vw - 68px)"
+           width="533" height="800" style="aspect-ratio: 533 / 800" loading="lazy" decoding="async"
+           alt="">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  <figcaption class="photo-cap"><span class="photo-cap__meta"><span></span><span>2026-10-24</span></span></figcaption>
+  <figcaption class="photo-label"><span class="photo-label__line photo-label__date">2026-10-24</span><span class="photo-label__line photo-label__exp"><i>f</i>/11<span class="photo-sep"><span class="visually-hidden">, </span></span>1/250&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;560<span class="photo-sep"><span class="visually-hidden">, </span></span>56&nbsp;mm</span><span class="photo-label__swap"><span class="photo-label__line photo-label__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-120mm f/4 S</span><span class="photo-label__cue" aria-hidden="true"><svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>View larger</span></span></figcaption>
+  <div class="glightbox-desc photo-lb-2026-10-24-04" hidden><div class="photo-lb"><p class="photo-lb__date">2026-10-24</p><p class="photo-lb__exp"><i>f</i>/11<span class="photo-sep"><span class="visually-hidden">, </span></span>1/250&nbsp;s<span class="photo-sep"><span class="visually-hidden">, </span></span>ISO&nbsp;560<span class="photo-sep"><span class="visually-hidden">, </span></span>56&nbsp;mm</p><p class="photo-lb__gear">Nikon Z f<span class="photo-sep"><span class="visually-hidden">, </span></span>NIKKOR Z 24-120mm f/4 S</p></div></div>
 </figure>
 </div>
 ```

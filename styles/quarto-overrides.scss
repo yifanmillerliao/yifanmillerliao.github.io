@@ -52,6 +52,22 @@
   .page-layout-full > main.content.column-page { grid-column: screen-start / screen-end; }
 }
 
+// The photography page from 861: its content runs min(100vw - 80px, 1200px),
+// centred, instead of Quarto's page column (about 1010px at its widest), so
+// its wall of cards is wider than the other pages (styles/pages/
+// photography-page.scss). The navbar and the footer keep the site's wrap;
+// below 861 the page keeps the wide pages' screen columns, above.
+@include from($bp-narrow) {
+  body.page-photos .page-layout-full > main.content.column-page {
+    grid-column: screen-start / screen-end;
+    justify-self: center;
+    width: min(calc(100vw - #{$photo-wall-margin}), #{$photo-wall-max});
+    max-width: none;              // the wide pages' 1120px wrap (base.scss)
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
 // The home page's column at full opacity. Quarto gives .column-page
 // opacity .999 beside its z-index (a grid item's z-index makes the stacking
 // context on its own); where the column is drawn as a layer of its own (below
@@ -259,9 +275,25 @@ body:not(.glightbox-mobile) .glightbox-container .ginner-container {
     background-color: transparent;
   }
 }
-// The photography page keeps its captions: a photo caption is two lines.
+// The photography page keeps its label under the photograph at every width.
 body.page-photos .glightbox-container .gslide-description {
   display: block !important;  // against the two rules above, and the script
+  max-width: none !important; // glightbox writes the photograph's width on it, inline, each slide
+}
+// Its photograph sized from the screen (styles/pages/photography-page.scss):
+// glightbox writes a max-height on the image, inline, on every slide. The
+// room is for the label's usual lines; a longer label takes its extra height
+// from the photograph (--photo-lb-more, set by assets/html/photo-grid.html).
+body.page-photos .glightbox-container .gslide-image img {
+  max-width: calc(100vw - #{$lb-room-x}) !important;                                   // against glightbox's inline style
+  max-height: calc(100vh - #{$lb-room-y} - var(--photo-lb-more, 0px)) !important;      // against glightbox's inline style
+}
+@include below($bp-phone) {
+  body.page-photos .glightbox-container .gslide-image img {
+    max-width: calc(100vw - #{$lb-room-x-phone}) !important;                                // against glightbox's inline style
+    max-height: calc(100vh - #{$lb-room-y-phone} - var(--photo-lb-more, 0px)) !important;   // against glightbox's inline style
+    max-height: calc(100dvh - #{$lb-room-y-phone} - var(--photo-lb-more, 0px)) !important;  // the same, under a phone's bars
+  }
 }
 
 // ── Callouts ─────────────────────────────────────────────────

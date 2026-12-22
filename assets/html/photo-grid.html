@@ -1,19 +1,24 @@
 <script src="assets/vendor/glightbox/glightbox.min.js"></script>
 <script>
 /*
- * Masonry for the photography page.
+ * The photography page's columns.
  *
- * Places each figure in whichever column is currently shortest, walking the
- * photographs in data order, so the first ones form the first row and reading
- * order runs roughly left to right. CSS multi-column is the easy way to get
- * this shape and the wrong one: it fills each column top to bottom, which
- * reorders the collection.
+ * Each card goes to whichever column is currently shortest, walking the
+ * photographs in photos.yml's order, so the first ones form the first row and
+ * reading order runs roughly left to right. CSS multi-column is the easy way
+ * to get this shape and the wrong one: it fills each column top to bottom,
+ * which reorders the collection.
+ *
+ * A column's height is read from the layout as each card goes in: the card's
+ * real chrome (its padding and frames, and its label's lines) and the
+ * photograph's box, which the tool sizes from the photograph's own ratio
+ * (aspect-ratio), so the deal never waits for an image to load.
  *
  * Column count follows the site's tiers (styles/tokens.scss): three from
  * 861, two from 600, one on a phone. The widths are asked of matchMedia, as
  * the stylesheet's breakpoints are: on a phone, window.innerWidth can still
  * give the browser's wide default when this first runs, which dealt the
- * desktop's three columns. The figures are re-dealt when the tier changes.
+ * desktop's three columns. The cards are re-dealt when the tier changes.
  */
 (function () {
   var three = window.matchMedia("(min-width: 861px)");
@@ -33,22 +38,17 @@
       var c = document.createElement("div");
       c.className = "photo-col";
       grid.appendChild(c);
-      cols.push({ el: c, h: 0 });
+      cols.push(c);
     }
-    items.forEach(function (fig) {
+    items.forEach(function (card) {
       var target = cols[0];
-      for (var i = 1; i < cols.length; i++) if (cols[i].h < target.h) target = cols[i];
-      target.el.appendChild(fig);
-      // Height is predicted from the photograph's own ratio, not measured, so
-      // the deal does not depend on whether the image has loaded yet.
-      var img = fig.querySelector("img");
-      var ratio = img && img.width && img.height ? img.height / img.width : 0.667;
-      target.h += ratio + 0.24;   // the caption's rough share of a column width
+      for (var i = 1; i < cols.length; i++) if (cols[i].offsetHeight < target.offsetHeight) target = cols[i];
+      target.appendChild(card);
     });
   }
 
   /* The home page's strip links to single photographs (photography.html#id).
-     The browser scrolls to the figure before the columns are dealt, which moves
+     The browser scrolls to the card before the columns are dealt, which moves
      it, so the jump is made again once they are in place, and once more after
      the page has loaded unless the reader has scrolled in the meantime. */
   function revealHash() {
@@ -89,22 +89,78 @@
  * The gallery's own lightbox.
  *
  * Quarto only wires glightbox into pages whose images its own filter created,
- * and these figures are written by tools/build_photos.py, so the page carries
- * its own copy of the library and starts it here. That also keeps the article
- * untouched: it keeps Quarto's instance, one gallery per figure, while this
- * page is a single gallery of every photograph, with arrows and swipe.
+ * and these cards are written by tools/build_photos.py, so the page carries
+ * its own copy of the library and starts it here. That also keeps the
+ * articles untouched: they keep Quarto's instance, one gallery per figure,
+ * while this page is a single gallery of every photograph, looping, with the
+ * arrow keys, Esc, swipe and a click outside to close.
+ *
+ * Its look is styles/pages/photography-page.scss: the photograph alone on the
+ * page's paper, in its gold frame, with the card's label under it (each
+ * card's hidden .glightbox-desc, named in its data-glightbox). Here: the
+ * buttons' drawings, slides that crossfade (glightbox would slide them on a
+ * touch screen; with less motion, nothing moves), the counter, and focus,
+ * which goes to the dialog and back to the card on close. The photograph is
+ * never enlarged past the screen's room, so glightbox's zoom is off.
+ *
+ * That room (quarto-overrides.scss) is meant for a label of its usual lines,
+ * the date, the exposure and the gear. Where Miller writes a title or a
+ * description the label is longer, and the photograph gives that height back
+ * (--photo-lb-more, on the slide), so the frame and the label still fit the
+ * screen together.
  */
 (function () {
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var effect = still ? "none" : "fade";
+  var ICONS = {
+    close: '<svg viewBox="-8 -8 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M-5.66-5.66 5.66 5.66M5.66-5.66-5.66 5.66"/></svg>',
+    prev: '<svg viewBox="-7 -7 14 14" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3-6-3 0 3 6"/></svg>',
+    next: '<svg viewBox="-7 -7 14 14" width="14" height="14" aria-hidden="true" focusable="false"><path d="M-3-6 3 0-3 6"/></svg>'
+  };
+
   function start() {
     if (typeof GLightbox !== "function") return;
-    if (!document.querySelector(".photo-grid a.lightbox")) return;
-    GLightbox({
+    var links = Array.prototype.slice.call(document.querySelectorAll(".photo-grid a.lightbox"));
+    if (!links.length) return;
+    var opener = null, count = null;
+    links.forEach(function (a) { a.addEventListener("click", function () { opener = a; }); });
+    var box = GLightbox({
       selector: ".photo-grid a.lightbox",
       loop: true,
-      openEffect: "fade",
-      closeEffect: "fade",
-      // Beside a portrait, under a landscape: set per slide below.
-      descPosition: "bottom"
+      zoomable: false,
+      openEffect: effect,
+      closeEffect: effect,
+      slideEffect: effect,
+      descPosition: "bottom",
+      svg: ICONS
+    });
+    function fit(slide) {
+      var label = slide && slide.querySelector(".photo-lb");
+      if (!label) return;
+      var usual = label.querySelectorAll(".photo-lb__date, .photo-lb__exp, .photo-lb__gear");
+      var span = usual.length ? usual[usual.length - 1].getBoundingClientRect().bottom - usual[0].getBoundingClientRect().top : 0;
+      slide.style.setProperty("--photo-lb-more", Math.max(0, Math.round(label.getBoundingClientRect().height - span)) + "px");
+    }
+    function fitCurrent() { fit(document.querySelector(".glightbox-container .gslide.current")); }
+    function show(index) {
+      if (count) count.textContent = (index + 1) + " / " + box.elements.length;
+    }
+    box.on("open", function () {
+      box.settings.slideEffect = effect;      // glightbox sets "slide" on a touch screen
+      var container = document.querySelector(".glightbox-container");
+      if (!container) return;
+      count = document.createElement("p");
+      count.className = "photo-lb-count";
+      container.appendChild(count);
+      show(box.index || 0);
+      container.focus();
+    });
+    box.on("slide_after_load", function (e) { fit(e.slideNode); });
+    box.on("slide_changed", function (e) { show(e.current.index); });
+    window.addEventListener("resize", fitCurrent);
+    box.on("close", function () {
+      count = null;
+      if (opener) opener.focus();
     });
   }
   if (document.readyState === "loading") {

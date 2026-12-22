@@ -13,6 +13,9 @@ Reads the originals in photos-source/, and for each one:
     segment, including the GPS coordinates several of these carry: grid (800px
     on its long edge), mid (1200px wide, or the original's width if less) and
     full (2000px on its long edge),
+  - reads six exposure fields from its EXIF (aperture, shutter, ISO, focal
+    length, camera body and lens; never the GPS block) and gives it a pin
+    colour for its card,
   - adds an entry to photos.yml if the photo is new, keeping any words that
     are already there. Nothing written by hand is ever overwritten. An entry
     whose original is missing is listed and left as it is.
@@ -22,11 +25,12 @@ Reads the originals in photos-source/, and for each one:
 
 --partials-only rewrites just those three files from photos.yml. It never
 touches an image, an original or photos.yml, so a reorder in photos.yml shows
-on the next render without a full run.
+on the next render without a full run (a pin a reorder has put next to its
+own colour is chosen again in memory, and a full run stores it).
 
 Originals are never copied into _site; see the resources block in _quarto.yml.
 """
-import hashlib, os, re, struct, subprocess, sys, pathlib
+import hashlib, math, os, random, re, struct, subprocess, sys, pathlib
 
 ROOT   = pathlib.Path(__file__).resolve().parent.parent
 SRC    = ROOT / "photos-source"
@@ -41,6 +45,38 @@ ROW    = ROOT / "_photo-row.qmd"
 ROW_N  = 3                 # the About page's row: the first N
 GRID_W, MID_W, FULL_W = 800, 1200, 2000   # grid and full on the long edge, mid by width
 SRGB = "/System/Library/ColorSync/Profiles/sRGB Profile.icc"
+
+# The names a card shows for the camera and lens, from their raw EXIF values
+# (Model; LensModel). A value not here is shown as it is, and the run warns.
+BODIES = {
+    "NIKON Z f":   "Nikon Z f",
+    "NIKON Z 7_2": "Nikon Z 7II",
+    "2203121C":    "Xiaomi 12S Ultra",          # Make "Xiaomi"
+}
+LENSES = {
+    "NIKKOR Z 14-30mm f/4 S":       "NIKKOR Z 14-30mm f/4 S",
+    "NIKKOR Z 24-120mm f/4 S":      "NIKKOR Z 24-120mm f/4 S",
+    "NIKKOR Z 24-200mm f/4-6.3 VR": "NIKKOR Z 24-200mm f/4-6.3 VR",
+    "TAMRON 28-75mm F/2.8 Di III VXD G2 A063Z":   "Tamron 28-75mm F/2.8 Di III VXD G2",
+    "TAMRON 70-300mm F/4.5-6.3 Di III RXD A047Z": "Tamron 70-300mm F/4.5-6.3 Di III RXD",
+}
+# A shutter speed under a second is shown as the nearest of these 1/N, in
+# stops (they are a scale of thirds of a stop).
+SHUTTER_N = [8000, 6400, 5000, 4000, 3200, 2500, 2000, 1600, 1250, 1000, 800, 640, 500,
+             400, 320, 250, 200, 160, 125, 100, 80, 60, 50, 40, 30, 25, 20, 15, 13, 10,
+             8, 6, 5, 4, 3, 2]
+# The cards' thumbtacks, NAME: (BASE, HI, DARK). A card's pin is never the
+# colour of any of the four before it in photos.yml (styles/pages/photography-page.scss).
+PINS = {
+    "red":    ("#D8483B", "#F28B7E", "#8E2A22"),
+    "orange": ("#E8842C", "#F6B877", "#9A5216"),
+    "yellow": ("#E7BE2E", "#F7E08A", "#9C7B12"),
+    "green":  ("#4E9E58", "#93CE98", "#2C6334"),
+    "cyan":   ("#2FA6B0", "#86D3D8", "#1A6A71"),
+    "blue":   ("#3D69C4", "#8BA8E4", "#233F80"),
+    "violet": ("#8656BF", "#BC9BE2", "#55307F"),
+}
+PIN_SPACING = 4
 
 # ---------- JPEG / EXIF ----------------------------------------------------
 def segments(d):
@@ -92,6 +128,91 @@ def exif_date(path):
             except Exception: pass
     return None
 
+IFD0_TAGS = {0x010F: "make", 0x0110: "model"}
+EXIF_TAGS = {0x829D: "fnumber", 0x829A: "exposure", 0x8827: "iso", 0x920A: "focal", 0xA434: "lens"}
+EXIF_IFD, GPS_IFD = 0x8769, 0x8825
+
+def exif_fields(path):
+    """The six exposure fields, raw, from IFD0 (Make, Model) and the Exif IFD
+    (FNumber, ExposureTime, ISO, FocalLength, LensModel). The GPS IFD is
+    never walked, and nothing else is kept."""
+    d = pathlib.Path(path).read_bytes()
+    for _, m, body, _ in segments(d):
+        if m != 0xE1 or body[:6] != b"Exif\0\0":
+            continue
+        t = body[6:]; E = "<" if t[:2] == b"II" else ">"
+        u = lambda o, f: struct.unpack(E + f, t[o:o + struct.calcsize(f)])[0]
+        def value(e):
+            typ, cnt = u(e + 2, "H"), u(e + 4, "I")
+            size = {1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8}.get(typ, 1) * cnt
+            off = e + 8 if size <= 4 else u(e + 8, "I")
+            if typ == 2: return t[off:off + cnt].split(b"\0")[0].decode("ascii", "replace").strip()
+            if typ == 3: return u(off, "H")
+            if typ == 4: return u(off, "I")
+            if typ == 5:
+                n, dn = u(off, "I"), u(off + 4, "I")
+                return n / dn if dn else None
+            return None
+        out = {}
+        def walk(off, tags, depth):
+            for k in range(u(off, "H")):
+                e = off + 2 + k * 12
+                tag = u(e, "H")
+                if tag in tags:
+                    out[tags[tag]] = value(e)
+                elif tag == EXIF_IFD and depth == 0:
+                    walk(u(e + 8, "I"), EXIF_TAGS, 1)
+                # GPS_IFD is not followed: its coordinates are never read.
+        try:
+            walk(u(4, "I"), IFD0_TAGS, 0)
+        except (struct.error, IndexError):
+            pass
+        return out
+    return {}
+
+def one_decimal(v):
+    return ("%.1f" % v).rstrip("0").rstrip(".")
+
+def shutter(t):
+    if not t or t <= 0: return ""
+    if t < 1:
+        return "1/%d" % min(SHUTTER_N, key=lambda n: abs(math.log(n * t)))
+    return one_decimal(t)
+
+def named(raw, table, what, pid):
+    if not raw: return ""
+    if raw not in table:
+        print(f"  {pid}: no name for the {what} {raw!r}; shown as it is")
+        return raw
+    return table[raw]
+
+def exposure_fields(raw, pid):
+    """photos.yml's six fields, from exif_fields()."""
+    return {
+        "aperture": one_decimal(raw["fnumber"]) if raw.get("fnumber") else "",
+        "shutter": shutter(raw.get("exposure")),
+        "iso": str(int(raw["iso"])) if raw.get("iso") else "",
+        "focal": one_decimal(raw["focal"]) if raw.get("focal") else "",
+        "body": named(raw.get("model"), BODIES, "body", pid),
+        "lens": named(raw.get("lens"), LENSES, "lens", pid),
+    }
+
+def assign_pins(items):
+    """Each card's pin, walking photos.yml in order: a stored pin is kept where
+    it is not the colour of any of the four before it; otherwise, or where
+    there is none, a colour is chosen among the allowed ones, seeded by the
+    photograph's id so a rerun chooses the same. Returns the ids chosen anew."""
+    chosen, recent = [], []
+    for it in items:
+        allowed = [n for n in PINS if n not in recent[-PIN_SPACING:]]
+        pin = it.get("pin", "")
+        if pin not in allowed:
+            pin = random.Random(it["id"]).choice(allowed)
+            chosen.append(it["id"])
+        it["pin"] = pin
+        recent.append(pin)
+    return chosen
+
 def dims(path):
     out = subprocess.run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", str(path)],
                          capture_output=True, text=True).stdout
@@ -140,15 +261,18 @@ def read_yaml(path):
 def q(s):  # always quote, so an apostrophe or colon in a caption is safe
     return '"' + str(s).replace("\\", "\\\\").replace('"', '\\"') + '"'
 
-FIELDS = ["id", "image", "mid", "full", "width", "height", "title", "description",
-          "place", "date", "alt", "camera"]
+FIELDS = ["id", "image", "mid", "full", "width", "height", "pin",
+          "aperture", "shutter", "iso", "focal", "body", "lens",
+          "title", "description", "place", "date", "alt", "camera"]
 
 def write_yaml(items):
     out = ["# One entry per photograph. File order is display order — reorder freely.",
            "#",
-           "# Generated fields (id, image, mid, full, width, height) are rewritten by",
-           "# tools/build_photos.py. The words are yours: title, description, place,",
-           "# date, alt, camera. Leave a field empty and the page omits it.",
+           "# Generated fields, everything before title (id, image, mid, full, width,",
+           "# height, pin, and aperture, shutter, iso, focal, body, lens from the",
+           "# original's EXIF), are rewritten by tools/build_photos.py. The words are",
+           "# yours: title, description, place, date, alt, camera. Leave a field empty",
+           "# and the page omits it; camera, filled, replaces the card's body and lens.",
            "#",
            "# date is prefilled from EXIF. The camera clock stays on Beijing time",
            "# abroad, so a photo taken late in the day overseas can be dated a day",
@@ -178,17 +302,18 @@ COL_WIDE = 2 * (GUTTER + PAD_WIDE)           # 135.5: what the screen loses from
 COL_MAX = PAGE_MAX - 2 * PAD_WIDE            # 1009.5
 COL_CAPPED = round(COL_MAX + COL_WIDE)       # 1145: the column stops growing here
 
-# How wide a gallery photograph is drawn, for srcset: every photograph is its
-# column's width (styles/pages/photography-page.scss): three columns 26px
-# apart from 861, two 22px apart from 600, one on a phone. So at 390 a
-# photograph is drawn 350px wide, 1050 device pixels at 3x, and takes the
-# 1200px copy; a portrait's 800px grid copy is only 516-621px across.
-GAP_THREE, GAP_TWO = 26, 22
+# How wide a gallery photograph is drawn, for srcset: the column, less its
+# card (styles/pages/photography-page.scss). From 861 the page's content is
+# min(100vw - 80px, 1200px), three columns 34px apart; 600-860 the screen
+# less 20px a side, two columns 24px apart; one column below. The card takes
+# 32px off a column's width from 600 (its 1px frame, 7px of padding, the 1px
+# gold line, 5px of card and the 2px bevel, each side) and 28px below 600
+# (6px of padding and 4px of card).
+GRID_SIZES = ("(min-width: 1280px) 345.33px, "
+              "(min-width: 861px) calc((100vw - 148px) / 3 - 32px), "
+              "(min-width: 600px) calc((100vw - 64px) / 2 - 32px), "
+              "calc(100vw - 68px)")
 def px(v): return f"{v:.2f}".rstrip("0").rstrip(".") + "px"
-GRID_SIZES = (f"(min-width: {COL_CAPPED}px) {px((COL_MAX - 2 * GAP_THREE) / 3)}, "
-              f"(min-width: 861px) calc((100vw - {px(COL_WIDE + 2 * GAP_THREE)}) / 3), "
-              f"(min-width: 600px) calc((100vw - {px(2 * PAD_PHONE + GAP_TWO)}) / 2), "
-              f"calc(100vw - {px(2 * PAD_PHONE)})")
 
 def srcset(it):
     """Every copy there is of a photograph, each at its own pixel width."""
@@ -199,41 +324,103 @@ def srcset(it):
             out.append(f"{esc(path)} {jpeg_size(ROOT / path)[0]}w")
     return ", ".join(out)
 
+# ---------- the cards -------------------------------------------------------
+# A hairline between two fields: drawn, not a character, and read out as a
+# comma by a screen reader.
+SEP = '<span class="photo-sep"><span class="visually-hidden">, </span></span>'
+MAGNIFIER = ('<svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false">'
+             '<circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/>'
+             '<path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>')
+
+def pin_defs():
+    """The pins' blur and seven gradients, once, in a hidden SVG."""
+    grads = "".join(
+        f'<radialGradient id="pin-{n}" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="{hi}"/>'
+        f'<stop offset=".55" stop-color="{base}"/><stop offset="1" stop-color="{dark}"/></radialGradient>'
+        for n, (base, hi, dark) in PINS.items())
+    return ('<svg class="pin-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>'
+            '<filter id="pin-blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.1"/></filter>'
+            + grads + '</defs></svg>')
+
+def pin(name):
+    base, hi, dark = PINS[name]
+    return ('<svg class="photo-pin" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false">'
+            '<ellipse cx="1.4" cy="2.2" rx="6.1" ry="5.8" fill="rgba(0,0,0,.30)" filter="url(#pin-blur)"/>'
+            f'<circle r="6" fill="url(#pin-{name})"/>'
+            f'<circle r="6" fill="none" stroke="{dark}" stroke-width=".45" opacity=".8"/>'
+            '<ellipse cx="-2.1" cy="-2.3" rx="1.9" ry="1.2" fill="rgba(255,255,255,.75)" transform="rotate(-35 -2.1 -2.3)"/>'
+            '</svg>')
+
+def date_fields(it):
+    return [esc(x) for x in (it.get("place"), it.get("date")) if x]
+
+def exposure_line(it):
+    f = []
+    if it.get("aperture"): f.append(f'<i>f</i>/{esc(it["aperture"])}')
+    if it.get("shutter"):  f.append(f'{esc(it["shutter"])}&nbsp;s')
+    if it.get("iso"):      f.append(f'ISO&nbsp;{esc(it["iso"])}')
+    if it.get("focal"):    f.append(f'{esc(it["focal"])}&nbsp;mm')
+    return f
+
+def gear_fields(it):
+    if it.get("camera"): return [esc(it["camera"])]          # Miller's words replace the names
+    return [esc(x) for x in (it.get("body"), it.get("lens")) if x]
+
+def card_label(it):
+    """Under the gold frame: the title (if Miller writes one), the date line,
+    the exposure, the gear. The last line and "View larger" share one place,
+    so the cue takes its place on hover without moving the card; a card with
+    only a date keeps a line's room for it."""
+    lines = []
+    if it.get("title"): lines.append(f'<span class="photo-label__title">{esc(it["title"])}</span>')
+    if date_fields(it): lines.append(f'<span class="photo-label__line photo-label__date">{SEP.join(date_fields(it))}</span>')
+    rows = []
+    if exposure_line(it): rows.append(f'<span class="photo-label__line photo-label__exp">{SEP.join(exposure_line(it))}</span>')
+    if gear_fields(it):   rows.append(f'<span class="photo-label__line photo-label__gear">{SEP.join(gear_fields(it))}</span>')
+    last = rows.pop() if rows else '<span class="photo-label__line photo-label__spare"></span>'
+    lines += rows
+    cue = f'<span class="photo-label__cue" aria-hidden="true">{MAGNIFIER}View larger</span>'
+    lines.append(f'<span class="photo-label__swap">{last}{cue}</span>')
+    return '<figcaption class="photo-label">' + "".join(lines) + "</figcaption>"
+
+def lightbox_label(it):
+    """The same fields, larger, for the lightbox, and the description."""
+    out = []
+    if it.get("title"): out.append(f'<p class="photo-lb__title">{esc(it["title"])}</p>')
+    if date_fields(it): out.append(f'<p class="photo-lb__date">{SEP.join(date_fields(it))}</p>')
+    if exposure_line(it): out.append(f'<p class="photo-lb__exp">{SEP.join(exposure_line(it))}</p>')
+    if gear_fields(it): out.append(f'<p class="photo-lb__gear">{SEP.join(gear_fields(it))}</p>')
+    if it.get("description"): out.append(f'<p class="photo-lb__desc">{esc(it["description"])}</p>')
+    return '<div class="photo-lb">' + "".join(out) + "</div>"
+
 def write_partial(items):
     rows = []
     for it in items:
         if not it.get("image"): continue
         w, h = it.get("width", ""), it.get("height", "")
         ratio = f"{w} / {h}" if w and h else "3 / 2"
-        gl = []
-        if it.get("title"): gl.append("title: " + str(it["title"]).replace(";", ","))
-        desc_bits = [b for b in (it.get("description"), " · ".join(
-            [x for x in (it.get("place"), it.get("date"), it.get("camera")) if x])) if b]
-        if desc_bits: gl.append("description: " + " — ".join(desc_bits).replace(";", ","))
-        meta_left, meta_right = it.get("place", ""), it.get("date", "")
-        cap = []
-        if it.get("title"): cap.append(f'<span class="photo-cap__title">{esc(it["title"])}</span>')
-        if it.get("description"): cap.append(f'<span class="photo-cap__desc">{esc(it["description"])}</span>')
-        if meta_left or meta_right:
-            cap.append('<span class="photo-cap__meta">'
-                       f'<span>{esc(meta_left)}</span><span>{esc(meta_right)}</span></span>')
-        # Caption beside a portrait, under a landscape.
-        pos = "right" if (w and h and int(h) > int(w)) else "bottom"
+        alt = str(it.get("alt") or "").strip()
+        name = "" if alt else f' aria-label="{esc(link_label(it))}"'
         rows.append(
 f'''<figure class="photo-item" id="{esc(it["id"])}">
-  <a class="lightbox photo-item__link" href="{esc(it["full"])}" data-gallery="photos"
-     data-desc-position="{pos}" data-glightbox="{esc("; ".join(gl))}">
-    <img src="{esc(it["image"])}" srcset="{srcset(it)}"
-         sizes="{GRID_SIZES}"
-         width="{w}" height="{h}" style="aspect-ratio: {ratio}" loading="lazy" decoding="async"
-         alt="{esc(it.get("alt",""))}">
+  {pin(it["pin"])}
+  <a class="lightbox photo-item__link" href="{esc(it["full"])}" data-gallery="photos" data-glightbox="description: .photo-lb-{esc(it["id"])}"{name}>
+    <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
+      <img src="{esc(it["image"])}" srcset="{srcset(it)}"
+           sizes="{GRID_SIZES}"
+           width="{w}" height="{h}" style="aspect-ratio: {ratio}" loading="lazy" decoding="async"
+           alt="{esc(alt)}">
+      <span class="photo-finder" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </span></span></span>
   </a>
-  {'<figcaption class="photo-cap">' + "".join(cap) + "</figcaption>" if cap else ""}
+  {card_label(it)}
+  <div class="glightbox-desc photo-lb-{esc(it["id"])}" hidden>{lightbox_label(it)}</div>
 </figure>''')
     count, span = count_span(items)
     meta = f"{count} photograph{'s' if count != 1 else ''}" + (f", {span}" if span else "")
-    write_if_changed(PARTIAL, 
+    write_if_changed(PARTIAL,
         "```{=html}\n"
+        + pin_defs() + "\n"
         f'<p class="photo-count mono">{esc(meta)}</p>\n'
         '<div class="photo-grid" data-columns="3">\n' + "\n".join(rows) + "\n</div>\n"
         "```\n")
@@ -325,6 +512,9 @@ def write_row(items):
 def partials_only():
     """Rewrite the three partials from photos.yml alone. Nothing else is touched."""
     items = [it for it in read_yaml(DATA) if it.get("id") and (GRID / f"{it['id']}.jpg").exists()]
+    fresh = assign_pins(items)          # in memory only: photos.yml is never written here
+    if fresh:
+        print(f"  build_photos: {len(fresh)} pin(s) missing or beside their own colour, chosen for this render; a full run will store them")
     write_partial(items); write_strip(items); write_row(items)
 
 # ---------- main -----------------------------------------------------------
@@ -361,6 +551,7 @@ def main():
         it.update({"id": pid, "image": f"assets/photos/grid/{pid}.jpg",
                    "mid": f"assets/photos/mid/{pid}.jpg",
                    "full": f"assets/photos/full/{pid}.jpg", "width": w, "height": h})
+        it.update(exposure_fields(exif_fields(p), pid))
         it.setdefault("date", date)
         for k in ("title", "description", "place", "alt", "camera"): it.setdefault(k, "")
         existing[pid] = it
@@ -373,6 +564,9 @@ def main():
     missing = [it["id"] for it in items if not (SRC / f"{it['id']}.jpg").exists()]
     for pid in missing:
         print(f"  no original for {pid}: left as it is")
+    fresh = assign_pins(items)
+    if fresh:
+        print(f"  pins chosen for {len(fresh)} photograph(s): {', '.join(fresh)}")
     write_yaml(items); write_partial(items); write_strip(items); write_row(items)
     print(f"  {len(items)} photographs · photos.yml, _photo-grid.qmd, _photo-strip.qmd and _photo-row.qmd rewritten")
 

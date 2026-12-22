@@ -17,6 +17,10 @@ format:
     include-after-body: assets/html/photo-grid.html
 ---
 
-Landscapes and street scenes from China, the United States, and Europe.
+::: {.photo-intro}
+If you’ve ever gone on a trip with me, this is why we kept stopping.
+
+If we ever grab lunch together, feel free to ask me about any of these.
+:::
 
 {{< include _photo-grid.qmd >}}

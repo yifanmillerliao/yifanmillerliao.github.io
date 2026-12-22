@@ -327,6 +327,7 @@ $space-34:  34px;
 $space-36:  36px;
 $space-38:  38px;
 $space-40:  40px;
+$space-42:  42px;
 $space-44:  44px;
 $space-48:  48px;
 $space-56:  56px;   // the secret section's foot on a phone
@@ -367,6 +368,52 @@ $build-words-width: 470px;   // their width there (Miller's)
 $tot-image-phone: 240px;     // below 600
 $tot-image:       280px;     // from 600
 $tot-image-diff:  96px;      // in the result's list of disagreements
+// The photography page, a wall of pinned cards, and its lightbox
+// (styles/pages/photography-page.scss; Miller's, 2026-12-21).
+$photo-wall-max:    1200px;   // from 861 the page's content runs min(100vw - 80px, this)
+$photo-wall-margin: 80px;     // what the screen keeps beside it, both sides together
+// The card. Text on its paper: ink 13.9:1 / 11.2:1, body 7.4 / 9.0,
+// $mut-text 4.9 / 5.4, $terra-text 7.3 / 6.6 (light / dark).
+$card-line:       scheme(#E2DBCE, #45413C);   // its 1px frame, an edge with its shadow (1.2:1 / 1.6:1 on the page)
+$card-paper:      scheme(#FBF7EE, #2E2C29);
+$card-grain:      scheme(url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .36  0 0 0 0 .30  0 0 0 0 .22  0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .85  0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E"));   // a faint grain over the paper, a 160px tile
+$card-grain-size: 160px;
+$card-shadow:     scheme((0 1px 1px rgba(43, 39, 35, .10), 0 6px 16px rgba(43, 39, 35, .10)),
+                         (0 1px 1px rgba(0, 0, 0, .45), 0 8px 20px rgba(0, 0, 0, .45)));
+$card-bevel:      scheme(#EDE7DB, #38352F);   // the 2px mount round the photograph
+$card-bevel-ring: scheme(#D6CEBF, #4B4740);   // its inset 1px ring
+$card-sep:        scheme(#D8D0C4, #5A554E);   // the hairlines between a label's fields: decoration
+// The gold line round the photograph, on a card and in the lightbox: the same
+// in both schemes, decoration only, never text.
+$gold-line: linear-gradient(90deg, #A9823F 0%, #E3C98A 22%, #B8914C 45%, #EEDCA6 68%, #AE8742 100%);
+$lb-frame-shadow: scheme(0 18px 50px rgba(43, 39, 35, .18), 0 18px 50px rgba(0, 0, 0, .45));
+// The viewfinder's corners over a photograph under the pointer or the focus.
+$finder-line:   rgba(255, 255, 255, .95);
+$finder-glow:   drop-shadow(0 0 1.2px rgba(0, 0, 0, .6));
+$finder-arm:    16px;
+$finder-weight: 1.6px;
+// The thumbtack: an SVG drawn 24 units wide, at 24.8px; its centre 8px under
+// the card's top edge (7px below 600), counted from the outside of the card's
+// 1px frame, as the eye counts it. A top is measured inside the frame, so it
+// is 12.4px (half the pin) and 1px (the frame) less than the centre. Its head
+// (6.2px round, with its rim) then ends short of the photograph at every width.
+$pin-size:      24.8px;
+$pin-top:       -5.4px;
+$pin-top-phone: -6.4px;
+// Type.
+$text-photo-intro:       18px;     // the page's two sentences
+$text-photo-intro-phone: 16.5px;   // the same below 600
+$text-photo-line:        12.5px;   // a card's date and exposure; the lightbox's gear
+$text-photo-gear:        11px;     // a card's body and lens, or Miller's camera words
+$text-photo-title:       15px;     // a card's title, where Miller writes one
+$text-photo-cue:         11.5px;   // "View larger"
+$text-photo-lb:          14px;     // the lightbox's date, exposure and counter
+// The room the lightbox keeps round its photograph: from 600, 100vw less the
+// first and 100vh less the second; below 600, 100vw and 100dvh less these.
+$lb-room-x:       240px;
+$lb-room-y:       190px;
+$lb-room-x-phone: 58px;
+$lb-room-y-phone: 250px;
 
 // ── Breakpoints ──────────────────────────────────────────────
 // Widths where the layout changes, used through the mixins at the end of
