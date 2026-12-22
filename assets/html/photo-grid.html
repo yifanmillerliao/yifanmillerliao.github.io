@@ -87,6 +87,11 @@
  * which goes to the dialog and back to the card on close. The photograph is
  * never enlarged past the screen's room, so glightbox's zoom is off.
  *
+ * On a phone (glightbox tells one by its user agent, not its width) glightbox
+ * cuts a description longer than moreLength to its plain text and adds a
+ * "See more" link: the label's lines, hairlines and type would be lost. At 0
+ * it is never cut, and a phone shows the label as a narrow window does.
+ *
  * That room (quarto-overrides.scss) is meant for a label of its usual lines,
  * the date, the exposure and the gear. Where Miller writes a title or a
  * description the label is longer, and the photograph gives that height back
@@ -116,6 +121,7 @@
       closeEffect: effect,
       slideEffect: effect,
       descPosition: "bottom",
+      moreLength: 0,
       svg: ICONS
     });
     function fit(slide) {

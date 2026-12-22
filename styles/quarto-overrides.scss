@@ -277,8 +277,10 @@ body:not(.glightbox-mobile) .glightbox-container .ginner-container {
 }
 // The photography page keeps its label under the photograph at every width.
 body.page-photos .glightbox-container .gslide-description {
-  display: block !important;  // against the two rules above, and the script
-  max-width: none !important; // glightbox writes the photograph's width on it, inline, each slide
+  display: block !important;   // against the two rules above, and the script
+  max-width: none !important;  // glightbox writes the photograph's width on it, inline, each slide
+  overflow: visible !important; // glightbox's phone rule makes it a scroll box, which can clip the label
+  order: 0 !important;          // and reorders it: the same box on a phone as in a narrow window
 }
 // Its photograph sized from the screen (styles/pages/photography-page.scss):
 // glightbox writes a max-height on the image, inline, on every slide. The

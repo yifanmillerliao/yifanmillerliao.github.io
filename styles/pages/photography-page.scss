@@ -317,9 +317,13 @@ body.page-photos {
     filter: none;
     object-fit: contain;
   }
+  // glightbox's phone rules (a narrow window, or a phone's user agent) would
+  // lay it over the photograph, on a dark gradient: answered here, and in
+  // quarto-overrides.scss where theirs are !important.
   .glightbox-container .gslide-description,
   &.glightbox-mobile .glightbox-container .gslide-description {
     position: static;
+    bottom: auto;
     flex: none;
     width: auto;
     max-height: none;
