@@ -146,13 +146,18 @@ body.page-photos #title-block-header .quarto-title-meta { padding-top: 0; }
 // The date (with Miller's place before it), the exposure, the gear (or his
 // camera words); his title, where he writes one, above them all. The last
 // line and "View larger" share one place (.photo-label__swap), so the cue
-// takes its place without moving the card.
+// takes its place without moving the card. It is a figcaption, so the
+// site's caption rule (components/figures.scss) and Bootstrap's reach it: the
+// articles' bar, size and colour are taken off, with their margin and indent.
 .photo-label {
   display: grid;
   justify-items: center;
   row-gap: $space-3;
   margin: 0;
   padding: $space-10 $space-8 $space-12;
+  border: 0;
+  font-size: $text-photo-line;
+  color: var(--body);
   text-align: center;
   line-height: 1.35;
 }
