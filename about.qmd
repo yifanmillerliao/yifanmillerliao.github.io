@@ -59,7 +59,7 @@ Here are a few of mine:
 
 And then there's chess, which has introduced me to a considerably wider range of human emotions/reactions. (I'm pretty sure [GothamChess](https://www.youtube.com/@GothamChess) has a demonstration for each one.)
 
-I'm currently building a chess engine in the hope that it will eventually be able to beat me. I'm beginning to worry that I'll take it personally when it does.
+I'm currently building a chess engine in the hope that it will eventually be able to beat me while making the strangest moves available. I'm beginning to worry that I'll take it personally when it does.
 
 ```{=html}
 <div class="about-game">
