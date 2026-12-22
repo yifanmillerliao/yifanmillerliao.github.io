@@ -45,9 +45,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-7dc211f2be606d896bd4599afe09d78f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-f5da72ca1739747b545f4bb7d005f893.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-cc893b60f175ef035de106b117d6ae4a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-f5da72ca1739747b545f4bb7d005f893.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-0b7c779d9653880055d2ce6f16eed8e8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-be75df24f5f76c9830375308130fad68.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-0b7c779d9653880055d2ce6f16eed8e8.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -1480,6 +1480,11 @@ document.addEventListener("click", function (e) {
  * which goes to the dialog and back to the card on close. The photograph is
  * never enlarged past the screen's room, so glightbox's zoom is off.
  *
+ * On a phone (glightbox tells one by its user agent, not its width) glightbox
+ * cuts a description longer than moreLength to its plain text and adds a
+ * "See more" link: the label's lines, hairlines and type would be lost. At 0
+ * it is never cut, and a phone shows the label as a narrow window does.
+ *
  * That room (quarto-overrides.scss) is meant for a label of its usual lines,
  * the date, the exposure and the gear. Where Miller writes a title or a
  * description the label is longer, and the photograph gives that height back
@@ -1509,6 +1514,7 @@ document.addEventListener("click", function (e) {
       closeEffect: effect,
       slideEffect: effect,
       descPosition: "bottom",
+      moreLength: 0,
       svg: ICONS
     });
     function fit(slide) {
