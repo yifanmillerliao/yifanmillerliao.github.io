@@ -1,6 +1,99 @@
 <script src="assets/vendor/glightbox/glightbox.min.js"></script>
 <script>
 /*
+ * The gallery's own lightbox.
+ *
+ * Quarto only wires glightbox into pages whose images its own filter created,
+ * and these cards are written by tools/build_photos.py, so the page carries
+ * its own copy of the library and starts it here. That also keeps the
+ * articles untouched: they keep Quarto's instance, one gallery per figure,
+ * while this page is a single gallery of every photograph, looping, with the
+ * arrow keys, Esc, swipe and a click outside to close.
+ *
+ * It starts before the columns are dealt (the next script), because
+ * glightbox lists the photographs in the order it finds them on the page:
+ * dealt, they are column by column, and next and previous would walk down a
+ * column. Started first, the gallery and its counter follow photos.yml at
+ * every width.
+ *
+ * Its look is styles/pages/photography-page.scss: the photograph alone on the
+ * page's paper, in its gold frame, with the card's label under it (each
+ * card's hidden .glightbox-desc, named in its data-glightbox). Here: the
+ * buttons' drawings, slides that crossfade (glightbox would slide them on a
+ * touch screen; with less motion, nothing moves), the counter, and focus,
+ * which goes to the dialog and back to the card on close. The photograph is
+ * never enlarged past the screen's room, so glightbox's zoom is off.
+ *
+ * That room (quarto-overrides.scss) is meant for a label of its usual lines,
+ * the date, the exposure and the gear. Where Miller writes a title or a
+ * description the label is longer, and the photograph gives that height back
+ * (--photo-lb-more, on the slide), so the frame and the label still fit the
+ * screen together.
+ */
+(function () {
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var effect = still ? "none" : "fade";
+  var ICONS = {
+    close: '<svg viewBox="-8 -8 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M-5.66-5.66 5.66 5.66M5.66-5.66-5.66 5.66"/></svg>',
+    prev: '<svg viewBox="-7 -7 14 14" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3-6-3 0 3 6"/></svg>',
+    next: '<svg viewBox="-7 -7 14 14" width="14" height="14" aria-hidden="true" focusable="false"><path d="M-3-6 3 0-3 6"/></svg>'
+  };
+
+  function start() {
+    if (typeof GLightbox !== "function") return;
+    var links = Array.prototype.slice.call(document.querySelectorAll(".photo-grid a.lightbox"));
+    if (!links.length) return;
+    var opener = null, count = null;
+    links.forEach(function (a) { a.addEventListener("click", function () { opener = a; }); });
+    var box = GLightbox({
+      selector: ".photo-grid a.lightbox",
+      loop: true,
+      zoomable: false,
+      openEffect: effect,
+      closeEffect: effect,
+      slideEffect: effect,
+      descPosition: "bottom",
+      svg: ICONS
+    });
+    function fit(slide) {
+      var label = slide && slide.querySelector(".photo-lb");
+      if (!label) return;
+      var usual = label.querySelectorAll(".photo-lb__date, .photo-lb__exp, .photo-lb__gear");
+      var span = usual.length ? usual[usual.length - 1].getBoundingClientRect().bottom - usual[0].getBoundingClientRect().top : 0;
+      slide.style.setProperty("--photo-lb-more", Math.max(0, Math.round(label.getBoundingClientRect().height - span)) + "px");
+    }
+    function fitCurrent() { fit(document.querySelector(".glightbox-container .gslide.current")); }
+    function show(index) {
+      if (count) count.textContent = (index + 1) + " / " + box.elements.length;
+    }
+    box.on("open", function () {
+      box.settings.slideEffect = effect;      // glightbox sets "slide" on a touch screen
+      var container = document.querySelector(".glightbox-container");
+      if (!container) return;
+      count = document.createElement("p");
+      count.className = "photo-lb-count";
+      container.appendChild(count);
+      show(box.index || 0);
+      container.focus();
+    });
+    box.on("slide_after_load", function (e) { fit(e.slideNode); });
+    box.on("slide_changed", function (e) { show(e.current.index); });
+    window.addEventListener("resize", fitCurrent);
+    box.on("close", function () {
+      count = null;
+      if (opener) opener.focus();
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();
+</script>
+
+<script>
+/*
  * The photography page's columns.
  *
  * Each card goes to whichever column is currently shortest, walking the
@@ -80,93 +173,6 @@
     document.addEventListener("DOMContentLoaded", init);
   } else {
     init();
-  }
-})();
-</script>
-
-<script>
-/*
- * The gallery's own lightbox.
- *
- * Quarto only wires glightbox into pages whose images its own filter created,
- * and these cards are written by tools/build_photos.py, so the page carries
- * its own copy of the library and starts it here. That also keeps the
- * articles untouched: they keep Quarto's instance, one gallery per figure,
- * while this page is a single gallery of every photograph, looping, with the
- * arrow keys, Esc, swipe and a click outside to close.
- *
- * Its look is styles/pages/photography-page.scss: the photograph alone on the
- * page's paper, in its gold frame, with the card's label under it (each
- * card's hidden .glightbox-desc, named in its data-glightbox). Here: the
- * buttons' drawings, slides that crossfade (glightbox would slide them on a
- * touch screen; with less motion, nothing moves), the counter, and focus,
- * which goes to the dialog and back to the card on close. The photograph is
- * never enlarged past the screen's room, so glightbox's zoom is off.
- *
- * That room (quarto-overrides.scss) is meant for a label of its usual lines,
- * the date, the exposure and the gear. Where Miller writes a title or a
- * description the label is longer, and the photograph gives that height back
- * (--photo-lb-more, on the slide), so the frame and the label still fit the
- * screen together.
- */
-(function () {
-  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var effect = still ? "none" : "fade";
-  var ICONS = {
-    close: '<svg viewBox="-8 -8 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M-5.66-5.66 5.66 5.66M5.66-5.66-5.66 5.66"/></svg>',
-    prev: '<svg viewBox="-7 -7 14 14" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3-6-3 0 3 6"/></svg>',
-    next: '<svg viewBox="-7 -7 14 14" width="14" height="14" aria-hidden="true" focusable="false"><path d="M-3-6 3 0-3 6"/></svg>'
-  };
-
-  function start() {
-    if (typeof GLightbox !== "function") return;
-    var links = Array.prototype.slice.call(document.querySelectorAll(".photo-grid a.lightbox"));
-    if (!links.length) return;
-    var opener = null, count = null;
-    links.forEach(function (a) { a.addEventListener("click", function () { opener = a; }); });
-    var box = GLightbox({
-      selector: ".photo-grid a.lightbox",
-      loop: true,
-      zoomable: false,
-      openEffect: effect,
-      closeEffect: effect,
-      slideEffect: effect,
-      descPosition: "bottom",
-      svg: ICONS
-    });
-    function fit(slide) {
-      var label = slide && slide.querySelector(".photo-lb");
-      if (!label) return;
-      var usual = label.querySelectorAll(".photo-lb__date, .photo-lb__exp, .photo-lb__gear");
-      var span = usual.length ? usual[usual.length - 1].getBoundingClientRect().bottom - usual[0].getBoundingClientRect().top : 0;
-      slide.style.setProperty("--photo-lb-more", Math.max(0, Math.round(label.getBoundingClientRect().height - span)) + "px");
-    }
-    function fitCurrent() { fit(document.querySelector(".glightbox-container .gslide.current")); }
-    function show(index) {
-      if (count) count.textContent = (index + 1) + " / " + box.elements.length;
-    }
-    box.on("open", function () {
-      box.settings.slideEffect = effect;      // glightbox sets "slide" on a touch screen
-      var container = document.querySelector(".glightbox-container");
-      if (!container) return;
-      count = document.createElement("p");
-      count.className = "photo-lb-count";
-      container.appendChild(count);
-      show(box.index || 0);
-      container.focus();
-    });
-    box.on("slide_after_load", function (e) { fit(e.slideNode); });
-    box.on("slide_changed", function (e) { show(e.current.index); });
-    window.addEventListener("resize", fitCurrent);
-    box.on("close", function () {
-      count = null;
-      if (opener) opener.focus();
-    });
-  }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", start);
-  } else {
-    start();
   }
 })();
 </script>
