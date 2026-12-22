@@ -644,11 +644,15 @@ const PROBES = [
   { page: 'index', name: 'strip photo', sel: '.photo-strip img', at: ['50%', '50%'], tol: 12 },
   { page: 'about', name: 'portrait', sel: '.about-portrait img', at: ['50%', '30%'], tol: 12 },
   { page: 'photography', name: 'gallery photo', sel: '.photo-grid img', at: ['50%', '50%'], tol: 12 },
+  // A card's paper, in its side margin, grain and all.
+  { page: 'photography', name: 'card paper', sel: '.photo-item', at: [4, '50%'] },
   { page: 'index', on: 'egg', name: 'egg picture', sel: 'dialog.egg img', at: ['50%', '50%'], tol: 12 },
   { page: ARTICLE, on: 'lightbox', name: 'lightbox sheet', sel: '.ginner-container', at: [-12, -12] },
   { page: ARTICLE, on: 'lightbox', name: 'lightbox plate', sel: '.gslide-image img', at: [6, 6] },
   { page: 'chr7-crispr-screen-reanalysis', on: 'lightbox', name: 'lightbox frame', sel: '.gslide-image img', at: [6, 6] },
-  { page: 'photography', on: 'lightbox', name: 'lightbox sheet', sel: '.ginner-container', at: [-12, -12] },
+  // The photography page's lightbox has no sheet: the photograph hangs on
+  // the page's own colour, read just outside its frame and label.
+  { page: 'photography', on: 'lightbox', name: 'lightbox wall', sel: '.ginner-container', at: [-12, -12] },
   { page: 'photography', on: 'lightbox', name: 'lightbox photo', sel: '.gslide-image img', at: ['50%', '50%'], tol: 12 },
 ];
 // Text whose lowest contrast is reported at every width: a label and the
@@ -688,7 +692,8 @@ function readProbe(pt, N, top, left) {
 // it opens, if any), an overlay as the screen, and both are compared with the
 // baseline like a page, text contrast included.
 //   - hover: a real pointer over the part;
-//   - focus: keyboard focus, forced, so it shows the :focus-visible look;
+//   - focus: keyboard focus, forced, so it shows the :focus-visible look (on
+//     the part, or on its descendant named by `focus`);
 //   - lit: all four marks pressed, without opening the egg;
 //   - open: a closed callout opened by its header;
 //   - question, reveal, result: the About page's game at its first question,
@@ -739,6 +744,10 @@ const STATES = [
   // would measure the glow).
   { page: 'index', name: 'lamp', sel: '.build__scene', states: ['base'], unlock: 'lamp', graphics: [['lamp', '.build__lamp', 'background-color: transparent']] },
   { page: 'projects', name: 'card', sel: '.quarto-grid-link', states: ['hover', 'focus'] },
+  // A photograph's card, under the pointer and with its link focused (`focus`
+  // names what takes the focus inside the part): the viewfinder over the
+  // photograph, "View larger" in the label, the ring round the whole card.
+  { page: 'photography', name: 'card', sel: '.photo-item', states: ['hover', 'focus'], focus: '.photo-item__link' },
   { page: 'projects', name: 'chip', sel: '.project-filter-button:not(.active)', states: ['base', 'hover', 'focus'] },
   { page: 'projects', name: 'chip-on', sel: '.project-filter-button.active', states: ['base', 'focus'], graphics: [['fill', null, 'background-color: transparent; border-color: transparent']] },
   { page: ARTICLE, name: 'toc-link', sel: '#TOC a.nav-link:not(.active)', states: ['hover', 'focus'] },
@@ -1180,7 +1189,7 @@ async function runUnit(t, u) {
           await t.evaluate(st.popup ? `(async () => { for (let i = 0; i < 30 && ![...document.querySelectorAll('[data-tippy-root] .tippy-box')].some((p) => p.getBoundingClientRect().height > 0); i++) await new Promise((r) => setTimeout(r, 50)); await ${settle(200)}; })()` : settle(60));
         } else if (state === 'focus') {
           const { root } = await t.s('DOM.getDocument', { depth: 0 });
-          const { nodeId } = await t.s('DOM.querySelector', { nodeId: root.nodeId, selector: '[data-check]' });
+          const { nodeId } = await t.s('DOM.querySelector', { nodeId: root.nodeId, selector: st.focus ? `[data-check] ${st.focus}` : '[data-check]' });
           forced = nodeId; await t.s('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['focus', 'focus-visible'] });
           await t.evaluate(settle(60));
         } else if (state === 'open') {
