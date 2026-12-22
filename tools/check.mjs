@@ -9,7 +9,11 @@
 //   - measures every line of text against the ground under its letters, using
 //     the text's computed colour, and reports anything under 4.5:1 (not text
 //     inside aria-hidden, which is decoration and never read);
-// The home page is captured once more with the easter egg open.
+// The home page is captured once more with the easter egg open. Parts and
+// overlays (STATES, OVERLAYS) are captured at 1280 and 390; the photography
+// lightbox once more on a phone (PHONE: its user agent, touch, three device
+// pixels to the CSS pixel), which is what puts glightbox in its mobile mode,
+// with its label tested whole (PHONE_LABEL).
 //
 // The two schemes are two baselines in one folder: light captures are named
 // `page@width`, dark ones `page@width.dark`. A baseline without dark captures
@@ -194,12 +198,14 @@ const hex = (r, g, b) => '#' + [r, g, b].map(v => Math.round(v).toString(16).pad
 // The 5th-percentile contrast between the run's colour and the ground under
 // the pixels its letters cover. N is the capture, G the same with text hidden.
 // `top` and `left` are where the capture starts on the page.
-function measureRun(run, N, G, top, left = 0) {
-  const x0 = Math.max(0, Math.floor(run.x - left)), x1 = Math.min(N.w, Math.ceil(run.x + run.w - left));
-  const y0 = Math.max(0, Math.floor(run.y - top)), y1 = Math.min(N.h, Math.ceil(run.y + run.h - top));
+// `k`: the capture's device pixels to a CSS pixel (a phone's 3; 1 elsewhere).
+function measureRun(run, N, G, top, left = 0, k = 1) {
+  const x0 = Math.max(0, Math.floor((run.x - left) * k)), x1 = Math.min(N.w, Math.ceil((run.x + run.w - left) * k));
+  const y0 = Math.max(0, Math.floor((run.y - top) * k)), y1 = Math.min(N.h, Math.ceil((run.y + run.h - top) * k));
   const [fr, fg, fb, fa] = run.fg, out = [];
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
-    if (run.excl && run.excl.some(([l, t, r, b]) => x + left + 0.5 >= l && x + left + 0.5 <= r && y + top + 0.5 >= t && y + top + 0.5 <= b)) continue;
+    const px = (x + 0.5) / k + left, py = (y + 0.5) / k + top;
+    if (run.excl && run.excl.some(([l, t, r, b]) => px >= l && px <= r && py >= t && py <= b)) continue;
     const i = (y * N.w + x) * 4;
     if (Math.abs(N.data[i] - G.data[i]) + Math.abs(N.data[i + 1] - G.data[i + 1]) + Math.abs(N.data[i + 2] - G.data[i + 2]) <= 30) continue;
     const r = G.data[i], g = G.data[i + 1], b = G.data[i + 2];
@@ -216,9 +222,9 @@ function measureRun(run, N, G, top, left = 0) {
 // graphic hidden. Over the pixels it changes inside `box` (page coordinates),
 // the 95th-percentile contrast between the pixel and what was under it, so a
 // drawing's anti-aliased edges do not count against it but its core does.
-function measureGraphic(box, N, H, top, left) {
-  const x0 = Math.max(0, Math.floor(box[0] - left)), x1 = Math.min(N.w, Math.ceil(box[2] - left));
-  const y0 = Math.max(0, Math.floor(box[1] - top)), y1 = Math.min(N.h, Math.ceil(box[3] - top));
+function measureGraphic(box, N, H, top, left, k = 1) {
+  const x0 = Math.max(0, Math.floor((box[0] - left) * k)), x1 = Math.min(N.w, Math.ceil((box[2] - left) * k));
+  const y0 = Math.max(0, Math.floor((box[1] - top) * k)), y1 = Math.min(N.h, Math.ceil((box[3] - top) * k));
   const out = [];
   for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
     const i = (y * N.w + x) * 4;
@@ -654,6 +660,8 @@ const PROBES = [
   // the page's own colour, read just outside its frame and label.
   { page: 'photography', on: 'lightbox', name: 'lightbox wall', sel: '.ginner-container', at: [-12, -12] },
   { page: 'photography', on: 'lightbox', name: 'lightbox photo', sel: '.gslide-image img', at: ['50%', '50%'], tol: 12 },
+  { page: 'photography', on: 'lightbox-phone', name: 'lightbox wall', sel: '.ginner-container', at: [-12, -12] },
+  { page: 'photography', on: 'lightbox-phone', name: 'lightbox photo', sel: '.gslide-image img', at: ['50%', '50%'], tol: 12 },
 ];
 // Text whose lowest contrast is reported at every width: a label and the
 // element the text sits in.
@@ -675,8 +683,8 @@ const probesFor = (page, on) => PROBES.filter((p) => p.page === page && (p.on ||
 // point within 2px of a screen's edge is read from the part of the patch the
 // screen holds (at least 15 of its 25 pixels), or a point on the line between
 // two screens would be read by neither.
-function readProbe(pt, N, top, left) {
-  const x = pt.x - left, y = pt.y - top;
+function readProbe(pt, N, top, left, k = 1) {
+  const x = Math.round((pt.x - left) * k), y = Math.round((pt.y - top) * k);
   if (x < 0 || y < 0 || x >= N.w || y >= N.h) return null;
   const sum = [0, 0, 0]; let n = 0;
   for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) {
@@ -795,7 +803,24 @@ const PLAY = (from, to) => `(async () => { const wait = () => new Promise((r) =>
   if (${to} >= picks.length) { const n = document.querySelector('.tot__button--next'); if (n) { n.click(); await wait(); } }
   if (document.activeElement) document.activeElement.blur();
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); })()`;
-// Overlays, captured as the screen; `root` is what their text is read from.
+// A phone, as glightbox tells one: by its user agent (Safari on an iPhone),
+// not by its width, with touch, and three device pixels to the CSS pixel. A
+// narrow window never enters glightbox's mobile mode; on a phone it cut the
+// photography lightbox's label to plain text with a "See more" link.
+const PHONE = { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1', platform: 'iPhone', scale: 3 };
+// On a phone, the slide's label must be the card's hidden one, whole: in
+// glightbox's mobile mode, with no "See more", and the same lines.
+const PHONE_LABEL = `(() => {
+  const lines = (e) => e ? [...e.children].map((c) => c.className + ': ' + c.textContent).join(' | ') : '';
+  if (!(document.body.classList.contains('glightbox-mobile') && document.body.classList.contains('glightbox-touch'))) return 'glightbox is not in its mobile mode: ' + document.body.className;
+  if (document.querySelector('.glightbox-container .desc-more')) return 'the label is cut to plain text, with a "See more" link';
+  const card = document.querySelector('.photo-grid a.lightbox'), source = card && card.closest('figure').querySelector('.glightbox-desc .photo-lb');
+  const shown = document.querySelector('.glightbox-container .gslide.current .gslide-desc .photo-lb');
+  if (!shown) return 'the label has lost its lines: ' + ((document.querySelector('.glightbox-container .gslide.current .gslide-desc') || {}).textContent || 'none');
+  return lines(shown) === lines(source) ? '' : "the label is not the card's: " + lines(shown) + " (the card's: " + lines(source) + ')';
+})()`;
+// Overlays, captured as the screen; `root` is what their text is read from;
+// `phone`: opened on a phone (PHONE), and captured at its pixels.
 const OVERLAYS = [
   { page: 'index', name: 'menu', widths: [390], open: 'menu', root: '#quarto-header' },
   // Below a 410px bar the search button goes (navbar-marks.scss), so not at 390.
@@ -804,6 +829,7 @@ const OVERLAYS = [
   // An article whose figures carry their own white ground (figures-on-white).
   { page: 'chr7-crispr-screen-reanalysis', name: 'lightbox', open: 'lightbox', sel: 'a.lightbox', root: '.glightbox-container' },
   { page: 'photography', name: 'lightbox', open: 'lightbox', sel: '.photo-grid a.lightbox', root: '.glightbox-container', graphics: [ICON('.gclose svg')] },
+  { page: 'photography', name: 'lightbox-phone', widths: [390], phone: true, open: 'lightbox', sel: '.photo-grid a.lightbox', root: '.glightbox-container', graphics: [ICON('.gclose svg')] },
   // An article's contents as a sheet, opened from the Contents button.
   { page: ARTICLE, name: 'contents', widths: [390], open: 'contents', root: 'dialog.contents-sheet',
     graphics: [ICON('.contents-sheet__close svg'), ['current rule', '.contents-sheet__list a.active', 'border-left-color: transparent']] },
@@ -1085,10 +1111,10 @@ async function runUnit(t, u) {
   const tag = (scheme) => (scheme === 'dark' ? ' dark' : '');
   const metrics = (w, vh) => t.s('Emulation.setDeviceMetricsOverride', { width: w, height: vh, deviceScaleFactor: 1, mobile: false });
   const partsJSON = JSON.stringify(E.partTests);
-  const capture = (key, w, vh, info, scroll, scheme) => captureShots(t, key, w, vh, info, scroll, scheme);
+  const capture = (key, w, vh, info, scroll, scheme, k) => captureShots(t, key, w, vh, info, scroll, scheme, k);
   const measureGraphics = async (stateId, scheme, specs, res) => {
     if (!specs.length || !res.last) return;
-    const { N, clip } = res.last, boxes = await t.evaluate(`(${markGraphics})(${JSON.stringify(specs)})`);
+    const { N, clip, k: scale } = res.last, boxes = await t.evaluate(`(${markGraphics})(${JSON.stringify(specs)})`);
     for (let gi = 0; gi < specs.length; gi++) {
       if (!boxes[gi].length) continue;
       const css = specs[gi][2].split(';').filter((d) => d.trim()).map((d) => `${d.trim()} !important`).join(';');
@@ -1096,7 +1122,7 @@ async function runUnit(t, u) {
       const H = (await t.shot(clip)).img;
       await t.evaluate(`(() => { document.getElementById('__hideg').remove(); return ${settle(0)}; })()`);
       boxes[gi].forEach((box, k) => {
-        const m = measureGraphic(box, N, H, clip.y, clip.x);
+        const m = measureGraphic(box, N, H, clip.y, clip.x, scale);
         out.graphics.push({ ...m, scheme, id: `${stateId}${scheme === 'dark' ? ' dark' : ''}: ${specs[gi][0]}${boxes[gi].length > 1 ? ` ${k + 1}` : ''}` });
       });
     }
@@ -1250,7 +1276,11 @@ async function runUnit(t, u) {
     const { scheme, w, vh } = u, o = OVERLAYS[u.oi], rel = E.statePages[o.page];
     await t.s('DOM.enable'); await t.s('CSS.enable');
     await t.setScheme(scheme);
-    await metrics(w, vh);
+    if (o.phone) {
+      await t.s('Emulation.setUserAgentOverride', { userAgent: PHONE.userAgent, platform: PHONE.platform });
+      await t.s('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+      await t.s('Emulation.setDeviceMetricsOverride', { width: w, height: vh, deviceScaleFactor: PHONE.scale, mobile: true });
+    } else await metrics(w, vh);
     const key = `${o.page}~${o.name}`; t.current = `${key} @${w}${tag(scheme)}`;
     await t.navigate(`${E.BASE}/${rel}`); await t.evaluate(PREP);
     const ok = await t.evaluate(o.open === 'lightbox' ? OPEN.lightbox(o.sel) : OPEN[o.open]);
@@ -1260,12 +1290,13 @@ async function runUnit(t, u) {
       await t.s('Input.insertText', { text: 'chess' });
       await t.evaluate(`(async () => { for (let i = 0; i < 60 && !document.querySelector('.aa-DetachedOverlay .aa-Item'); i++) await new Promise((r) => setTimeout(r, 50)); await ${settle(300)}; })()`);
     }
+    if (o.phone) { const cut = await t.evaluate(PHONE_LABEL); out.tests = { phoneTest: cut ? [`${scheme}: ${cut}`] : [] }; }
     process.stderr.write(`  ${t.current}\n`);
     const sy = await t.evaluate('scrollY');
     const info = await t.evaluate(`(${collect})(${JSON.stringify(o.root)}, ${partsJSON})`);
     out.used.push(...info.matched);
     info.probes = await t.evaluate(`(${probePoints})(${JSON.stringify(probesFor(o.page, o.name))})`);
-    const res = await capture(key, w, vh, { ...info, height: vh, overflow: 0, offenders: [] }, { x: 0, y: sy, width: w, height: vh }, scheme);
+    const res = await capture(key, w, vh, { ...info, height: vh, overflow: 0, offenders: [] }, { x: 0, y: sy, width: w, height: vh }, scheme, o.phone ? PHONE.scale : 1);
     out.results.push(res);
     await t.evaluate(`document.querySelectorAll('[data-check]').forEach((e) => e.removeAttribute('data-check'))`);
     await measureGraphics(`${o.page} ${o.name} @${w}`, scheme, o.graphics || [], res);
@@ -1380,7 +1411,9 @@ async function runUnit(t, u) {
 // Pixels that equal the baseline's are not encoded again: the run's file is a
 // hard link to the baseline's (the same pixels; a copy where linking fails).
 // Otherwise the screen is encoded (encodePNG, which later runs decode fastest).
-async function captureShots(t, key, w, vh, info, scroll, scheme) {
+// `k`: device pixels to a CSS pixel. A phone's capture (k 3) is kept at its
+// own pixels; the parts' boxes, in CSS pixels, are scaled to them.
+async function captureShots(t, key, w, vh, info, scroll, scheme, k = 1) {
   const id = sid(key, w, scheme), file = id.replace(/\//g, '__');
   const dir = path.join(E.RUN_DIR, 'shots', file); fs.mkdirSync(dir, { recursive: true });
   const region = typeof scroll === 'object' ? scroll : null; const scrolls = scroll === true;
@@ -1405,7 +1438,7 @@ async function captureShots(t, key, w, vh, info, scroll, scheme) {
     const clip = region || { x: 0, y: scrolls ? top : 0, width: w, height: Math.min(vh, info.height - top) || vh };
     reach = Math.max(reach, clip.y + clip.height);
     const N = (await t.shot(clip)).img;
-    for (const pt of info.probes || []) if (!pt.missing && !(pt.name in res.probes)) { const v = readProbe(pt, N, clip.y, clip.x); if (v) res.probes[pt.name] = v; }
+    for (const pt of info.probes || []) if (!pt.missing && !(pt.name in res.probes)) { const v = readProbe(pt, N, clip.y, clip.x, k); if (v) res.probes[pt.name] = v; }
     const name = String(ci).padStart(3, '0') + '.png', dest = path.join(dir, name);
     let kept = false;
     if (base && ci < base.chunks) {
@@ -1416,10 +1449,11 @@ async function captureShots(t, key, w, vh, info, scroll, scheme) {
         else if (timedS('pixel diff', () => N.data.equals(B.data))) {
           kept = timedS('file write', () => { try { fs.linkSync(bf, dest); } catch { fs.copyFileSync(bf, dest); } return true; });
         } else {
-          const d = timedS('pixel diff', () => pixelDiff(N, B, info.images || [], top));
+          const d = timedS('pixel diff', () => pixelDiff(N, B, info.images || [], top, k));
           res.noise += d.noise;
           if (d.n) {
-            res.diff += d.n; res.changed.push(`screen ${ci + 1}: ${d.n}px in x ${d.x0}–${d.x1}, y ${top + d.y0}–${top + d.y1}`);
+            const c = (v) => Math.round(v / k);
+            res.diff += d.n; res.changed.push(`screen ${ci + 1}: ${d.n}${k === 1 ? 'px' : ` device px (${k} to the px)`} in x ${c(d.x0)}–${c(d.x1)}, y ${top + c(d.y0)}–${top + c(d.y1)}`);
             const dd = path.join(E.RUN_DIR, 'diff'); fs.mkdirSync(dd, { recursive: true });
             const D = timedS('pixel diff', () => diffImage(N, B, d.mask));
             const enc = timedS('png encode', () => encodePNG(D));
@@ -1443,13 +1477,13 @@ async function captureShots(t, key, w, vh, info, scroll, scheme) {
       const cy = run.y + run.h / 2;
       if (done.has(ri) || cy < top || cy >= top + clip.height) return;
       done.add(ri);
-      const m = measureRun(run, N, G, top, clip.x); if (!m) return;
+      const m = measureRun(run, N, G, top, clip.x, k); if (!m) return;
       if (!res.lowest || m.ratio < res.lowest.ratio) res.lowest = { ...m, key: run.key, text: run.text };
       if (run.watch >= 0) { const label = WATCH[run.watch][0]; if (!res.watch[label] || m.ratio < res.watch[label].ratio) res.watch[label] = { ratio: m.ratio, fg: m.fg, ground: m.ground }; }
       if (m.ratio < MIN_CONTRAST - 0.005) res.contrast.push({ ...m, key: run.key, text: run.text, y: Math.round(run.y) });
     }));
   }
-  if (region) Object.defineProperty(res, 'last', { value: { N: lastN, G: lastG, clip: region } });   // for the graphics, not the report
+  if (region) Object.defineProperty(res, 'last', { value: { N: lastN, G: lastG, clip: region, k } });   // for the graphics, not the report
   if (base && base.chunks !== uniq.length) res.changed.push(`${base.chunks} screens → ${uniq.length}`);
   if (base && base.height !== info.height) res.changed.push(`height ${base.height} → ${info.height}px`);
   res.metaShot = { chunks: uniq.length, height: info.height };
@@ -1476,12 +1510,12 @@ async function captureShots(t, key, w, vh, info, scroll, scheme) {
 // change to an image moves far more. Elsewhere anything over 2 levels counts.
 // Whole pixels are compared four bytes at a time; only the ones that differ
 // are looked at channel by channel.
-function pixelDiff(N, B, images, top) {
+function pixelDiff(N, B, images, top, k = 1) {
   const W = N.w, H = N.h, nd = N.data, bd = B.data;
   const n32 = new Uint32Array(nd.buffer, nd.byteOffset, W * H), b32 = new Uint32Array(bd.buffer, bd.byteOffset, W * H);
   let mask = null;
   const inImage = (p) => {
-    if (!mask) { mask = new Uint8Array(W * H); for (const [l, t, r, bt] of images) for (let y = Math.max(0, t - top); y < Math.min(H, bt - top); y++) mask.fill(1, y * W + Math.max(0, l), y * W + Math.min(W, r)); }
+    if (!mask) { mask = new Uint8Array(W * H); for (const [l, t, r, bt] of images) for (let y = Math.max(0, Math.floor((t - top) * k)); y < Math.min(H, Math.ceil((bt - top) * k)); y++) mask.fill(1, y * W + Math.max(0, Math.floor(l * k)), y * W + Math.min(W, Math.ceil(r * k))); }
     return mask[p];
   };
   let n = 0, noise = 0, x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
@@ -1641,7 +1675,7 @@ async function main() {
   // Back in the order of the unit list.
   const results = [], used = new Set(), clashesBy = {}, errors = [], fontWarnings = new Set(), missing = new Map(), graphics = [];
   const fonts = { served: 0, saved: 0, errors: [] };
-  let switchTest = [], pillTest = [], surfaces = [];
+  let switchTest = [], pillTest = [], surfaces = [], phoneTest = [], phoneRan = false;
   for (const o of outs) {
     results.push(...o.results); o.used.forEach((i) => used.add(i));
     for (const [scheme, i, where] of o.clashes) { const c = clashesBy[scheme] || (clashesBy[scheme] = new Map()); c.set(i, (c.get(i) || []).concat(where)); }
@@ -1651,6 +1685,7 @@ async function main() {
     fonts.served += o.fonts.served; fonts.saved += o.fonts.saved; fonts.errors.push(...o.fonts.errors);
     if (o.tests && o.tests.switchTest) switchTest = o.tests.switchTest;
     if (o.tests && o.tests.pillTest) pillTest = o.tests.pillTest;
+    if (o.tests && o.tests.phoneTest) { phoneRan = true; phoneTest.push(...o.tests.phoneTest); }
     if (o.tests && o.tests.surfaces) surfaces = o.tests.surfaces;
   }
   const meta = { when: new Date().toISOString(), commit: identity.short, identity, shots: {}, contrast: [] };
@@ -1786,6 +1821,10 @@ async function main() {
     say(''); say(pillTest.length ? 'the Contents button' : 'the Contents button: hidden at the top of an article and out of the tab order, shown past its title block, hidden again back at the top; fades, but not with reduced motion');
     for (const f of pillTest) say(`  ${f}`);
   }
+  if (phoneRan) {
+    say(''); say(phoneTest.length ? 'the photography lightbox on a phone' : 'the photography lightbox on a phone: in glightbox\'s mobile mode, the label whole, as the card\'s (its lines, not cut to plain text, no "See more")');
+    for (const f of phoneTest) say(`  ${f}`);
+  }
   if (statePages.index) {
     say(''); say(surfaces.length ? 'browser surfaces' : 'browser surfaces: in all four cases (device light or dark, nothing saved or the other chosen) the page declares the scheme it shows, theme-color is its ground, auto-dark changes nothing, and printing is light');
     for (const f of surfaces) say(`  ${f}`);
@@ -1830,6 +1869,7 @@ async function main() {
   if (!images.ok) failures.push('image metadata');
   if (switchTest.length) failures.push('the light/dark switch');
   if (pillTest.length) failures.push('the Contents button');
+  if (phoneTest.length) failures.push('the photography lightbox on a phone');
   if (surfaces.length) failures.push('browser surfaces');
   const differs = !SAVE && Boolean(results.some((r) => r.diff) || newPages.length || gonePages.length || probeRows.length);
   meta.run = { full: FULL, quick: QUICK, schemes: SCHEMES, clean: !failures.length, differs, failures };
