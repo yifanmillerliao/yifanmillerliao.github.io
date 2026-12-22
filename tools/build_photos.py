@@ -326,8 +326,11 @@ def srcset(it):
 
 # ---------- the cards -------------------------------------------------------
 # A hairline between two fields: drawn, not a character, and read out as a
-# comma by a screen reader.
+# comma by a screen reader. Each field is one unbreakable unit (.photo-field),
+# so a line that wraps breaks only between fields, at a hairline; the gallery's
+# script then turns the hairline at a break into the break itself.
 SEP = '<span class="photo-sep"><span class="visually-hidden">, </span></span>'
+def field(x): return f'<span class="photo-field">{x}</span>'
 MAGNIFIER = ('<svg class="photo-label__glass" viewBox="0 0 12 12" aria-hidden="true" focusable="false">'
              '<circle cx="4.6" cy="4.6" r="3.6" fill="none" stroke="currentColor" stroke-width="1.3"/>'
              '<path d="M7.7 7.7 10.8 10.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>')
@@ -352,7 +355,7 @@ def pin(name):
             '</svg>')
 
 def date_fields(it):
-    return [esc(x) for x in (it.get("place"), it.get("date")) if x]
+    return [field(esc(x)) for x in (it.get("place"), it.get("date")) if x]
 
 def exposure_line(it):
     f = []
@@ -360,11 +363,11 @@ def exposure_line(it):
     if it.get("shutter"):  f.append(f'{esc(it["shutter"])}&nbsp;s')
     if it.get("iso"):      f.append(f'ISO&nbsp;{esc(it["iso"])}')
     if it.get("focal"):    f.append(f'{esc(it["focal"])}&nbsp;mm')
-    return f
+    return [field(x) for x in f]
 
 def gear_fields(it):
-    if it.get("camera"): return [esc(it["camera"])]          # Miller's words replace the names
-    return [esc(x) for x in (it.get("body"), it.get("lens")) if x]
+    if it.get("camera"): return [field(esc(it["camera"]))]   # Miller's words replace the names
+    return [field(esc(x)) for x in (it.get("body"), it.get("lens")) if x]
 
 def card_label(it):
     """Under the gold frame: the title (if Miller writes one), the date line,

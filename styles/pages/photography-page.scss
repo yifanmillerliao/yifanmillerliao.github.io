@@ -149,6 +149,10 @@ body.page-photos #title-block-header .quarto-title-meta { padding-top: 0; }
 // takes its place without moving the card. It is a figcaption, so the
 // site's caption rule (components/figures.scss) and Bootstrap's reach it: the
 // articles' bar, size and colour are taken off, with their margin and indent.
+// A line that runs out of room breaks only between fields (each an
+// unbreakable .photo-field), into balanced rows; the hairline at a break
+// becomes the break itself (.is-break, set by photo-grid.html), so no row
+// starts or ends with one.
 .photo-label {
   display: grid;
   justify-items: center;
@@ -161,6 +165,12 @@ body.page-photos #title-block-header .quarto-title-meta { padding-top: 0; }
   text-align: center;
   line-height: 1.35;
 }
+.photo-field { white-space: nowrap; }
+.photo-field.is-long { white-space: normal; }   // alone wider than its line: wraps rather than run out
+.photo-label__line,
+.photo-lb__date,
+.photo-lb__exp,
+.photo-lb__gear { text-wrap: balance; }
 .photo-label__title {
   font-family: $headings-font-family;
   font-weight: 600;
@@ -203,6 +213,13 @@ body.page-photos #title-block-header .quarto-title-meta { padding-top: 0; }
   margin: 0 .62em;
   vertical-align: -.06em;
   background: $card-sep;
+}
+// At a break: no line, no room, the row ends there; its ", " still read.
+.photo-sep.is-break {
+  display: block;
+  height: 0;
+  margin: 0;
+  background: none;
 }
 
 // ── The pin ──────────────────────────────────────────────────

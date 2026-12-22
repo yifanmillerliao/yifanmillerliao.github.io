@@ -1,6 +1,69 @@
 <script src="assets/vendor/glightbox/glightbox.min.js"></script>
 <script>
 /*
+ * The labels' lines, a card's and the lightbox's. Each field is an
+ * unbreakable .photo-field, and a line that runs out of room wraps into
+ * balanced rows between fields (styles/pages/photography-page.scss). The
+ * hairline where a row breaks would be left at the end of one row or the
+ * start of the next: it is marked .is-break, which makes it the break itself
+ * (no line, no room), so no row starts or ends with one; its hidden ", "
+ * stays for screen readers. A field wider than the whole line (a long place,
+ * or long camera words, on a narrow card) is the one exception: it wraps
+ * inside itself (.is-long) rather than run out of the card. Each line is read
+ * again from scratch, after the fonts load and whenever a card's width
+ * changes, and for each lightbox slide (photoLabelLines, below). Without the
+ * script a stray hairline can show.
+ */
+(function () {
+  var LINES = ".photo-label__line, .photo-lb__date, .photo-lb__exp, .photo-lb__gear";
+  function lines(root) {
+    Array.prototype.forEach.call(root.querySelectorAll(LINES), function (line) {
+      var seps = line.querySelectorAll(".photo-sep");
+      Array.prototype.forEach.call(seps, function (sep) { sep.classList.remove("is-break"); });
+      var box = line.closest(".photo-label, .photo-lb"), style = getComputedStyle(box);
+      var room = box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      Array.prototype.forEach.call(line.querySelectorAll(".photo-field"), function (field) {
+        field.classList.remove("is-long");
+        if (field.getBoundingClientRect().width > room + 0.5) field.classList.add("is-long");
+      });
+      // In order: each mark moves what follows it, and is read as it now is.
+      // A row is told by the top of the field's last piece and the next one's first.
+      Array.prototype.forEach.call(seps, function (sep) {
+        var a = sep.previousElementSibling, b = sep.nextElementSibling;
+        if (!a || !b) return;
+        var ra = a.getClientRects(), rb = b.getClientRects();
+        if (ra.length && rb.length && rb[0].top - ra[ra.length - 1].top > 1) sep.classList.add("is-break");
+      });
+    });
+  }
+  window.photoLabelLines = lines;
+
+  function start() {
+    var grid = document.querySelector(".photo-grid");
+    if (!grid) return;
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { lines(grid); });
+    if (typeof ResizeObserver !== "function") { lines(grid); return; }
+    var widths = new WeakMap();
+    var watch = new ResizeObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var w = entry.contentRect.width;
+        if (widths.get(entry.target) === w) return;
+        widths.set(entry.target, w);
+        lines(entry.target);
+      });
+    });
+    Array.prototype.forEach.call(grid.querySelectorAll(".photo-label"), function (label) { watch.observe(label); });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", start);
+  } else {
+    start();
+  }
+})();
+</script>
+
+<script>
+/*
  * The gallery's own lightbox.
  *
  * Quarto only wires glightbox into pages whose images its own filter created,
@@ -62,7 +125,12 @@
       var span = usual.length ? usual[usual.length - 1].getBoundingClientRect().bottom - usual[0].getBoundingClientRect().top : 0;
       slide.style.setProperty("--photo-lb-more", Math.max(0, Math.round(label.getBoundingClientRect().height - span)) + "px");
     }
-    function fitCurrent() { fit(document.querySelector(".glightbox-container .gslide.current")); }
+    function settle(slide) {
+      if (!slide) return;
+      if (window.photoLabelLines) window.photoLabelLines(slide);
+      fit(slide);
+    }
+    function fitCurrent() { settle(document.querySelector(".glightbox-container .gslide.current")); }
     function show(index) {
       if (count) count.textContent = (index + 1) + " / " + box.elements.length;
     }
@@ -76,7 +144,7 @@
       show(box.index || 0);
       container.focus();
     });
-    box.on("slide_after_load", function (e) { fit(e.slideNode); });
+    box.on("slide_after_load", function (e) { settle(e.slideNode); });
     box.on("slide_changed", function (e) { show(e.current.index); });
     window.addEventListener("resize", fitCurrent);
     box.on("close", function () {
