@@ -20,7 +20,7 @@ listing:
   sort-ui: false
   filter-ui: false
   categories: false
-  max-description-length: 300
+  max-description-length: 500
   page-size: 100
   # Home shows the first three in order; the third is the peek, the door to
   # all of them (tools/listings.py, styles/pages/home-page.scss).

@@ -25,7 +25,7 @@ listing:
   sort-ui: false
   filter-ui: false
   categories: false
-  max-description-length: 300
+  max-description-length: 500
   page-size: 100
 ---
 
