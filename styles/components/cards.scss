@@ -94,17 +94,20 @@
   color: var(--ink);
   margin: 0;
   order: 1;
+  text-wrap: balance;      // even lines, never a word alone on the last
 }
 .quarto-listing .listing-subtitle {
   color: var(--body);
   font-size: $text-body-sm;
   margin: $space-9 0 $space-12;
   order: 2;
+  text-wrap: pretty;       // a last line of more than one word
 }
 .quarto-listing .listing-description {
   font-size: $text-ui;
   color: var(--body);
   order: 3;
+  text-wrap: pretty;
   p { margin: 0; }
 }
 // Chips last, per the specimen

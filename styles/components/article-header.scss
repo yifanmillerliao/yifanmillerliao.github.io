@@ -20,6 +20,13 @@
 @include below($bp-phone) {
   #title-block-header .title { font-size: $text-h1-phone; }
 }
+// An article's title and subtitle break into even lines, and its description
+// keeps a word for company on its last line; a browser without these breaks
+// them as before. Only an article's title block carries tags, so the other
+// pages' titles are left alone.
+#title-block-header:has(.quarto-categories) .title,
+#title-block-header .subtitle { text-wrap: balance; }
+#title-block-header .description { text-wrap: pretty; }
 #title-block-header .quarto-title-meta { border-top: 1px solid var(--line); padding-top: $space-14; }
 .quarto-title-meta-heading {
   @include label($label-lg);
