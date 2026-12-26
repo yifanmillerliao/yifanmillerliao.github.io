@@ -29,7 +29,7 @@ listing:
   page-size: 100
 ---
 
-A selection of projects in statistical modeling, data analysis, visualization, and research.
+This is what happens when I get really interested and have access to a bit of data.
 
 ::: {#project-filter-bar .project-filter-bar role="group" aria-label="Filter projects by topic"}
 :::
