@@ -1,9 +1,9 @@
 ---
-title: "Which Chess Games Get Engine Analysis?"
-subtitle: "A selection-bias audit of 14.3 million Lichess games"
+title: "Which Chess Games Get a Second Look?"
+subtitle: "You’ve just finished a game. Would you ask a computer to review it?"
 author: "Miller Liao"
 date: 2026-08-26
-description: "Lichess publishes millions of rated games each month, but engine evaluations appear only when a user requests analysis. In November 2017, just 7.5% of games had them. This project asks whether that convenient subset represents the full population, and how much adjustment can reduce the difference."
+description: "Perhaps you would, after a heartbreaking loss, or a win you’re particularly proud of. Of the 14.3 million games I studied on Lichess, only 7.5% received a computer review request. I wanted to know which games people chose and what we might miss if we studied only those games."
 image: images/card_thumbnail.png
 image-alt: "A chessboard dissolving into an engine-evaluation chart: the line rises and falls across a game, with coloured dots marking blunders, mistakes, and strong moves"
 categories:
@@ -16,7 +16,7 @@ abstract: |
 
   The evaluated subset differs systematically from the population. Classical games, the slowest live time control, are represented 3.3 times as heavily as in the full dataset, while evaluated games average 41 rating points lower. These marginal differences understate the structure underneath them. Within fast time controls, higher-rated games are less likely to be analyzed; within slow time controls, the relationship reverses. Game length is also strongly non-linear: analysis rates vary sixteen-fold across game-length categories, even though the average lengths of evaluated and unevaluated games differ by only a few plies.
 
-  Observable differences can be reduced, but not eliminated, by adjustment. On prespecified holdout variables — recorded variables chosen in advance and deliberately excluded from the weighting model — inverse-probability weighting removes 29–47% of the original discrepancy. Selection is also strongly associated with players themselves: adding each player's history of requesting analysis raises in-sample AUC from 0.664 to 0.827. Because move-quality outcomes are unavailable for unevaluated games, this design cannot directly measure bias in those outcomes. It does show, however, that pre-existing Lichess evaluations form a user-selected, player-clustered sample whose observable discrepancies are only partly repaired by game-level adjustment.
+  Observable differences can be reduced, but not eliminated, by adjustment. On prespecified holdout variables — recorded variables chosen in advance and deliberately excluded from the weighting model — inverse-probability weighting removes 29–47% of the original discrepancy. Selection is also strongly associated with players themselves: including how often the players’ other games that month were analyzed raises in-sample AUC from 0.664 to 0.827. Because move-quality outcomes are unavailable for unevaluated games, this design cannot directly measure bias in those outcomes. It does show, however, that pre-existing Lichess evaluations form a user-selected, player-clustered sample whose observable discrepancies are only partly repaired by game-level adjustment.
 format:
   html:
     toc: true
