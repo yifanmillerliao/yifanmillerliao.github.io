@@ -150,5 +150,8 @@ html.glightbox-open .contents-pill { display: none; }
       padding-left: $space-11;
       font-weight: 600;
     }
+    // A heading's bold words keep their weight and take the entry's colour
+    // (as in the TOC, toc.scss).
+    strong { color: inherit; }
   }
 }
