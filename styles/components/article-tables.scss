@@ -48,8 +48,10 @@ table tbody tr:last-child td, .table tbody tr:last-child td { border-bottom: 1px
 // shadow at an edge only while there is more table that way, beside the body
 // rows and not under the headings; assets/html/table-scroll.html sets the
 // classes and the body rows' place. The shadows stay at the frame's edges
-// while the table moves under them.
-figure.quarto-float-tbl > div[aria-describedby] {
+// while the table moves under them. A table without a caption has no frame
+// from Quarto; filters/table-frame.lua gives it this one, .table-frame.
+figure.quarto-float-tbl > div[aria-describedby],
+.table-frame {
   overflow-x: auto;
   --table-edge-start: none;
   --table-edge-end: none;
@@ -71,7 +73,13 @@ figure.quarto-float-tbl > div[aria-describedby] {
   &:hover::-webkit-scrollbar-thumb { background: $line-strong; }
 }
 // The table must keep its natural width inside the scroller
-figure.quarto-float-tbl > div[aria-describedby] > table { min-width: 100%; width: auto; }
+figure.quarto-float-tbl > div[aria-describedby] > table,
+.table-frame > table { min-width: 100%; width: auto; }
+// A bare table's frame stands where the table stood: it takes the table's
+// margins and the table inside it has none, so a table that fits its column
+// sits exactly where it did (a callout's padding: styles/quarto-overrides.scss).
+.table-frame { margin: $table-margin-y 0; }
+.table-frame > table { margin: 0; }
 
 @include below($bp-narrow) {
   // Wide tables scroll rather than break the page

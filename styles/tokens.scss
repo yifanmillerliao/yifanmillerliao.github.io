@@ -336,6 +336,10 @@ $space-64:  64px;
 $space-72:  72px;
 $space-80:  80px;   // the secret section's foot
 $space-104: 104px;
+// Quarto's own space above and below a table (table.table, .5rem). A table
+// without a caption sits in a frame (filters/table-frame.lua), and the frame
+// takes this in the table's place, so the table stays where Quarto put it.
+$table-margin-y: .5rem;
 
 // ── Radius ───────────────────────────────────────────────────
 // One corner per role. Containers and controls are the rule; images keep a

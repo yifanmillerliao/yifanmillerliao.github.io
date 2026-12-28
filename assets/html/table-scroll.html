@@ -21,7 +21,7 @@
   }
 
   function init() {
-    var boxes = document.querySelectorAll("figure.quarto-float-tbl > div[aria-describedby]");
+    var boxes = document.querySelectorAll("figure.quarto-float-tbl > div[aria-describedby], .table-frame");
     Array.prototype.forEach.call(boxes, function (box) {
       edges(box);
       box.addEventListener("scroll", function () { edges(box); }, { passive: true });

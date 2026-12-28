@@ -141,11 +141,15 @@ execute:
 # The legend bar after an article's title block, on every article with a
 # collapsible box: it says what the x̄ mark on those boxes means
 # (filters/callout-legend.lua puts it there; its look is in callouts.scss).
+# A table without a caption in a frame that scrolls, as a captioned one's
+# does (filters/table-frame.lua; the frame is in article-tables.scss).
 # Chinese in the text marked as such, for its own face (filters/cjk-lang.lua).
 # A paragraph that goes out of focus from a phrase on (filters/focus-fade.lua).
 filters:
   - at: pre-ast
     path: filters/callout-legend.lua
+  - at: pre-ast
+    path: filters/table-frame.lua
   - filters/cjk-lang.lua
   - filters/focus-fade.lua
 # The legend's words. Miller's to edit: this sentence is a placeholder for his
