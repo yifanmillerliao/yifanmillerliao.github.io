@@ -4,7 +4,7 @@ subtitle: "Hey, you’ve just finished a chess game. Would you ask a computer to
 author: "Miller Liao"
 date: 2026-08-26
 date-modified: 2026-12-28
-description: "Perhaps you would, after a heartbreaking loss, or a win you’re particularly proud of. But if I only saw those games, would I get a fair picture of how you usually play? Of the 14.3 million games I studied on Lichess, only 7.5% received a computer review request. I wanted to know which games people chose and what we might miss if we studied only those games."
+description: "Perhaps you would, after a heartbreaking loss or a win you’re particularly proud of. But if I only saw those games, would I get a fair picture of how you usually play? Of the 14.3 million games I studied on Lichess, only 7.5% came with engine evaluations. I wanted to know which games got a second look and what we might miss if we studied only those games."
 image: images/card_thumbnail.png
 image-alt: "A chessboard dissolving into an engine-evaluation chart: the line rises and falls across a game, with coloured dots marking blunders, mistakes, and strong moves"
 categories:
@@ -13,15 +13,13 @@ categories:
   - Inverse Probability Weighting
 order: 1
 abstract: |
-  Of the 14 million standard rated games played on Lichess in November 2017, only 7.5% came with engine evaluations. That still leaves researchers with over a million games to work with, without having to run a chess engine themselves. It’s a very tempting shortcut. But how much would it cost in terms of accuracy?
+  Of the 14.3 million standard rated games played on Lichess in November 2017, only 7.5% came with engine evaluations. That's still over a million games researchers can study without running an engine themselves. It's a tempting shortcut.
 
-  I started by looking at how different these million games were from the rest. Very different, as it turns out. Classical games were overrepresented 3.3x, and had I relied on these games alone, I would have underestimated the draw rate by a third.
+  Using those games alone, I'd have come within a tenth of a percentage point of the month's White win rate and underestimated the draw rate by a third.
 
-  But what if I gave some games more weight than others? Could I make these million games look a little more like the full fourteen million?
+  I kept game results out of my model and tried inverse probability weighting. That brought my estimate of the draw rate from 2.53% to 3.07%, closer to the month's 3.78%. Adding information about the players' other games made it easier to tell which games had evaluations, but my estimate fell to 2.40%, further off than when I'd started.
 
-  Using a technique called inverse probability weighting, I managed to close 99% of the gap in average rating. Things looked quite promising until I checked how well the adjustment worked on variables I had deliberately left out of the model. For the draw rate, it closed only 43% of the gap.
-
-  So what was I missing?
+  I could look up the draw rate. For blunders per game, I'd check my estimates by running an engine on a random sample of games from the full month.
 format:
   html:
     toc: true
@@ -33,23 +31,23 @@ format:
 bibliography: references.bib
 ---
 
-*Data: Lichess open database, November 2017. Methods, diagnostics, and code availability: [the appendix](#appendix).*
+*Data from the Lichess open database, November 2017. See [the appendix](#appendix) for methods, diagnostics and analysis scripts.*
 
-## 1. Surely **a million** games is enough to get what I want?
+## 1. Surely **a million** games is enough?
 
-Every month, Lichess, which is a free online chess platform, makes millions of rated games played by players around the world publicly available. Some of them come with engine evaluations, which are numerical scores indicating which side the computer thinks is ahead, and by roughly how much after each move.
+Every month, Lichess makes millions of rated chess games publicly available. Some of them come with engine evaluations, numerical scores indicating which side the computer thinks is ahead after a move, and by roughly how much.
 
 Of the 14,306,375 standard rated games played on Lichess in November 2017, 1,078,379 (7.54%) came with these evaluations.[^0]
 
-I (and some other algorithm researchers) were quite fond of these million games. They were free, readily available, and someone else's computer had already done all the analyzing work.
+I was quite fond of those million games. They were free, readily available, and someone else's computer had already done the work.
 
-However, there was admittedly, one small detail I'd have preferred to overlook: for a game to receive an evaluation, someone had to request one.[^3]
+There was one small detail I'd have preferred to overlook. I could see which games had evaluations, but I didn't know who'd asked for them or why.[^3]
 
 Still, a million games seemed like an awfully large sample. How much trouble could I possibly get into by restricting my research to those games?
 
 Very little, apparently, if all I wanted to know was how often White won. According to my million games, White won 49.8% of the time. Across all 14.3 million games that November, the figure was 49.7%. I would have been perfectly happy with that estimate.
 
-But, I liked my sample a little less after I counted the draws: Only 2.53% of the evaluated games ended in a draw, compared with 3.78% across the full month. I'd have underestimated the draw rate by a third.
+I liked my sample a little less after I counted the draws. Only 2.53% of the evaluated games ended in a draw, compared with 3.78% across the full month. I'd have underestimated the draw rate by a third.
 
 In retrospect, I was rather fortunate to have gotten the answer wrong on a question I could actually check. Lichess had kept the moves, ratings, time controls and results of the other thirteen million games, too.
 
@@ -64,60 +62,50 @@ Before putting my laptop to work, I thought I'd take a closer look at how I ende
 
 Apparently not. For the blunder prediction component of their study, @mcilroyyoung2020 restricted their analysis to the roughly 10% of games in their dataset that already contained Stockfish evaluations. Others, including @cuvitoglu2026 and @elbert2026, selected their own games and ran a chess engine on each of them. This gave them considerably more control over which games received an evaluation.
 
-I can see why it would be easy to use the games where computer analysis is already available: the chess engine, Stockfish 17, takes a few seconds to analyze a single game on my laptop. Even at two seconds per game, working through all 14.3 million games one at a time would take approximately eleven months. That, is not something my laptop will enjoy.
+On my laptop, Stockfish 17 takes a few seconds to analyze a single game. Even at two seconds per game, working through all 14.3 million games one at a time would take about eleven months. I had other plans for my laptop.
 :::
 
-## 2. What's different these one million games? Why can't we use them?
+## 2. What's different about my million games?
 
-These one million games were created because out of the 14 million games, players chose to click the "analysis" button on a computer after they've finished a game. This brings the question: which games were getting a second look by the players? Could they be different from the average normal game?
-
-I had three guesses about which games would be more likely to receive an evaluation. I'd expect people to be more interested in revisiting a game if (1) they spend more time (and presumably effort) in playing these games, (2) if they were stronger players, or (3) if the game lasted more moves.
+I had three guesses about which games were getting a second look. I expected evaluations to be more common in games with more time on the clock, games between stronger players and games that lasted more moves.
 
 I was considerably more confident about the first of these than the other two.
 
-### Would longer games be more likely to be analyzed?
+### How much time was on the clock?
 
-Personally, if I'd just spent half an hour losing a game of chess, I'd quite like to know where I went wrong. If I'd lost a thirty-second game of UltraBullet, I could probably fit in another loss in the time it would take me to find out.[^2] Take a look at what the data shows:
+Personally, if I'd just spent half an hour losing a game of chess, I'd quite like to know where I went wrong. If I'd lost a thirty-second game of UltraBullet, I could probably fit in another loss in the time it would take me to find out.[^2]
 
 ![(a) Each time control's share of all games played that November. (b) The share of each time control's games that came with an evaluation; the dashed line is the rate for the whole month. Classical made up only 1.7% of all games, but a quarter of its games were evaluated. Whiskers show 95% stability intervals (Appendix B.1). Exact values are in @tbl-c1.](images/fig1_rates_by_control.png){#fig-controls}
 
-My first guess seemed to hold up. One in four Classical games received an evaluation, compared with just 4.3% of ultraBullet games. A slow game of Classical was 5.9 times as likely to be evaluated than a superfast ultrabullet game.
+My first guess seemed to hold up. One in four Classical games came with an evaluation, compared with just 4.3% of UltraBullet games. A Classical game was 5.9 times as likely to have one as an UltraBullet game.
 
 This also meant that my million games gave a very generous impression of the popularity of Classical chess. Going by those games alone, I'd have estimated that 5.6% of all games played that November were Classical. The actual number for the full month was just 1.7%. I had 3.3 times as much Classical chess in my sample, proportionally, as I should have.
 
-### Higher rated pro players would care more about reviewing their games, right?
+### Do higher-rated games get a second look more often?
 
 If you've ever looked up how to get better at chess, you've probably come across the advice to analyze your own games. I rather liked the idea that stronger players had gotten where they were by taking that advice more seriously.
 
-I'd therefore expected the evaluated games to have a higher average rating.
-
-I was totally wrong, however. I looked at the data, and something strange seems to be happening: the average **game rating**[^t-gamerating] among evaluated games was 1580, compared with 1621 across the full month. I'd gotten the direction of the difference wrong by 41 rating points.[^4]
+I'd therefore expected a higher average **game rating**[^t-gamerating] among evaluated games. The 41-point gap went the other way. Evaluated games averaged 1580, compared with 1621 across the full month.[^4]
 
 Grouping the games by rating didn't do my guess any favors either. The evaluation rate actually fell most of the time as ratings increased, before picking up again at the very top.
 
-![Share of games with an evaluation at each game rating, all time controls together. Game rating is the average of the two players' ratings before the game. The shaded band is the 95% stability interval; it is widest above 2400, where there are the fewest games.](images/fig2_marginal_rating.png){#fig-rating-curve}
+![Share of games with an evaluation at each game rating, all time controls together. Game rating is the average of the two players' ratings before the game. The shaded band is the 95% stability interval. It is widest at 2400 and above, where there are the fewest games.](images/fig2_marginal_rating.png){#fig-rating-curve}
 
 ::: {.callout-note collapse="true"}
-## Do not look at the number alone. Also look at what evidence supports that number.
+## The 25% that caught my eye
 
-In an early version of this figure, I found that games in the 700-rating bin had an unusually high evaluation rate of 25%.
+In an early plot of the first 500,000 games, a quarter of the games rated from 700 to just under 800 had an evaluation.
 
-There were four games in that bin, and one had an evaluation. The corresponding 95% **Wilson interval**[^t-wilson] ran from roughly 5% to 70%. It turns out because four people were such a small sample, they give very little information about the actual percentage, and our estimate of the percentage fluctuates a lot. Therefore, it is better if we not only consider the number, but the strength of the supporting evidence.
+I went back to count them. There were four games in that bin, one with an evaluation. The 95% **Wilson interval**[^t-wilson] for one out of four runs from 4.6% to 69.9%. In the full month, 40 of the 266 games in that same bin had evaluations.
 
-The figure above uses broader rating groups and reports player-resampling stability intervals, described in Appendix B.1.
+The figure above uses the full month, groups ratings into wider bands and reports player-resampling stability intervals, described in Appendix B.1.
 :::
 
-After some thinking, I thought I had a fairly convincing explanation for the 41-point difference. After plotting game time vs evaluation rate (@fig-controls), I found that faster games were much less likely to receive an evaluation, and higher-rated games happened to be concentrated in the faster time controls. Among games rated below 1000, more than a quarter were Rapid or Classical. Above 2400, 96% were Bullet or Blitz.
+I thought I had a pretty good explanation for those 41 points. Among games rated below 1000, more than a quarter were Rapid or Classical. At 2400 and above, 96% were Bullet or Blitz.
 
-This seems like a convincing story: high-level players like to play faster games, and faster games were less likely to be analyzed. Thus, the rating for analyzed games is lower. However, as so often happens in statistics, a convincing story might not be the full story, as is what happened here.
+Remember how few fast games came with evaluations (@fig-controls)? With so many higher-rated games played at faster time controls, I could end up with a lower-rated sample even if a 2000-rated game was just as likely to be evaluated as a 1200-rated one at any given speed.
 
-See, there are actually two mechanisms that could both lead to the unintuitive result that evaluated games had lower rating:
-
-- **The mix of time controls changed with rating.** Higher-rated games were more likely to be played at faster time controls, and faster games were less likely to receive an evaluation. Put these two facts together, and higher-rated games could end up being evaluated less often even if, within each time control, a 2000-rated game was just as likely to be evaluated as a 1200-rated one.
-
-- **The evaluation rate itself changed with rating within each time control.** Perhaps a 2000-rated game of Blitz was less likely to receive an evaluation than a 1200-rated game of Blitz, even though both were played under the same time control.
-
-Of course, the two explanations were perfectly capable of being true at the same time.
+But what if I looked at Blitz alone? Even there, the 2000-rated game might be less likely to have an evaluation.
 
 I used a **Kitagawa decomposition**[^t-kita] to see how much of the 41-point gap in average rating could be attributed to differences in the mix of time controls, and how much remained within them.
 
@@ -129,15 +117,15 @@ I used a **Kitagawa decomposition**[^t-kita] to see how much of the 41-point gap
 
 : Kitagawa decomposition of the difference in mean game rating between the evaluated subset and the full month. {#tbl-kitagawa}
 
-I was rather pleased with my explanation before, but as statstics showed, it is actually just a quarter of the mechanism, ten of the forty-one points (24.2%, 95% **stability interval**[^t-stab] 22.6–25.8%).
+The mix of time controls accounted for about ten of the 41 points (24.2%, 95% **stability interval**[^t-stab] 22.6–25.8%).
 
 The remaining 31 points came from rating differences within time controls. I went back to @fig-rating-curve and plotted a separate curve for each of the six time controls to see where those differences came from.
 
-![(a) The curve from @fig-rating-curve, drawn separately for each time control; the grey lines repeat the other five for comparison. In the three fast time controls (green) the rate mostly falls as rating rises; in the three slow ones (orange) it rises. Groups with fewer than 200 games are left out. (b) The evaluation rate at 2000–2200 divided by the rate at 1200–1400, the two larger dots in each panel of (a). Above 1, higher-rated games were evaluated more often; below 1, less often. Whiskers show 95% stability intervals. Exact ratios are in @tbl-c2.](images/fig3_interaction.png){#fig-interaction .column-page-inset}
+![(a) The curve from @fig-rating-curve, drawn separately for each time control; the gray lines repeat the other five for comparison. In the three fast time controls (green) the rate mostly falls as rating rises. In the three slow ones (orange) it generally rises. Groups with fewer than 200 games are left out. (b) The evaluation rate at 2000–2200 divided by the rate at 1200–1400, the two larger dots in each panel of (a). Above 1, higher-rated games were evaluated more often; below 1, less often. Whiskers show 95% stability intervals. Exact ratios are in @tbl-c2.](images/fig3_interaction.png){#fig-interaction .column-page-inset}
 
-What I hadn't anticipated was that the relationship between rating and evaluation would actually run in opposite directions depending on the time control. In faster games (UltraBullet, Bullet and Blitz), the higher the rating, the less likely a game was to receive an evaluation. In slower games (Rapid, Classical and Correspondence), the opposite was generally true.
+What I hadn't anticipated was that the answer would depend on the clock. Compare the two marked rating bands in each panel. The higher-rated games were less likely to have evaluations in UltraBullet, Bullet and Blitz, and more likely to have them in Rapid, Classical and Correspondence.
 
-The difference was quite substantial. In UltraBullet, a game rated 2000–2200 was only about a quarter as likely to receive an evaluation as one rated 1200–1400. In Classical, it was two and a half times as likely.
+In UltraBullet, a game rated 2000–2200 was only about a quarter as likely to receive an evaluation as one rated 1200–1400. In Classical, it was two and a half times as likely.
 
 As it turned out, my second guess was quite a good one for three of the six time controls.
 
@@ -150,7 +138,7 @@ In Section 3, I use logistic regression to estimate the probability that a game 
 
 Including rating and time control as separate predictors would allow Classical and UltraBullet games to have different baseline probabilities of evaluation, but would impose the same relationship between rating and the log-odds of evaluation in both formats. That would be a rather awkward assumption given @fig-interaction.
 
-That is why I included a rating × time-control interaction, allowing the relationship between rating and evaluation to vary across time controls..
+That is why I included a rating × time-control interaction, allowing the relationship between rating and evaluation to vary across time controls.
 :::
 
 ### What I almost missed about game length
@@ -159,17 +147,17 @@ My third guess was that longer games would be more likely to receive an evaluati
 
 Of the three variables, game length initially struck me as the least interesting. Evaluated games lasted an average of 64.2 plies, compared with 67.7 for unevaluated games. (A ply is a move by one player, so the difference amounted to fewer than two full moves.)
 
-I was quite prepared to leave it at that. But then, I remembered how much I'd managed to miss by looking at the average rating in the previous section.
+I was quite prepared to leave it at that. Then I plotted the two distributions.
 
 ![(a) How game lengths are spread for evaluated games (orange) and unevaluated games (green), in 5-ply bins. Unevaluated games are more common at both ends, among very short and very long games, even though the two means are only 3.5 plies apart. (b) The same games as cumulative shares. The curves cross just under 50 plies, and the shaded area on each side of the crossing is labeled. The larger area minus the smaller is the 3.5-ply gap in means; the two added together give the 6.8-ply Wasserstein distance.](images/fig4_why_distributions.png){#fig-ecdf}
 
-It turns out that although the average is close, the game length distributions of the evaluated games and unevaluated games were not close at all. Games lasting ten plies or fewer were 12.5 times as common among unevaluated games as among evaluated ones. At the other end of the distribution, games lasting more than 120 plies were also about 1.6 times as common.
+Games lasting ten plies or fewer were 12.5 times as common among unevaluated games as among evaluated ones. At the other end of the distribution, games lasting more than 120 plies were also about 1.6 times as common.
 
 The extra short games pulled the average down, while the extra long ones pulled it back up. By looking at the average, I'd somehow managed to summarize two fairly different distributions with a pair of remarkably similar numbers.
 
 I wanted a measure of how far apart the distributions were that wouldn't let the differences at opposite ends cancel each other out.
 
-One way to think about this is to imagine transforming one distribution into the other by moving probability mass (or area under the distribution) along the horizontal axis. If I did this as efficiently as possible, how far would I have to move it to make the distributions the same?
+One way to think about this is to imagine transforming one distribution into the other by moving probability mass (or area under the distribution) along the horizontal axis. If I did this as efficiently as possible, how far would I have to move it, on average?
 
 This is the intuition behind the **Wasserstein distance**. For these two distributions, it came to 6.8 plies, nearly twice the difference in their means.
 
@@ -211,11 +199,11 @@ By now, I had a fairly good idea of which games I had too many of and which ones
 
 I wondered whether I could make better use of them if I stopped counting each one exactly once.
 
-## 3. Can I "fix" my million games to make them more like any game?
+## 3. Can I make my million games more representative?
 
 ### How much should each game count?
 
-There were more games of UltraBullet than Classical on Lichess among all 14 million games that November. But, you'd have had a hard time convincing me of that if all I'd seen were my million games.
+There were more games of UltraBullet than Classical on Lichess that November. You'd have had a hard time convincing me of that if all I'd seen were my million games.
 
 | | Classical | UltraBullet |
 |---|---:|---:|
@@ -223,13 +211,9 @@ There were more games of UltraBullet than Classical on Lichess among all 14 mill
 | Games with evaluations | 60,118 | 12,988 |
 | Evaluation rate | 25.0% | 4.26% |
 
-Among my one million evaluated games, Classical outnumbered UltraBullet by more than four to one.
+Suppose I wanted to know how many blunders people made per game, on average, across just these two time controls. Classical accounted for 44% of the games and UltraBullet for the other 56%. If I knew the average for each format, those are the proportions I'd use to combine them.
 
-Suppose I wanted to estimate the average number of blunders per game across these two time controls. Suppose briefly Classical and UltraBullet each accounted for half the games that November, I could simply have taken the average of their respective blunder rates. 
-
-The trouble was that I could only count blunders in games with engine evaluations. And among those games, the proportions were 82% and 18%.
-
-If I simply added up all the blunders I observed and divided by the number of evaluated games, I'd effectively be letting Classical chess contribute 82% to an estimate of something in which it ought to contribute only 50%.
+I could only count blunders in games with evaluations, though. Among those games, Classical outnumbered UltraBullet by more than four to one. If I simply averaged the blunder counts I could see, Classical would get 82% of the weight in my answer.
 
 I couldn't do much about the number of UltraBullet games I had. I could, however, do something about how much each one counted.
 
@@ -240,10 +224,9 @@ One in every four Classical games came with an evaluation, so I let each evaluat
 | Classical | 60,118 | 4.00 | 240,451 | 44% |
 | UltraBullet | 12,988 | 23.45 | 304,569 | 56% |
 
-
 And there were my original proportions again.
 
-Now, if an evaluated Classical game contained two blunders, I'd count around eight. If an UltraBullet game contained the same two blunders, I'd count about forty seven. Having multiplied each game's blunder count by its weight, I'd divide the total by the sum of the weights.
+Now, if an evaluated Classical game contained two blunders, I'd count around eight. If an UltraBullet game contained the same two blunders, I'd count about forty-seven. Having multiplied each game's blunder count by its weight, I'd divide the total by the sum of the weights.
 
 This gives me a weighted average,
 
@@ -253,21 +236,15 @@ $$
 
 where $Y_i$ is the number of blunders in evaluated game $i$ and $w_i$ is the number of games I'm letting it represent.
 
-Since I calculated each game's weight by taking the reciprocal of its probability of receiving an evaluation, this procedure is known as **inverse-probability weighting** (IPW).[^t-ipw]
+Giving each evaluated game a weight equal to the reciprocal of its estimated probability of receiving an evaluation is called **inverse-probability weighting**[^t-ipw] (IPW).
 
 ### Estimating the probability of an evaluation
 
 So far, I'd been perfectly happy to give every game of UltraBullet the same weight. Given what we've learned in Section 2, this seemed a little unfair to the other variables I'd spent so much time investigating.
 
-How much weight, for instance, should I give a "30-move" game of "Bullet" between two players "rated 2000"?
+How much weight, for instance, should I give a 30-move game of Bullet between two players rated 2000?
 
-The principle was exactly the same. I'd given each evaluated UltraBullet game a weight of 23.45 because only 4.26% of UltraBullet games received an evaluation. All I needed now was the probability that a game with this particular combination of characteristics would receive evaluation.
-
-If that probability happened to be 5%, I'd let the game represent twenty games like it. If it were 1%, I'd let it represent a hundred.
-
-The idea was that by giving more weight to the kinds of games that rarely get evaluations, I could bring the composition of my million games closer to that of the full fourteen million, this time accounting for several characteristics at once.
-
-I use something called the **logistic regression**[^t-logit] model: For each of the 14.3 million games, I knew its time control, rating, length, tournament status and whether it had received an evaluation. I feed all of these data into the logistic regression model, and it will predict the probability of a new game getting an evaluation given its time control, rating, etc. This will allow me to estimate the probability of evaluation for games with different combinations of these characteristics.
+For all 14.3 million games, I knew the time control, rating, length, tournament status and whether the game had an evaluation. I used **logistic regression**[^t-logit] to estimate how likely a game with a given combination of those characteristics was to have one.
 
 Two findings from Section 2 came in particularly handy when deciding how to specify the model.
 
@@ -288,7 +265,7 @@ w_i=\frac{1}{\hat{\pi}_i},
 \bigr).
 $$
 
-If, for example, my model estimated that only 5% of games like our 30-move game of 2000 rated Bullet received an evaluation, I'd give it a weight of $1/0.05 = 20$ if it happened to have one.
+Take that 30-move game of Bullet. If it showed up in my sample and the model put its chance of evaluation at 5%, I'd let it stand in for $1/0.05 = 20$ games.
 
 In doing so, I was making a fairly important assumption about the other nineteen games.
 
@@ -297,7 +274,7 @@ In doing so, I was making a fairly important assumption about the other nineteen
 
 Suppose two games have the same time control, rating band, length band and tournament status. In one of them, a player blunders their queen.
 
-My model would assign both games exactly the same probability of receiving an evaluation. I suspect the player who just lost their queen by accident might be strongly be inclined to evaluate.
+My model would assign both games exactly the same probability of receiving an evaluation. I suspect I'd be a good deal more inclined to ask for one if I'd just lost my queen.
 
 If losing the queen is precisely what prompts someone to request an evaluation, the evaluated games could contain more blunders than the unevaluated ones, even after accounting for everything in my model.
 
@@ -308,9 +285,9 @@ A standard assumption that would justify this is **missing at random** (MAR). Co
 
 ### A test with the answer key
 
-I could now give each of my million games a weight. I was considerably less sure how to tell whether I'd given them the right ones.
+Now that I had a set of weights for my million games, how could I tell if they were any good?
 
-Take the UltraBullet example. After weighting, I had recovered exactly 304,569 games of UltraBullet, down to the very last game.
+In my example with just two time controls, the weights recovered all 304,569 games of UltraBullet, down to the very last game.
 
 $$
 12{,}988 \times \frac{304{,}569}{12{,}988} = 304{,}569
@@ -318,41 +295,37 @@ $$
 
 I wasn't entirely sure how much credit I would deserve for this. I'd divided 304,569 by 12,988, only to turn around and multiply the result by 12,988 again.
 
-( To be precise, a logisitc regression is sort of like fitting a simple curve to a bunch of datapoints, and we wouldn't recover every datapoint scattered around the curve since all we know afterwards is the curve. Still, checking how well I recovered the characteristics I'd used to construct the weights felt a little like handing someone the answer key before an exam and congratulating them on a good score.)
+The regression weights don't guarantee an exact match like that. What interested me was whether they could help me recover an answer I hadn't used to calculate them.
 
-What interested me was whether the weights could help me recover an answer I hadn't used to calculate them. The average number of blunders per game would have made an excellent test, had I known the answer. But, Fortunately, there are answers to another question in the unevaluated games, that can act as a rough test of how well our model and scaling works on variables it has never seen before.
-
-Remember the draw rate?
+I'd have liked to try this with blunders. For draws, at least, I had an answer key.
 
 I knew that 3.78% of all games that November ended in a draw. I also knew that my million games alone would put that figure at 2.53%. Could I get closer to 3.78% without telling the model which games ended in a draw?
 
-Before fitting the model, I deliberately set aside three pieces of information available for every game, and use them as verification on how well the model did. These are:
+Before fitting the original model, I deliberately set aside three pieces of information I had for every game.
 
 - The result of the game (White win, Black win or draw, where recorded).
 - How the game ended (normally, by time forfeit, abandonment, etc.).
 - How many games its participants played that month.
 
-These were my **prespecified holdout variables**.[^t-holdout] All 14.3 million games still went into the regression. I simply kept these three variables out of it, saving them for the test afterward.
+These were my **prespecified holdout variables**[^t-holdout]. All 14.3 million games still went into the regression. I simply kept these three variables out of it, saving them for the test afterward.
 
 ### How well did it work?
 
-I was particularly pleased with the top half of the graph @fig-weighting.
+I started with the four quantities at the top of @fig-weighting.
 
-![How much of each gap weighting closed. Each row runs from the evaluated games' unweighted value (green dot, right) to the full-month value (black line, left), stretched so that every row has the same length. The orange dot shows where weighting moved the estimate, and the percentage is the share of the gap it closed. Top: variables used to build the weights. Bottom: variables kept out of the model.](images/F5_correction.png){#fig-weighting .column-page-inset}
+![How much of each gap weighting closed. Each row runs from the evaluated games' unweighted value (green dot, right) to the full-month value (black line, left), stretched so that every row has the same length. The orange dot shows where weighting moved the estimate, and the percentage is the share of the gap it closed. The top panel shows quantities based on the variables used to build the weights. The bottom panel shows selected checks using the variables I left out.](images/F5_correction.png){#fig-weighting .column-page-inset}
 
-The share of Classical games fell from 5.57% to 1.71%, remarkably close to the full month's 1.68%. The 41-point rating difference I'd spent a good part of Section 2 investigating was down to half a point.
+The share of Classical games fell from 5.57% to 1.71%, just above the full month's 1.68%. The 41-point rating difference I'd spent a good part of Section 2 investigating was down to half a point.
 
 Weighting had closed nearly 99% of both gaps. It also closed 89% of the gap in tournament participation and 72% of the gap in average game length.
 
-The bottom half of the figure was with holdout variables the model did not know. If the model can also recover those variables, then we are more confident that our scaled one million games is becoming like the 14 million games generally, not just in those variables we specifically put into the model to fix. 
+The bottom half shows five quantities I could check using the variables I'd left out.
 
-My estimate of the draw rate went from 2.53% to 3.07%. An improvement, certainly, though I was still some way from 3.78%. The same weights that had closed nearly 99% of the gap in average rating had closed only **43% of the gap in the draw rate**.
+My estimate of the draw rate rose from 2.53% to 3.07%. That got me **43% of the way** to the month's 3.78%, using the same weights that had all but erased the gap in average rating.
 
-The results for the other holdout variables were much the same. Weighting closed 47% of the gap in time forfeits, 44% in normal terminations, 41% in participants' monthly game counts and 29% in Black wins.
+For the other four quantities in the figure, weighting closed 47% of the gap in time forfeits, 44% in normal terminations, 41% in participants' monthly game counts and 29% in Black wins. On White wins, where I'd started so close, I actually did a little worse.
 
-It was encouraging that I could get closer to any of these answers without having supplied them to the model. Take time forfeits, for example. Running out of time was more common in fast chess. By giving fast games more weight, I could recover some of the missing time forfeits without ever asking the model to look for them.
-
-How much this helped depended on how much the characteristics I'd included in the model could tell me about the ones I'd left out.
+Time forfeits made sense to me. Running out of time was more common in fast chess. By giving fast games more weight, I could recover some of the missing time forfeits without ever asking the model to look for them.
 
 ::: {.callout-note collapse="true"}
 ## What if there's nothing to reweight?
@@ -386,15 +359,9 @@ Average game length also proved sensitive to large weights. Capping weights at t
 The weight distributions, effective sample size, and sensitivity checks are reported in Appendix C.
 :::
 
-Would I trust my weighted estimate of the average number of blunders per game? I'd certainly be interested in seeing it. I'd be a little reluctant to quote it to several decimal places.
+As for blunders per game, I'd have been reluctant to quote a weighted estimate to all those decimal places.
 
-There was one discrepancy in particular that I thought deserved a closer look.
-
-For each game, I calculated the average number of games its two players had played that November. Across the full month, this figure was 508. Among evaluated games, it was just 368. Weighting brought it up to 425.
-
-Even after I'd accounted for the time control, rating, length and tournament status of a game, I was still getting a rather different impression of how much chess its players played.
-
-I'd spent most of this project looking at chess games. Perhaps it was time to take a closer look at the people playing them.
+The figure I kept coming back to was that 41% for monthly game counts. For each game, I'd averaged the number of games its two players had played that November. Across the full month, that average was 508. Looking only at evaluated games gave me 368, and weighting got me as far as 425.
 
 ### What about the players?
 
@@ -402,7 +369,7 @@ I could have added the number of games each player played that month to my model
 
 Suppose you and I played each other in November. We each played a hundred other games that month. Twenty of yours came with an engine evaluation, and two of mine did. 
 
-I wanted to know whether evaluations tended to turn up in games involving the same people. So for each game I calculated a **participant-history score**,[^t-history] averaging the percentages of each player's other games that had evaluations. Our game would get a score of 11%, halfway between your 20% and my 2%.
+I wanted to know whether evaluations tended to turn up in games involving the same people. So for each game I calculated a **participant-history score**[^t-history], averaging the percentages of each player's other games that had evaluations. Our game would get a score of 11%, halfway between your 20% and my 2%.
 
 I left our game out of both calculations because whether it had an evaluation was the very thing I was asking the model to predict. I did use the whole month, including games we played afterward, so “history” is a little misleading. I'm looking back over November, and I still don't know who requested any of those evaluations.
 
@@ -420,18 +387,14 @@ Among the 6.6 million games with scores above 0% and up to 5%, only 1.7% had an 
 
 I'd been down this road before with rating. What if the players whose games were frequently evaluated simply played a lot of Classical chess? In that case, my model might already know quite a bit about them just from the clock.
 
-I added the score to the original model in bands, keeping everything else the same. To see how much the extra information helped distinguish evaluated games from unevaluated ones, I compared the two models' **AUCs**.[^t-auc]
+I added the score to the original model in bands, keeping everything else the same. To see how much the extra information helped distinguish evaluated games from unevaluated ones, I compared the two models' **AUCs**[^t-auc].
 
-For a randomly chosen pair of games, one evaluated and one unevaluated, the AUC tells me how often the model gives the evaluated game the higher probability, with half credit for both sides for ties. On the games I used to fit both models, the original model got the ordering right about two times out of three (0.664). With participant history, that rose to about five times out of six (0.827).
+For a randomly chosen pair of games, one evaluated and one unevaluated, the AUC tells me how often the model gives the evaluated game the higher probability, counting a tie as half a win. On the games I used to fit both models, the original model got the ordering right about two times out of three (0.664). With participant history, that rose to about five times out of six (0.827).
 
 ::: {.callout-note collapse="true"}
 ## Why AUC rather than accuracy?
 
-When the data is imbalanced, which means that one category takes up the vast majority (in our case, 92.5% of all games are unevaluated), accuracy is not a good measure:
-
-A model can be like this: Whatever game you give it, it'll tell you it wasn't evaluated. It can classify 92.46% of these games correctly without knowing a thing about chess. 
-
-If I assign the same probability to every game, though, every pair ties. My AUC is exactly 0.5. an AUC of 0.5 means the model is randomly guessing, and an AUC of 1 means that the model can make perfect prediction every time.
+I could classify 92.46% of the games correctly by answering “unevaluated” every time, without knowing a thing about chess. If I gave every game the same score, though, every pair would tie. That gives me an AUC of 0.5. An AUC of 1 would mean that every evaluated game ranked above every unevaluated one.
 
 The 95% player-resampling stability intervals were 0.662–0.665 for the original model and 0.826–0.828 with participant history. Both AUCs describe how well the models ranked games within November. I didn't test how well they'd forecast evaluations in a future month.
 :::
@@ -451,18 +414,18 @@ Maybe spending half an hour on a game makes you want to analyze it. Or maybe, if
 
 **World A — Player composition.** Suppose some people particularly enjoy studying their mistakes. They choose slower games and tend to revisit them afterward. Even if an extra ten minutes on the clock made no difference to anyone's decision to review a game, Classical games could still be evaluated more often. Participant history would serve as a **proxy variable**[^t-proxy] for that preference.
 
-**World B — Overadjustment.** Now suppose playing a slower game really does make people more inclined to revisit it. If you almost exclusively play Classical, the clock has been at work in all your other games, too. Adjusting for how often those games were evaluated could absorb part of the very relationship I'm trying to measure. That's the concern with **overadjustment**[^t-over].
+**World B — The clock matters too.** Now suppose playing a slower game really does make people more inclined to revisit it. If you play almost nothing but Classical, that could help explain why so many of your other games have evaluations, too. Your score would tell me something about the clocks you usually play with.
 
-![Two possible explanations for why the Classical–Blitz difference shrinks once participant history is added. In World A, a liking for reviewing games leads to both slow games and evaluations, and the score stands in for that preference. In World B, slow games really are evaluated more often; because players tend to stick to similar time controls, the score also picks up that effect from their other games.](images/fig_two_worlds.png){#fig-two-worlds}
+![Two possibilities for what the participant-history score might be picking up. In World A, a preference for reviewing games influences both the choice of time control and the decision to review. In World B, the clock matters in each game. The links in World B alone don't establish overadjustment.](images/fig_two_worlds.png){#fig-two-worlds}
 
-At the reference profile above, the Classical–Blitz odds ratio fell from 4.69 (95% player-resampling stability interval 4.51–4.88) to 0.99 (0.96–1.02). Both explanations could be at work. The size of that change can't tell us how much each contributed. The score can also be noisy for players with few other games.[^5]
+At the reference profile above, the Classical–Blitz odds ratio fell from 4.69 (95% player-resampling stability interval 4.51–4.88) to 0.99 (0.96–1.02). I can't tell from that change whether adjusting for the score removed part of a causal effect of the clock (**overadjustment**[^t-over]). I'd still like to know what would happen if I gave the same two players more time. The score can also be noisy for players with few other games.
 :::
 
 ### A second attempt
 
-After adding the player history into our model, the second model was considerably better at ranking games. For the weights, though, it mattered what probabilities the model actually assigned. An evaluation probability of 1% would give a game ten times the weight it would get at 10%. Either probability could put it in exactly the same place in the ranking.
+The second model ranked the games better, but the weights depended on the probabilities themselves. A game could keep exactly the same rank if its estimated chance of evaluation fell from 10% to 1%, yet I'd be letting it stand in for a hundred games instead of ten.
 
-So I went back to the test from earlier. I fitted the new model, turned the new probabilities into weights and counted the draws again. Both models had to do without the game results, although by the time I tried the second one, I already knew how the first had done. (This will actually impact something called multiple testing)^[This second weighting experiment was exploratory. I report point estimates without player-resampling stability intervals for the new weights and the decomposition that follows.]
+So I counted the draws again, this time using weights from the second model. Both models had to do without the game results, although by the time I tried the second one, I already knew how the first had done.^[This second weighting experiment was exploratory. I report point estimates without player-resampling stability intervals for the new weights and the decomposition that follows.]
 
 | | Draw rate |
 |---|---:|
@@ -477,7 +440,7 @@ I had expected the second model to recover at least some of the remaining 57% of
 
 ## 4. Would I take the shortcut?
 
-My first suspicion was that I'd given a handful of super rare games way too much say in the matter. With the original weights, the largest weight was about 661. With participant history, I was letting one game stand in for roughly 2000 games.
+My first suspicion was that I'd given a handful of games way too much say in the matter. Under the original model, the most heavily weighted game stood in for about 661 games. With participant history, that number rose to about 1,905.
 
 I tried putting a ceiling on the weights at three different points. In all three cases, I'd have come closer to the full month's draw rate of 3.78% by simply counting the draws in my million games.
 
@@ -491,13 +454,9 @@ I capped the weights at the 99.9th, 99th and 95th percentiles in separate runs. 
 
 ### Where did the weight go?
 
-I went back to the 6.6 million games with participant-history scores between 0% and 5%. Add the next group, with scores between 5% and 10%, and together they accounted for nearly four out of every five games played that November.
+I went back to the 6.6 million games with participant-history scores above 0% and up to 5%. Add the next group, with scores above 5% and up to 10%, and together they accounted for nearly four out of every five games played that November.
 
-These were by construction games involving players whose other games were rarely evaluated. Unsurprisingly, they were also severely underrepresented in my million games, accounting for just 35% of them.
-
-My original weighting model didn't know about player information at all, because I havn't included that variable into the model, and had done a rather poor job of correcting this imbalance. After weighting, their share had increased from 35% to just under 40%.
-
-The second model brought it up to 79.2%, remarkably close to the four out of five games I was looking for.
+Those two groups made up just 35% of my evaluated games. My original weights, based on game characteristics alone, brought their share up to just under 40%. Once I included participant history, the two groups got 79.2% of the weight.
 
 ::: {.callout-note collapse="true"}
 ## Draw rates and shares of total weight
@@ -512,25 +471,21 @@ The second model brought it up to 79.2%, remarkably close to the four out of fiv
 : The two groups contain games with participant-history scores above 0% and up to 10%. Each weighted draw rate uses the corresponding model's weights within each group. {#tbl-history-draws}
 :::
 
-I was quite happy with my new weights until I looked at what I'd given them to.
+I was quite happy with that figure until I counted the draws in those two groups.
 
-Among all the games in these two groups, 3.77% ended in a draw. Among the ones that came with an evaluation, only 1.64% did.
+Across those two groups, 3.77% of games ended in a draw. That figure fell to 1.64% when I counted only the games with evaluations.
 
-Somehow, in selecting just the games with evaluations, I'd managed to lose more than half the draws, proportionally. Neither weighting model had been particularly successful at recovering them. The first brought the draw rate up to 2.16%, and the second improved it slightly to 2.20%.
+The first set of weights brought it up to 2.16% and the second to 2.20%. How could I get a better estimate for four out of every five games and a worse one for the month as a whole?
 
-Now consider what happened when I redistributed the weights.
+![Where the weight went. Each block's width is its share of the total weight and its height is its weighted draw rate, so the overall estimate (black line) is the average height across the full width. With participant history, the two low-history groups (orange) received nearly twice the share of the total weight while their draw rate barely changed, which pulled the overall estimate down from 3.07% to 2.40%. The dashed line marks the full-month draw rate of 3.78%.](images/fig_weight_shift.png){#fig-weight-shift .column-page-inset}
 
-![Where the weight went. Each block's width is its share of the total weight and its height is its weighted draw rate, so the overall estimate (black line) is the average height across the full width. With participant history, the two low-history groups (orange) took twice as much of the weight while their draw rate barely changed, which pulled the overall estimate down from 3.07% to 2.40%. Dashed line: the full-month draw rate, 3.78%.](images/fig_weight_shift.png){#fig-weight-shift .column-page-inset}
-
-Under my original model, these two groups contributed about 40% to my overall estimate. The remaining 60% came from games with a considerably higher weighted draw rate of 3.67%.
-
-With participant history, I was letting the two groups contribute nearly 80% instead. I'd taken the very part of my sample in which I was most severely underestimating the draw rate and given it twice as much influence over my final estimate, and now the decline from 3.07% to 2.40% was beginning to look considerably less mysterious.
-
-Remember when I let one game of UltraBullet represent twenty-three games? I'd spent quite some time figuring out how many games each observation should represent. Perhaps I should have been a little more concerned about how well it represented them.
+In the lower panel, the orange block is barely any taller, but it's nearly twice as wide. Those two groups went from about 40% of the weight to nearly 80%. At 2.20%, I was still well short of their 3.77% draw rate, and I'd just given that estimate twice as much say in my answer for the month. The weighted draw rate in the green block had also fallen, from 3.67% to 3.17%.
 
 ### A familiar calculation
 
-I could check how much of the drop from 3.07% to 2.40% came from moving weight between groups. I kept the original weighted draw rate in each of the seven participant-history groups and gave each group its share of the total weight under the second model. That alone brought my estimate down to **2.39%**.
+In @fig-weight-shift, I'd combined the seven participant-history groups into two blocks. To capture shifts in weight within each block as well, I went back to all seven groups.
+
+For each group, I took the weighted draw rate from the first model and the share of the total weight from the second. That alone brought my estimate down from 3.07% to **2.39%**.
 
 I'd done much the same calculation in Section 2, when I wanted to know how much of the 41-point rating gap came from the mix of time controls. One wrinkle here is that I could have changed the draw rates first and the shares second. The two orders give slightly different answers for how much the shift in weight contributed.
 
@@ -556,14 +511,6 @@ These are descriptive results for the two weighting models I fitted to November 
 
 I also wondered whether I was being fooled by the mix of time controls again. Even in Blitz alone, the unweighted draw rate among evaluated games was about half the rate among all games in each of those two low-score groups. I found a shortfall in Bullet and Rapid as well.
 
-### What if I hadn't known the answer?
-
-Had I never looked up the 3.78% draw rate, I'd have had two perfectly good reasons to be pleased with my second model. It did a much better job of distinguishing evaluated games from unevaluated ones, and it came remarkably close to restoring the mix of participant-history groups.
-
-Knowing the answer also changed what I made of the first model. I'd given it credit for closing 43% of the gap. Some of that apparent success came from giving too little weight to the very groups in which I was missing so many draws.
-
-That's roughly where I am with blunders. If I replaced the draw rate in @tbl-draw-test with the average number of blunders per game, I could fill in all three estimates. I'd have to leave one cell blank. It happens to be the one I used to judge the other three.
-
 ::: {.callout-note collapse="true"}
 ## How did the two sets of weights do on other questions?
 
@@ -585,11 +532,9 @@ These are results for two particular models fitted to standard rated Lichess gam
 
 ### Which estimate would I trust?
 
-By this point, I'd spent a considerable amount of time trying to estimate the draw rate, and for this particular number, I could have looked it up in a matter of seconds. But what about those numbers that are not present in the unevaluated 13 million games, and only present in the 1 million games?
+I'd spent a fair amount of time estimating a number I could have looked up in seconds. How many blunders did people make per game that November? For that, I really did need the engine.
 
-It seemed a reasonable time to return to a question I actually needed a chess engine to answer. How many blunders did people make in an average game of chess?
-
-I now had three ways of arriving at an estimate.
+If the existing evaluations let me count blunders consistently, I could try all three approaches from @tbl-draw-test.
 
 | | Draw rate | Average blunders per game |
 |:---|---:|---:|
@@ -598,27 +543,21 @@ I now had three ways of arriving at an estimate.
 | Weighted using game characteristics | 3.07% | Estimable |
 | Weighted using game characteristics and participant history | 2.40% | Estimable |
 
-Just by looking at the table, I might have favored the second weighting model. It had a substantially higher AUC and did a much better job of recovering the proportions of the different participant-history groups. Both seemed like perfectly good reasons to trust its estimates, right up until I discovered what it had done to my draw rate.
+Going by the AUC and how closely the weights matched the month's mix of participant-history groups, I'd have picked the second model. On draws, that would have been the worst of my three choices.
 
-The first model had come considerably closer to the answer. But part of its success came from giving too little weight to the very groups in which I was most severely underestimating the draw rate, and I wasn't sure I could count on my mistakes canceling each other out quite so conveniently when it came to blunders.
-
-Of course, I could calculate all three estimates and see how much they differed. What I couldn't tell was which, if any, came closest to the answer.
+The first model came closer partly because it gave the two low-score groups too little weight. Given how badly I'd underestimated their draw rate, that worked in my favor. I wasn't sure I could count on my mistakes canceling each other out so conveniently when it came to blunders.
 
 The one cell I'd have to leave blank in the table above happened to be the one I'd used to judge the other three.
 
-### How to actually solve this problem
-
-Fortunately, filling in that cell doesn't require analyzing another thirteen million games. A little sampling would go a long way.
+### A second look
 
 If I were conducting a study using these evaluations, I'd set aside a small portion of my computing budget for a random audit. I'd draw a random sample of games from the full month, regardless of whether they already had an evaluation, and run the same chess engine on all of them, using consistent settings and a common definition of a blunder.
 
-This would give me an independent estimate of the average number of blunders per game, along with a measure of its sampling uncertainty. I could then compare it with the three estimates I'd obtained from my million games and see whether the discrepancies were large enough to matter for my research.
+That would give me a benchmark for the average number of blunders per game, along with a measure of its sampling uncertainty. I could then compare it with the three estimates from my million games and see whether the discrepancies were large enough to matter for my research.
 
-I'd also be interested in seeing where those discrepancies were largest. Perhaps the existing evaluations were perfectly adequate for studying Classical chess but considerably less reliable for Bullet. That would be useful to know before committing to a study of either.
+For games in the audit that already had evaluations, I could score the same game both ways. I'd want to know how often the two analyses disagreed before blaming the whole difference on which games got picked.
 
-So, would I still take the shortcut?
-
-I think I would. I'd just let a random number generator, rather than the players, participate in which games get a second look.
+I'd happily use my million games to explore a question. If I wanted to put a number on the whole month, I'd let a random number generator have a say in which games got a second look.
 
 
 
@@ -627,18 +566,16 @@ I think I would. I'd just let a random number generator, rather than the players
 [^t-ipw]: A reweighting method that gives more influence to observations that were less likely to be selected. Here, an evaluated game with estimated evaluation probability $p$ receives weight $1/p$, so rarely evaluated kinds of game represent more of their unevaluated counterparts.
 [^7]: The predictors enter as categories rather than continuous values. This preserves the rating reversal and the length hump without imposing a single linear shape, but treats games within the same bin as equivalent. Full model details and reference categories are in the appendix.
 [^t-holdout]: Recorded variables chosen in advance and deliberately excluded from the weighting model — not held-out games. If weighting also reduces their discrepancies, that is evidence the adjustment generalizes beyond simply balancing the variables it was built from.
-[^t-gamerating]: A game's rating is the mean of the two players' pre-game ratings.
+[^t-gamerating]: Within a given time control, higher ratings generally indicate stronger players. A game's rating is the mean of the two players' pre-game ratings.
 [^t-wilson]: A range of plausible values for a percentage, built to stay sensible when there are only a few observations. The fewer the games, the wider the range.
-[^t-auc]: A measure of how well a model ranks the two groups apart. Here, AUC is the probability that a randomly chosen evaluated game receives a higher predicted evaluation probability than a randomly chosen unevaluated game. An AUC of 0.5 corresponds to chance ranking; 1.0 to perfect ranking.
+[^t-auc]: Area under the receiver operating characteristic curve. Here, AUC is the probability that a randomly chosen evaluated game outranks a randomly chosen unevaluated game, plus half the probability of a tie.
 [^t-or]: An odds ratio compares the odds of an outcome between two groups. A ratio of 1 means equal odds; above 1 means the first group has higher odds, below 1 means lower. Here the comparison is against Blitz at the model's reference profile.
-[^t-kita]: A decomposition that splits a difference in group averages into a composition component and a within-group component. I use the symmetric (midpoint-weighted) version here; the formula and alternative conventions are described in the appendix.
+[^t-kita]: A decomposition that splits a difference in group averages into a composition component and a within-group component. I use the symmetric version described in Appendix D.
 [^t-stab]: A 95% interval obtained by resampling players rather than individual games. It describes how stable the result is to changes in player composition while preserving the clustering of games within players.
 [^t-history]: For each game, participant history is the average of the participants' leave-one-out evaluation rates among their other games that month. It is a retrospective within-month measure, not a record of behavior strictly before the focal game.
 [^t-proxy]: A proxy variable is an observed measurement used as an imperfect stand-in for something that cannot be observed directly. Here, participant history could partly stand in for underlying differences between players.
 [^t-over]: Overadjustment occurs when controlling for a variable removes part of the relationship you are trying to study, because that variable already lies on, or carries part of, the relevant pathway.
 
-
-[^5]: In a synthetic check where the apparent time-control pattern was caused entirely by player composition, the noisy leave-one-out history score removed only part of that pattern, while the true simulated player propensity removed almost all of it. This confirms that measurement noise can weaken the apparent collapse in that controlled scenario; it does not determine the direction or size of bias in the real data. Full results are in the appendix.
 
 [^0]: Here, the population is every game retained from `lichess_db_standard_rated_2017-11.pgn`. The file already contains only standard rated games; variants are published separately and casual games are not included. I exclude only records with non-numeric rating fields, leaving 14,306,375 games.
 
@@ -686,7 +623,7 @@ For reported model intervals, I refitted the model in each replicate, holding mo
 
 I fitted two unpenalized logistic regressions to all games. The outcome was the presence of an evaluation. The **original model** used time control, rating band, length band, tournament status and a time-control × rating interaction. I omitted interactions for two empty or fully evaluated cells (Correspondence below 1,000 and Classical at 2,400 or above). The reference game was a non-tournament Blitz game rated $[1400,1600)$ lasting 41–60 plies.
 
-The **history model** added six indicators for the seven groups in @tbl-c4, with zero as the reference. For player $p$ in game $g$, I calculated
+The **history model** added six indicators for the seven groups in @tbl-c4, with zero as the reference. For player $p$ in game $g$ with at least one other game that month ($N_p > 1$), I calculated
 
 $$
 h_{pg}=\frac{E_p-S_g}{N_p-1},
@@ -706,7 +643,7 @@ $$
 \text{Gap closed}=1-\frac{|\hat\mu_w-\mu_{\mathrm{all}}|}{|\hat\mu_{\mathrm{raw}}-\mu_{\mathrm{all}}|}.
 $$
 
-Here $\hat\mu_{\mathrm{raw}}$ is the unweighted mean among evaluated games. Negative values indicate a larger error after weighting. I omit the fraction when the initial relative gap is below 0.5%.
+Here $\hat\mu_{\mathrm{raw}}$ is the unweighted mean among evaluated games. A negative value for the share of the gap closed means that weighting moved the estimate further from the full-month value. I omit the fraction when the initial relative gap is below 0.5%.
 
 I held out result, termination and monthly activity from the original model. Activity also enters the history score's denominator, so I used only result and termination as holdouts for the second comparison. To estimate blunders this way, I would need reliable selection probabilities, a positive chance of evaluation in every profile and comparable mean blunder counts within profiles for evaluated and unevaluated games. Draws alone cannot establish that.
 
@@ -735,10 +672,9 @@ I capped each model's weights separately, keeping every game. For comparison, th
 ::: {.callout-note collapse="true"}
 ## Other checks
 
-- **Clustering.** Accounting jointly for White, Black and repeated pairings gave intervals roughly 1.4 times as wide on the descriptive measures checked. The main comparisons held.
+- **Clustering.** I also accounted jointly for White, Black and repeated pairings. Across the 47 descriptive quantities I checked, the median ratio of the crossed standard error to the one-way standard error was 1.30. The main comparisons held.
 - **Correspondence.** Excluding 50,489 games changed the mean rating gap from −40.9 to −41.5 points. The share attributed to time-control composition moved from 24.2% to 24.1%.
 - **Leakage.** Including the focal game in its own history raised AUC from 0.827 to 0.853.
-- **Simulated player preferences.** In a simulation where player composition generated the time-control association, the Classical–Blitz odds ratio was 1.66 before adjustment, 1.25 with observed history and 1.05 with the simulated propensity. This illustrates the limits of a noisy proxy. The real data leave both explanations in the article open.
 :::
 
 ### D. Supporting tables and calculations
@@ -822,7 +758,7 @@ For each history group, I calculated its share of total weight and the weighted 
 
 : The arrow goes from the original model to the history model. Positive bands exclude the lower endpoint and include the upper one. I used unrounded values in the calculations. {#tbl-c4}
 
-The plot omits the exactly-zero and no-history groups. I included both in the decomposition.
+@fig-history omits the exactly-zero and no-history groups. I included both in the decomposition.
 
 For group $k$, let $s_k$ denote its share and $m_k$ its mean. I used the symmetric Kitagawa decomposition, with $\Delta$ denoting the second estimate minus the first and bars denoting the midpoint of the two values.
 
@@ -852,17 +788,17 @@ The input file is `lichess_db_standard_rated_2017-11.pgn`, distributed by Liches
 
 | Calculation | Analysis scripts |
 |:---|:---|
-| Evaluation rates, ratings and length | `step3_selection.py`, `step4_elo.py`, `step5_length.py` |
-| Resampling and original weights | `step8_bootstrap.py`, `step9_model.py`, `step10_ipw.py` |
-| History, Correspondence and capping checks | `step11_player.py`, `step12_no_corr.py`, `step13_truncation.py` |
-| Exploratory comparison of weights | `ipw_history.py` |
+| Evaluation rates, ratings and length | `step05_rates.py`, `step06_rating.py`, `step07_length.py` |
+| Resampling and original weights | `step04_bootstrap.py`, `step08_model.py`, `step09_weighting.py` |
+| History, capping and Correspondence checks | `step10_history.py`, `step12_weight_caps.py`, `step13_without_correspondence.py` |
+| Exploratory comparison of weights | `step11_second_weighting.py` |
 
 : Scripts used for the analysis. {#tbl-audit}
 
 #### E.3 AI assistance
 
-Generative AI tools assisted with figure-generation code, and
-final-language editing. The research question, statistical design, choice of methods,
+Generative AI tools assisted with code organization and partial code development,
+figure-generation code, and final-language editing. The research question, statistical design, choice of methods,
 validation strategy, interpretation of results, and final analytical decisions were
 made by the author.
 
