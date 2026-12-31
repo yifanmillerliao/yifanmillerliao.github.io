@@ -1,0 +1,493 @@
+---
+title: "Would You Like Machine Learning with That?"
+title-display: "Would You Like ~~Ketchup~~ *Machine Learning* with That?"
+subtitle: "Could I have just used Excel to pick stocks? A slightly uncomfortable question to ask after finishing a machine learning project."
+author: "Miller Liao"
+date: 2026-12-31
+description: "I compared a machine learning model with a simple volatility filter over 78 quarters of stock returns. Both were about equally good at identifying losers. So, why did following the model leave me with more money after trading costs?"
+image: images/thumbnail.png
+image-alt: "A ketchup bottle covered in ML labels, squeezed over a dish of stock candlesticks, fading into a chart of $1 invested from 2006 to 2025: $5.20 with the model, $4.22 with the spreadsheet and $3.77 holding everything."
+categories:
+  - Stock Selection
+  - Gradient Boosting
+  - Walk-Forward Validation
+order: 2
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    toc-title: "Contents"
+    fig-cap-location: bottom
+    smooth-scroll: true
+    link-external-newwindow: true
+bibliography: references.bib
+---
+
+**In the full backtest, our model and a spreadsheet caught about the same number of losers, but the stocks I kept earned more on average when I followed the model (much less so excluding microcaps).**
+
+*Based on a [course project with Brian Lee](#credits) at the University of Chicago.*
+
+Suppose you own a dollar's worth of stock in each of a hundred companies. They're all in the same industry and roughly the same size. You'd like to keep eighty of them for the next three months, with \$1.25 in each before trading costs. Which twenty would you give up?
+
+I can offer you two lists of stocks to cross off. One comes from a "Gradient Boosting" machine learning model that takes 38 inputs, ranging from how profitable a company is to how its stock has performed lately. For the other, all you need is a year's worth of monthly returns and a single column in Excel.
+
+Three months later, we can see which eighty left you with more money after paying for the trades. I repeated that comparison over 78 quarters to see which list did better on average. In case you have misgivings about taking stock tips from a random college student, I also checked how you'd do if you kept all 100.
+
+## 1. Why we stopped picking winners and instead picked losers
+
+Brian and I spent much of the fall quarter working on a model to pick stocks. By the time I got around to trying the spreadsheet, we'd safely handed in our final project.
+
+We grouped U.S. stocks by industry and company size. We could've made new predictions every month, but more often than not, we'd have been looking at the same financial statements as the month before. Since companies generally report their earnings once a quarter, we settled on a 3 month horizon.
+
+At the end of each quarter, we fed the latest publicly available financial statements and market data into our model. For each stock, it estimated the probability of finishing in the top half of its peer group by return over the next three months. Then, we ranked the stocks within each group by those probabilities.
+
+We repeated this process over 78 quarters between 2006 and 2025, each time training the model on data from earlier quarters.
+
+To see how well our predictions held up, we waited three months and ranked the same stocks again, this time by their actual real life returns. We then compared our predicted return ranking with the actual one within each group.
+
+In 70 of the 78 quarters, the average correlation between the two rankings was positive. In other words, stocks we ranked higher tended to earn higher returns over the following three months.
+
+I found this very encouraging. Naturally, I was curious about the stocks at the very top of our lists.
+
+Suppose you and I had met for lunch on March, and I'd circled my twenty favorite stocks out of a hundred on a piece of paper. Those were the twenty our model thought most likely to finish in the top *half*. When we met again at the end of June, how many of the stocks I'd circled would have actually made it into the top twenty?
+
+I'll call any stock that finished in the top fifth of its group a **winner**, and any that finished in the bottom fifth a **loser**. Here winners and losers are relative, within their own industry and size group. You can have a very good quarter and still end up with twenty losers.
+
+
+![How often stocks at either end of our ranking finished in the top or bottom fifth over the next three months. To compare the model and the spreadsheet on the same stocks, I counted only those with enough price history to measure volatility.](images/ranking_ends.png){#fig-ranking-ends fig-alt="Two bar charts. Of the stocks in our top fifth, 20.3% became winners and 13.7% became losers. Of those in our bottom fifth, 21.5% became winners and 29.7% became losers. A dashed line marks the 20% expected by chance."}
+
+About four of our twenty favorites turned out to be winners. That's... honestly not good. Had I accidentally started at the wrong end of our prediction ranking list, I still would have picked about four.
+
+Getting the order right did save us some grief, though. Our top twenty included about three losers, compared with six in our bottom twenty.
+
+(Now, had I drawn twenty names out of a hat, I'd have expected to come away with four winners and four losers.)
+
+What interested me about the bottom twenty was that I could get rid of about two more losers than I would by chance, which is actually quite good given how hard it is to predict stocks, while giving up roughly the same number of winners as is with random chance.
+
+Over winter break, I went back to the rankings we'd saved from class. Suppose you already owned all hundred stocks. What if, instead of telling you which twenty to buy, I told you which twenty to sell?
+
+I tried leaving out the twenty stocks we liked least and dividing the full hundred dollars equally among the remaining eighty. On average, this worked out better than keeping everything, even after trading costs.
+
+::: {.callout-note collapse="true"}
+## What exact ML model did we use, and how we built and evaluated it
+
+**Who counted as a peer?**
+
+Each quarter, we divided U.S. common stocks listed on the NYSE, AMEX and Nasdaq into 12 Fama–French industries [@frenchlibrary]. Within each industry, we sorted companies by market capitalization and divided them into three equally sized groups. We evaluated rankings in groups containing at least 50 stocks. In an average quarter, that left us with about 3,400 stocks across 22 peer groups.
+
+**Why gradient boosting?**
+
+Of the eight classifiers we tried over 27 quarters in development, random forest actually had the highest average rank correlation. Gradient boosting came a close second. We couldn't tell the two apart with much confidence and chose gradient boosting [@friedman2001] as an example of a nonlinear model to study over the longer period.
+
+**What went into the model?**
+
+Our final model used 38 inputs. Twenty-one described the companies' financial health, valuation and recent market performance. The remaining seventeen were binary indicators.
+
+| Category | Inputs | Count |
+|:---|:---|---:|
+| Profitability | Gross, operating and net profit margins, ROA, ROE | 5 |
+| Liquidity | Current ratio, quick ratio | 2 |
+| Leverage | Liabilities-to-equity, liabilities-to-assets, interest coverage | 3 |
+| Operating efficiency | Asset, inventory and receivables turnover | 3 |
+| Valuation | Earnings-to-price, book-to-market, sales-to-price, dividend yield | 4 |
+| Market characteristics | Previous month's return, 12–2 momentum, market capitalization, net share issuance | 4 |
+| Binary indicators | 16 missing-value indicators and one indicator for negative book equity | 17 |
+| **Total** | | **38** |
+
+We converted the financial and market variables into percentile ranks within each industry. A 15% profit margin, for example, might be exceptional in one industry and fairly ordinary in another.
+
+For missing values, we generally assigned a percentile rank of 0.5. The missing-value indicators allowed the model to distinguish a company with an average reported value from one that hadn't reported a value at all.
+
+We did some **hyperparameter tuning**[^t-tuning] in a separate experiment. For the 78-quarter backtest we kept the original settings and used scikit-learn's `GradientBoostingClassifier` with 150 **trees**[^t-tree], a maximum depth of 3, a learning rate of 0.05 and a minimum of 100 observations per leaf.
+
+**How did we test it?**
+We used an expanding-window approach to walk-forward validation. Our dataset began in March 2003. We reserved the first 13 quarters for training and made our first predictions in June 2006. Every quarter thereafter, we added the newly available observations to the training set, refitted the model and made another set of predictions.
+
+![Each quarter, we added the newest data to the training set, refitted the model and predicted the next three months.](images/walkforward.png){#fig-walkforward fig-alt="Rows of squares, one square per quarter of data. The first prediction, in June 2006, was trained on 13 quarters. Each later prediction added one more quarter, up to the 78th prediction in September 2025."}
+
+We used financial statements only after their release dates and accounted for delisting returns when calculating subsequent stock performance [@shumway1997].
+
+**How good were the rankings?**
+
+Within each peer group, we calculated the **Spearman rank correlation**[^t-spearman] between the model's predicted probabilities and the stocks' realized returns over the following three months. In finance, this measure is commonly called the **Rank Information Coefficient (Rank IC)**[^t-ric].
+
+We averaged these correlations across peer groups, giving each group equal weight. This gave us one Rank IC per quarter.
+
+Across the 78 quarterly rankings from June 2006 to September 2025, the mean Rank IC was **0.091**, with positive values in **70 of the 78 quarters**.
+:::
+
+## 2. What if I just used one column in the spreadsheet
+
+There was something else about those twenty stocks I'd just told you to sell.
+
+Remember that six of them turned out to be losers? Well, another four turned out to be winners. That meant roughly half of the stocks our model liked least ended up at one extreme or the other. Among our twenty favorites, only about a third did.
+
+Since a lot of them appeared either top or bottom, this makes me wonder whether these stocks had a history of making unusually large fluctuations.
+
+So I looked at how much their monthly returns had fluctuated over the year before we ranked them. On average, the stocks in our bottom fifth were **almost twice as volatile** as those in our top fifth.
+
+What made this particularly interesting was that historical volatility wasn't even one of the 38 inputs we'd given the model.
+
+::: {.callout-note collapse="true"}
+## Why we changed what we asked the model to predict
+
+The first time I brought up volatility with Brian, I was actually worried that our model is too good with too high of an **AUC**[^t-auc], and would recommend too many volatile stocks. Its AUC for spotting future top-20% stocks was 0.553. Its AUC for spotting future bottom-20% stocks, which it was never trained to find, was even higher at 0.564.
+
+Our original prediction target was whether a stock would finish in the top 20% of its peer group by return over the following quarter. Since we wanted to pick winners, this seemed like a fairly reasonable thing to ask.
+
+**Two stocks with the same expected return**
+
+Consider two stocks, A and B, with identical expected returns. Stock B is considerably more volatile.
+
+Suppose their quarterly returns follow the two normal distributions below (which means that they fluctuate with respect to some average by random chance, following this specific fluctuation pattern), both centered on the median return of their peer group.
+
+![Two hypothetical stocks with the same expected return. With a top-fifth target, the more volatile stock is far more likely to count as a success. With a top-half target, both have an even chance.](images/bellcurves.png){#fig-bellcurves fig-alt="Two panels showing the same two bell curves centred on the peer-group median: a narrow one for stock A and a wide one for stock B. With a top-fifth cutoff, A has a 2% chance of clearing it and B 34%. With the median as the cutoff, both have 50%."}
+
+In this example, Stock A has only about a 2% chance of making the top twenty. Stock B has a 34% chance, despite offering exactly the same expected return.
+
+Stock B also has a much greater chance of finishing in the bottom twenty. As far as our training labels were concerned, a stock that finished dead last was no worse than one that finished 21st.
+
+A model could therefore improve its predictions simply by learning which stocks were more volatile.
+
+Moving the cutoff to the median removes that particular advantage in our example. Both stocks now have a 50% chance of clearing it.
+
+**Did this actually happen in our data?**
+
+In an early experiment, we trained two gradient boosting classifiers on the same stocks, using the same inputs and hyperparameters. The only thing we changed was what counted as a successful outcome in the training data.
+
+Here's what happened to the stocks each model recommended most highly.
+
+| Training target | Winners among top picks | Losers among top picks | Mean Rank IC |
+|:---|---:|---:|---:|
+| Top 20% | 24.8% | 25.1% | −0.011 |
+| Top 50% | 19.1% | 12.3% | 0.104 |
+
+: Top picks are the highest-ranked fifth of stocks under each model. This comparison used our original 20 inputs and covered 27 test quarters from 2019 to 2025.
+
+Our first model did find more winners. Unfortunately, about a quarter of its favorite stocks also turned out to be losers.
+
+We settled on the second model's prediction target. It did a much better job of ranking stocks across the full list, and we could still choose how many stocks to keep once we had that ranking.
+
+**Had we gone too far in the other direction?**
+
+The two bell curves above make a convenient assumption about the shape and location of stock returns. Real stocks are under no obligation to behave that way.
+
+I later checked how often stocks with different levels of historical volatility actually finished in the top half of their peer groups over the full 78 quarters.
+
+Among the least volatile tenth, 55.8% did. Among the most volatile tenth, only 43.7% did.
+
+What we learned: even with our revised prediction target, knowing how volatile a stock had been gave you a head start.
+:::
+
+Suppose I gave you our hundred stocks in an Excel spreadsheet, with the company names in column A and their monthly returns over the past year in columns B through M. Typing `=STDEV.S(B2:M2)` into cell N2 would give you the standard deviation of the first stock's monthly returns, a measure of how volatile it had been over the past year. All you'd have to do then is copy the formula down the column, sort from largest to smallest and cross off the first twenty names.
+
+To see whether machine learning really did anything, I tried this on the same stocks as before. Of the stocks our model recommended selling, 29.7% went on to finish in the bottom fifth of their peer group, and the spreadsheet's 30.7%.
+
+At this point, I was kind of lost. I was beginning to wonder whether Brian and I had spent an entire quarter training 8 machine learning models just to reinvent standard deviation. Those two extra losers we'd managed to identify compared with drawing names out of a hat could apparently have been found just as easily by sorting an excel column.
+
+I was however getting a little ahead of myself. Remember that back in March, you'd sold twenty stocks and reinvested the proceeds equally among the remaining eighty. Just because both methods identified roughly the same number of losers didn't mean they'd have left you holding the same eighty stocks.
+
+So, by the time we met again for lunch in June, which list would've left you with more money?
+
+To find out, I went back through all 78 quarters and constructed three portfolios. One held everything, one left out the bottom 20% of each peer group our model liked least, and one left out the most volatile 20%. All three portfolios were long-only. If I thought a stock was going to do particularly badly, the most I will do to it was leave it out.
+
+I split the money equally across **peer groups**[^t-peers] and then equally among the stocks I kept in each group. Every three months I updated the lists and charged each portfolio for its own trades. Even the one that held everything had some trading to do as companies moved in and out of the groups.
+
+![Differences in quarterly returns after estimated trading costs, in percentage points. All three portfolios started with the full set of eligible stocks. The spreadsheet kept stocks with missing volatility and drew its exclusions from those it could rank.](images/portfolios.png){#fig-portfolios fig-alt="Average differences in quarterly returns after trading costs, with 95% intervals: model versus keeping everything, +0.37 percentage points; spreadsheet versus keeping everything, +0.04; model versus spreadsheet, +0.33. Only the spreadsheet's interval crosses zero."}
+
+The spreadsheet portfolio earned an average of 0.04 percentage points more per quarter than simply holding everything. However, our model beat holding everything by 0.37 points and finished ahead of the spreadsheet in 53 out of 78 quarters. Following our model would've left you with an extra 33 cents per quarter on average for every hundred dollars invested, compared with following the spreadsheet.
+
+I was beginning to feel a little better about how I'd spent my fall quarter. Apparently, Brian and I had built something that could beat a simple volatility filter in Excel.
+
+What I couldn't quite explain was how. The one thing I thought our model was particularly good at was identifying losers, and the spreadsheet had actually done a slightly better job of that. What is it that's about our model that made it do better?
+
+::: {.callout-note collapse="true"}
+## How exactly did I calculate portfolio returns?
+
+Suppose one of the eighty stocks you kept went up 20% between our two lunches. You'd put \$1.25 into it back in March, so by June it would've earned you 25 cents. I added up the gains and losses on all eighty stocks and deducted the cost of the trades.
+
+For a portfolio of $N_t$ stocks, I calculated the net return in quarter $t$ as follows.
+
+$$
+R_t = \sum_{i=1}^{N_t} w_{i,t}\,r_{i,t} - C_t
+$$
+
+Here $w_{i,t}$ is the fraction of the portfolio I put into stock $i$ at the start of the quarter. I compounded its monthly returns over the next three months to get $r_{i,t}$, accounting for delistings along the way. $C_t$ is the estimated cost of trading as a fraction of the portfolio's value.
+
+**How much did it cost to trade?**
+
+For the cost estimates, I took the liberty of increasing your investment from a hundred dollars to a hundred million dollars. At that size, an order to buy a stock could itself drive up the price you paid for it, and an order to sell could drive it down.
+
+I estimated the size of each trade from the change in the stock's target weight since the previous quarter. I charged half the estimated bid–ask spread on each trade, with a wider spread for smaller companies. The price impact depended on the stock's volatility and the size of the order relative to its average daily trading volume.
+
+| Portfolio | Before costs | Trading costs | After costs |
+|:---|---:|---:|---:|
+| Holding everything | 2.54% | 0.07%[^hold-costs] | 2.47% |
+| Spreadsheet | 2.72% | 0.21% | 2.51% |
+| Machine learning | 3.07% | 0.23% | 2.84% |
+
+: Average quarterly returns and estimated trading costs over 78 quarters. Figures are rounded independently.
+
+I compared the portfolios two at a time, subtracting one net return from the other each quarter and averaging the 78 differences. Each quarter counted equally in the final return average.
+:::
+
+I should mention that by the time I thought of trying the spreadsheet, I'd already seen how our model performed against holding everything. I was asking a new question of the same 78 quarters of data, so this comparison was exploratory.
+
+Where did those extra 33 cents come from?
+
+One possibility was that following our model required less buying and selling, saving us money on transaction costs. As it turned out, the model actually traded a little more. Had trading been free, its advantage over the spreadsheet would've increased from 0.33 to 0.35 percentage points per quarter.
+
+::: {.callout-note collapse="true"}
+## Higher rewards are correlated with high risk. Was I simply taking more risk?
+
+The spreadsheet explicitly excluded the most volatile stocks. Our model, being trained on other inputs, was quite happy to keep some of them. Could I have been earning a higher return simply because I was taking on more risk?
+
+By one measure, I was indeed taking a little more risk. The standard deviation of quarterly returns after trading costs was 11.93% for our model's portfolio, compared with 11.42% for the spreadsheet's.
+
+Suppose, for instance, that our portfolio was more sensitive to movements in the overall stock market. We'd tend to gain more when the market went up and lose more when it went down. If we are hit with, say a consistently good twenty years for the stock market, our model might come out looking like a rather competent stock picker.
+
+I wanted to know how much of our lead I could account for this way.
+
+For each of the 78 quarters, I calculated the difference in net returns between the two portfolios and matched it with the returns on six commonly studied factors over those same three months.
+
+These were the five Fama–French factors (market, size, value, profitability and investment), along with momentum [@famafrench2015; @carhart1997].
+
+I then fitted the following regression.
+
+$$
+R_{\text{ML},t} - R_{\text{Excel},t}
+= \alpha + \sum_{j=1}^{6}\beta_j F_{j,t} + \epsilon_t
+$$
+
+Each coefficient $\beta_j$ measures how the return difference between the two portfolios varies with the performance of a particular factor, holding the others constant.
+
+What interested me was the intercept, $\alpha$, which is how much of our average lead remained after accounting for these differences in factor exposure (absorbed by the sum of the betas)?
+
+Of the extra 33 cents we'd earned per hundred dollars invested each quarter, about 26 cents remained ($\alpha = 0.26\%$ per quarter, $t = 2.8$).
+
+(This still leaves room for other explanations. In particular, I didn't include a low-volatility factor, which would have been especially relevant given how I'd constructed the spreadsheet portfolio.)
+:::
+
+I went back to the two lists of twenty stocks. I'd been keeping track of how many times each method had correctly identified a loser, and on that count the two were almost indistinguishable. Maybe I should take a closer look at the stocks they'd been wrong about.
+
+## 3. What else did we sell along with the 6 losers? Anything good in there?
+
+Recall that of the twenty stocks I'd recommended selling, about six went on to finish in the bottom twenty. The excel spreadsheet caught about six as well. But what about the other fourteen?
+
+Take two of the fourteen stocks on my list. Suppose one came in 79th out of a hundred, just outside the bottom twenty. The other came in first.
+
+As far as my count was concerned, they are the same kind of mistake. But, I suspect you'd want a somewhat longer explanation for the second one. Remember how 21.5% of the stocks our model liked least turned out to be winners? Those were the winners we'd have sold. On the spreadsheet's list of stocks to sell, the figure was 24.4%.
+
+Perhaps the spreadsheet had been too enthusiastic about getting rid of volatile stocks and had thrown away some particularly good investments in the process.
+
+It would've been easy enough to stop at this point. I could show you the returns on the five most spectacular winners it had told you to sell. Before I did that, though, you might reasonably ask where our model had ranked those same five stocks.
+
+If we'd also told you to sell them, they could've gone up tenfold and we'd have missed out on them with both the model and the excel. They wouldn't explain a single cent of the difference between our portfolios.
+
+The same applied to stocks we'd both recommended keeping. You'd have invested \$1.25 in each of them regardless of whose advice you took.
+
+So, leaving trading costs aside for a moment, I could ignore every stock on which the two methods agreed.
+
+Up until now, I'd been comparing each model's prediction with what actually happened three months later. This time I am directly comparing the 2 models. I put the two lists side by side to see how often they disagreed. I included all twenty names on each list, since there was no reason to assume that the six losers we'd each identified were the same six stocks.
+
+On average, about 43% of the names on one list also appeared on the other. Back in our hundred-stock example, let's round that to nine.
+
+![How the two methods might divide up our hundred stocks, using the observed overlap between their exclusion lists.](images/hundred_stocks.png){#fig-hundred-stocks fig-alt="A grid of 100 squares: 69 stocks both methods keep, 9 both sell, 11 only the model keeps and 11 only the spreadsheet keeps."}
+
+Of our hundred stocks, both methods have agreed to keep 69 and sell 9. That left 22 stocks on which we disagreed.
+
+Suppose you'd already invested your hundred dollars according to the spreadsheet and I came along and convinced you to follow our model instead:  you'd keep 69 of the eighty stocks you already owned, sell the remaining eleven and use the proceeds to buy back 11 stocks the spreadsheet had told you to sell.
+
+At \$1.25 apiece, we were arguing over what to do with 11 of those stocks, or **\$13.75** of your hundred dollars.
+
+### The 11 stocks the 2 strategies disagreed on
+
+Back in March, there were eleven stocks our model wanted you to keep that the spreadsheet wanted you to sell, and another eleven for which the two recommendations were reversed.
+
+By the end of June, which eleven would you have been happier to own?
+
+I went back through all 78 quarters and compared the subsequent returns of these two groups of stocks.
+
+![Performance over the following three months of stocks that one strategy kept and the other excluded. Returns are before trading costs. This comparison uses stocks with a volatility estimate.](images/swap_outcomes.png){#fig-swap-outcomes fig-alt="Three bar charts comparing the stocks only the model kept with those only the spreadsheet kept: 26.6% versus 25.2% became losers, 24.8% versus 19.5% became winners, and their average returns were 3.11% versus 0.74%."}
+
+You had good reason to be wary of the eleven stocks the ML model wanted you to keep. They were after all among the most volatile stocks in their respective peer groups.
+
+And sure enough, 26.6% of the stocks our model alone wanted to keep turned out to be losers, slightly more than the 25.2% among those the spreadsheet alone wanted to keep.
+
+On the other hand, 24.8% of the stocks our model alone wanted to keep turned out to be winners, compared with 19.5% of those the spreadsheet alone wanted to keep.
+
+And despite having a slightly higher proportion of losers, the stocks our model favored earned an average return of 3.11% over the following quarter, compared with just 0.74% for the spreadsheet's picks.
+
+Remember why we'd been suspicious of volatility in the first place? A particularly volatile stock had a good chance of ending up at either end of the ranking, and perhaps in trying to protect us from the downside of owning these stocks, the spreadsheet had also cost us a good deal of their upside. Our model had been willing to keep some of them.
+
+### How much were those winners worth?
+
+There was one thing I hadn't checked, though. Had the extra money actually come from the winners?
+
+Suppose I'd talked you into selling a stock that subsequently lost half its value and buying one that lost 10% instead. Both could easily have finished in the bottom twenty. My count of losers would've stayed exactly the same, and I'd have saved you 50 cents on that one \$1.25 investment alone. This showed that just counting the winners or losers is not enough.
+
+The same problem applied to the winners. A stock that squeaked into twentieth place did as much for my count as one that tripled and finished in first place.
+
+Fortunately, I knew how much money you'd had in each stock and what had happened to it over the following three months. I could simply go back and add up the dollars.
+
+I returned to the two portfolios I'd used to calculate those 33 cents. At the end of each quarter, I divided the stocks you kept into three groups according to how they'd performed relative to their peers. I then calculated how much each group had earned or lost you under each investment strategy.
+
+Stocks we held in equal amounts appeared in both calculations and canceled out when I took the difference.
+
+![Where the model's lead over the spreadsheet came from, in cents per \$100 invested each quarter. The winners alone account for the entire lead.](images/waterfall.png){#fig-waterfall fig-alt="A waterfall chart of the model's quarterly lead over the spreadsheet per 100 dollars invested. Winners add 35.9 cents, the middle 60% subtract 1.7 cents and losers add 0.6 cents, for 34.9 cents before costs. Extra trading costs of 2.0 cents leave 32.9 cents."}
+
+| Contribution per \$100 invested | Model | Spreadsheet | Difference |
+|:---|---:|---:|---:|
+| Winners | +\$7.42 | +\$7.06 | **+35.9¢** |
+| Middle 60% | +\$0.07 | +\$0.09 | −1.7¢ |
+| Losers | −\$4.43 | −\$4.44 | +0.6¢ |
+| Before trading costs | +\$3.07 | +\$2.72 | +34.9¢ |
+| Trading costs | −\$0.23 | −\$0.21 | −2.0¢ |
+| **After trading costs** | **+\$2.84** | **+\$2.51** | **+32.9¢** |
+
+: Average quarterly contributions to portfolio returns per \$100 invested, using the full portfolios and their actual starting weights each quarter. Differences and totals are calculated before rounding.
+
+I'd spent all this time counting losers, and the ones you kept cost you almost exactly the same amount either way. The difference came to a little over half a cent for every hundred dollars invested.
+
+The winners you kept, on the other hand, earned you \$7.42 with our model and \$7.06 with the spreadsheet. Those extra 35.9 cents were enough to account for the entire gap in returns, with a few cents to spare.
+
+I found this mildly amusing, considering how little success Brian and I had tried to pick winners back in Section 1. Of our twenty favorite stocks, about four went on to finish in the top twenty, which did no better than pure chance.
+
+It occurred to me, though, that keeping a winner in your portfolio was a considerably easier assignment than picking one.
+
+Take a stock that went on to finish second out of a hundred. Suppose the spreadsheet had ranked it 95th, down among the most volatile stocks, while our model had put it 45th. Had you asked me over lunch for my twenty best picks, I wouldn't have mentioned this company.
+
+But since you already owned all hundred stocks and had asked me which twenty to sell, the spreadsheet would've told you to sell it and I would've suggested keeping it. I could've gotten its ranking wrong by 43 places and you'd still have had exactly the same \$1.25 invested in it as if I'd ranked it second. This is somehow philosophical: we ended up keeping more winners precisely when we'd stopped trying to pick them.
+
+::: {.callout-note collapse="true"}
+## How much did each group contribute?
+
+In our hundred-stock example, suppose the spreadsheet told you to sell a stock that went on to double. If our model let you keep it, that stock contributed \$1.25 to the model's lead before costs. If both lists told you to sell it, the difference was zero.
+
+For each group $g$ in quarter $t$, I calculated
+
+$$
+\Delta R_{g,t}=\sum_{i\in g}
+\left(w_{i,t}^{\mathrm{model}}-w_{i,t}^{\mathrm{spreadsheet}}\right)r_{i,t}.
+$$
+
+A stock I left out had a weight of zero. I used the same holdings as in the portfolio comparison, including stocks with missing volatility. The three groups add up to the difference in returns before costs. I deducted the difference in trading costs separately and averaged over the 78 quarters.
+
+Of your original \$100, an average of \$20.12 went into stocks that turned out to be winners with the model, compared with \$19.40 with the spreadsheet. The 35.9 cents reflect both how much you had in winners and which winners you kept.
+:::
+
+## 4. Was it worth adding the machine learning?
+
+Before offering to tell you which twenty stocks to sell, I probably should've asked which hundred you owned in the first place.
+
+Take **microcaps**[^t-micro], the smallest companies in the market. On average, microcaps accounted for 50.8% of the companies in our sample and just 1.6% of their combined market value. They also happened to be the stocks our model was best at ranking.
+
+I was curious how much of your hundred dollars I'd actually invested in these companies. Given that they accounted for only 1.6% of the market value, you might be a little surprised to learn that I'd put \$49.86 of your money into them. The spreadsheet was equally enthusiastic, investing \$49.62.
+
+What I found more interesting was how much of the difference in returns came from these companies. Remember the 35 cents our model earned you over the spreadsheet before trading costs? About 27 of those cents came from microcaps alone.
+
+![Microcaps were half of the companies in our sample but less than 2% of its market value. They accounted for more than three quarters of the model's lead over the spreadsheet before trading costs.](images/microcaps.png){#fig-microcaps fig-alt="Four bars showing the microcaps' share of each total: 50.8% of companies, 1.6% of combined market value, 49.9% of the money in the model's portfolio and 77.6% of the model's lead over the spreadsheet before costs."}
+
+I went back to the predictions we'd already made, excluded microcaps and stocks trading below five dollars a share, and constructed all three portfolios again.
+
+| Comparison | All eligible stocks | Excluding microcaps and stocks below \$5 |
+|:---|---:|---:|
+| Model vs. keeping everything | +0.37 [+0.09, +0.64] | +0.07 [−0.15, +0.30] |
+| Spreadsheet vs. keeping everything | +0.04 [−0.30, +0.37] | −0.07 [−0.39, +0.25] |
+| **Model vs. spreadsheet** | **+0.33 [+0.09, +0.56]** | **+0.15 [−0.11, +0.40]** |
+
+: Average differences in quarterly returns after estimated trading costs, in percentage points, with 95% intervals. I calculated each difference before rounding.
+
+Without those stocks, the model's average lead over the spreadsheet fell from 33 cents to 15 cents per quarter for every hundred dollars invested. The 95% interval ranged from an 11-cent advantage for the spreadsheet to a 40-cent advantage for the model. Compared with keeping everything, the model earned you an extra seven cents on average.
+
+So, could I have saved myself a quarter of work by sorting a spreadsheet?
+
+If all you wanted was a list of twenty stocks with about six losers on it, I could've sent you the formula for volatility. If you were actually going to put your money into the other eighty, though, I'd have taken our model's list for the full set of companies we studied. 
+
+Machine learning does pay off (unless you exclude microcaps).
+
+Although if you'd already ruled out microcaps and stocks below five dollars, I'd have a much harder time telling you which list to take, or whether to sell anything at all.
+
+## 5. Limitations
+
+When we first developed the model, we were short on data, so we ended up using some of the same years I'm now using to evaluate it. The backtest is therefore not entirely out of sample.
+
+The 95% confidence intervals are for individual comparisons. I haven't adjusted them for the number of follow-up questions I asked of the same data.
+
+We used financial statements only after their release dates, but our copy of Compustat can include later revisions. Trading costs are estimates. I calculated trades from changes in target weights, ignoring how price movements between quarters would have changed the holdings.
+
+::: {.callout-note collapse="true"}
+## A few details about the comparisons
+
+**How I calculated volatility.** I used Python for the actual backtest, although the Excel formula in Section 2 gives the same ranking. At the end of each quarter, I looked back at the previous twelve months of returns for each stock and calculated their sample standard deviation, provided I had at least nine months of data. I divided this by $\sqrt{21}$ to estimate daily volatility, which makes no difference to the ranking since every stock gets divided by the same number.
+
+**What if a stock didn't have enough data?** I could estimate volatility for 96.5% of the stock-quarter observations, before applying the minimum peer group size of 50. I handled the remaining observations differently depending on what I was trying to measure.
+
+- When comparing the two lists of stocks to sell, I restricted both methods to stocks for which I could calculate volatility. This gave them the same set of stocks to choose from.
+- When constructing the actual portfolios, I started with all eligible stocks. The spreadsheet kept stocks whose volatility it couldn't calculate and chose which stocks to exclude from the ones it could rank.
+
+**What if there weren't exactly a hundred stocks?** Suppose a peer group contained 102 stocks. When counting winners and losers in each fifth of the ranking, I divided the 102 stocks into five groups as evenly as possible. This put 21 stocks in the bottom group. When constructing the portfolios and comparing which stocks the two rules disagreed on, I rounded 20% of 102 to the nearest whole stock, which gave me 20. The two conventions can differ by one stock per peer group.
+
+For the comparisons of individual stocks, I pooled the stocks across eligible peer groups each quarter, calculated the percentages and average returns, and then averaged those figures over the 78 quarters. For portfolio returns, I used the actual amount invested in each stock.
+
+**Did I choose 20% because it worked particularly well?** We'd already been dividing stocks into fifths for our class project. I settled on excluding the bottom fifth before testing whether doing so improved returns over holding everything.
+
+Out of curiosity, I later repeated the exercise excluding 5%, 10%, 30%, 40% and 50% of each peer group. Across the full sample, the model earned a higher average return after trading costs than the spreadsheet at every cutoff I tried.
+
+**What if I invested more money in larger companies?** I also tried allocating money in proportion to each company's market value. For example, a company worth ten times as much as another would receive ten times as much of your money, provided I kept both.
+
+Under this arrangement, excluding the bottom fifth of our model's ranking actually earned 0.08 percentage points less per quarter than holding everything after trading costs (95% interval, −0.36 to +0.21). I didn't run the corresponding comparison with the spreadsheet.
+
+**How much uncertainty was there in the results from Section 3?** Each quarter, I compared the stocks our model kept and the spreadsheet excluded with the stocks the spreadsheet kept and our model excluded. The table below reports the average differences over all 78 quarters.
+
+| Difference (model-only holdings minus spreadsheet-only holdings) | Estimate | 95% interval |
+|:---|---:|---:|
+| Percentage that became losers | +1.4 | −0.7 to +3.5 |
+| Percentage that became winners | +5.2 | +3.7 to +6.7 |
+| Average return before trading costs | +2.37 | +0.76 to +3.97 |
+
+All figures are in percentage points. I calculated the differences before rounding. The intervals use Newey–West standard errors [@neweywest1987] with two lags to allow for correlation between nearby quarters.
+
+**Which comparisons had I planned in advance?** By the time I decided to try excluding the lowest-ranked stocks, I'd already seen how poorly they tended to perform. I wrote down four hypotheses before running the follow-up tests, one of which was that excluding the bottom fifth would improve returns over holding everything in the full sample. The one-sided p-value for that comparison was 0.021 after applying Holm's correction [@holm1979] for the four tests.
+
+The idea of competing against a spreadsheet came later, by which point I'd already seen the results of the first experiment. The comparison with volatility, the investigation into where the two lists disagreed, and the breakdown of returns by winners and losers were all exploratory. Their 95% intervals describe individual comparisons and don't account for how many different questions I ended up asking of the same data.
+:::
+
+
+## 6. Data, code and credits {#credits}
+
+**Data and code.** We used CRSP and Compustat through WRDS and included delisting returns in the 78-quarter backtest. Factor returns came from Kenneth French's Data Library [@frenchlibrary]. I used Python for the analysis, including pandas, scikit-learn and statsmodels. The code is available on request. The hundred-stock example is hypothetical. I report only aggregate results from the licensed data.
+
+**Credits.** This article grew out of a project Brian Lee and I worked on for DATA 23100, Machine Learning Fundamentals, at the University of Chicago in autumn 2026.
+
+It was Brian's idea to see whether we could use machine learning to pick stocks. He put together the original dataset, proposed the seventeen financial ratios we started with, and built the initial prediction pipeline. He compared eight classifiers, including logistic regression, random forests and gradient boosting, and explored how companies clustered based on their financial characteristics.
+
+I independently rebuilt the dataset, experimented with additional predictors and models, including a small neural network, and led the statistical validation and hyperparameter tuning. I also investigated how our choice of prediction target rewarded volatility, revised how we handled missing financial data and delisted companies, and selected gradient boosting for further investigation. I extended the backtest to nearly twenty years and estimated the effects of trading costs on portfolio returns.
+
+Over winter break, I went back to the predictions we'd saved from class. The comparison with the spreadsheet, the construction of the three long-only portfolios, and the investigation into which stocks accounted for the difference in returns were all part of my independent follow-up work, as was the analysis of how much our results depended on microcaps.
+
+*I used AI tools to help with the code and figure generation*
+
+## References
+
+::: {#refs}
+:::
+
+
+[^t-tuning]: Choosing the settings that a model doesn't learn from the data by itself, such as how many trees to build or how many questions each tree may ask. You try different combinations and keep the one that predicts best on data the model wasn't trained on.
+
+[^t-tree]: A decision tree makes a prediction by asking a few yes-or-no questions about a stock, for example whether its ROA ranks in the top half of its industry, and gives each group of stocks at the end of the questions its own answer. Gradient boosting builds trees one after another. Each new tree concentrates on the mistakes the earlier trees are still making, and the model adds up the small contributions of all 150 trees to get each stock's probability. With a maximum depth of 3, each tree asks at most three questions in a row.
+
+    ![](images/trees.png){width=100% fig-alt="A decision tree asks whether a stock's ROA is in the top half and, if it is, whether the stock rose last month. Each answer nudges the score up or down. Below, gradient boosting adds up trees 1 through 150 to give the model's probability."}
+
+[^t-spearman]: A measure of how closely two rankings agree. Both lists are replaced by their ranks (1st, 2nd, 3rd and so on) before calculating the correlation. It ranges from −1, where one ranking is the exact reverse of the other, through 0, no relationship, to +1, the same order.
+
+[^t-ric]: The Spearman rank correlation between a model's scores at the start of a period and the returns the stocks actually earned over it. A positive Rank IC means that the stocks ranked higher tended to earn more.
+
+[^t-auc]: Pick one stock that went on to reach the target and one that didn't. The AUC is the chance that the model gave the first stock the higher score. An AUC of 0.5 is no better than a coin flip, and 1 means the model put every such pair in the right order.
+
+[^t-peers]: Each quarter, we sorted U.S. common stocks into 12 Fama–French industries and split each industry into three equally sized groups by market capitalization. That made up to 36 peer groups. We used the groups with at least 50 stocks, about 22 of them in an average quarter.
+
+[^hold-costs]: "Everything" changed from quarter to quarter. Companies entered and left the sample, and changes in peer groups meant I occasionally had to adjust how much I held in each stock. I also included the cost of buying everything in the first place.
+
+[^t-micro]: Companies whose market value is below the 20th percentile of companies listed on the New York Stock Exchange [@famafrench2008]. Researchers usually set the cutoff using NYSE companies alone, since the many small companies listed on other exchanges would otherwise drag it down.

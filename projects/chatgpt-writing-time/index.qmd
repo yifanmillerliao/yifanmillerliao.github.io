@@ -10,7 +10,7 @@ categories:
   - ChatGPT
   - Causal Inference
   - Randomized Experiment
-order: 2
+order: 3
 format:
   html:
     toc: true

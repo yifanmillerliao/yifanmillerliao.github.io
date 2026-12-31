@@ -10,7 +10,7 @@ categories:
   - Genomics
   - Permutation Tests
   - Spatial Dependence
-order: 3
+order: 4
 format:
   html:
     toc: true
