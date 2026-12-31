@@ -4,9 +4,8 @@ Rebuild the stock-selection article's cover.
 
   /opt/anaconda3/bin/python3 tools/build_stock_card.py
 
-A drawing on the left, a ketchup bottle covered in ML labels squeezed over a
-dish of stock candlesticks (picture(): Miller's labels and board, the rest
-drawn here in the site's colours), fading into the paper, and on the right what $1 grew to over the 78 quarters for three
+Miller's picture on the left (tools/local/cover-sources/ml-ketchup.svg) fading into
+the paper, and on the right what $1 grew to over the 78 quarters for three
 portfolios after trading costs (tools/local/cover-sources/ml-cover-growth.csv,
 aggregate results): the model's in terracotta, the spreadsheet's in forest,
 holding everything in warm grey, the model's lead over the spreadsheet in
@@ -34,8 +33,9 @@ its size: 41px is 9px there.
 import base64, csv, math, pathlib, re, shutil, subprocess, sys, tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-# The chart's data is local-only (tools/local/ is not in the repository): the
-# release audit never lets a new source file into the repository.
+# Its two sources are local-only (tools/local/ is not in the repository): the
+# release audit never lets a new original into the repository.
+PICTURE = ROOT / "tools/local/cover-sources/ml-ketchup.svg"
 DATA = ROOT / "tools/local/cover-sources/ml-cover-growth.csv"
 OUT = ROOT / "projects/ml-stock-selection/images/thumbnail.png"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
@@ -47,11 +47,10 @@ W, H = 1200, 910
 PAPER, INK, LINE, MUT = "#F5F2EC", "#2B2723", "#E5DFD5", "#8C837A"
 FOREST, TERRA, TERRA_T, PEACH = "#3D5A3C", "#C4623C", "#8A3A1B", "#EDBFA6"
 
-# The picture: drawn here (picture()) on a 760x764 canvas, scaled to fill the
-# height less its top three rows (CROP), and its left edge moved so its
-# leftmost ML label (x 219 on the canvas) starts 10px right of the badge's
-# widest reach. These numbers are the ones the first picture was placed with,
-# so the labels and the board sit where the crops were measured.
+# The picture: its 760x764 drawing scaled to fill the height less its top
+# three rows (the frame's light edge, CROP rows), and its left edge moved so
+# its leftmost ML label (x 219 in the drawing) starts 10px right of the
+# badge's widest reach.
 CROP = 3
 SCALE = (H + 0.5) / (764 - CROP)
 LIFT = CROP * SCALE + 0.1
@@ -71,76 +70,6 @@ YMAX = 5.4
 YEAR_Y = 745                     # 2006 and 2025, their baseline
 HEAD_SIZE, TEXT_SIZE = 46, 41
 WIDTHS = {"ml": 6.0, "spreadsheet": 4.6, "hold_all": 3.8}
-
-
-# The picture's colours, the site's: the wall a pale tint of its sage, the
-# counter its warm greys, the ketchup the red of the struck title
-# ($scrawl-ink), the dish the cards' paper, the outlines its espresso, the
-# candles its light sage and terracotta (the dark scheme's text tones).
-WALL, COUNTER, COUNTER_FRONT = "#DCE2D6", "#D8CFC0", "#C9C1B4"
-KETCHUP, KETCHUP_DARK, DISH, DISH_SHADE = "#B3261E", "#8A2A1E", "#FBF7EE", "#EDE7DB"
-CAP, LABEL, UP, DOWN, BOARD_LINE = "#F5F2EC", "#FFFFFF", "#B3C7A3", "#EBA27F", "#57504A"
-
-# Miller's nine ML labels (place, turn, size) and his board of ten
-# candlesticks (x, wick top and length, body top and length, up or down),
-# from his picture, ml-ketchup-v3.svg; the rest of the drawing is this one's.
-ML_PATH = "M-43,23V-23H-23L-16,5L-9,-23H10V23H-3V-9L-11,23H-22L-30,-9V23Z M16,-23H30V11H47V23H16Z"
-LABELS = [(255, 58, -12, .62), (304, 76, 17, .43), (385, 51, 9, .57), (247, 110, 15, .5), (319, 219, 20, .58),
-          (382, 250, -14, .8), (460, 207, 12, .54), (442, 287, 13, .42), (389, 160, -5, 1.11)]
-CANDLES = [(11, 19, 20, 24, 10, 1), (24, 22, 20, 25, 11, 0), (37, 13, 25, 17, 16, 1), (50, 6, 16, 11, 6, 1),
-           (63, 9, 24, 13, 15, 0), (76, 23, 20, 27, 11, 0), (89, 18, 22, 23, 13, 1), (102, 5, 21, 11, 11, 1),
-           (115, 9, 22, 13, 13, 0), (128, 11, 23, 16, 11, 1)]
-
-
-def picture():
-    """A ketchup bottle covered in ML labels, upside down and squeezed over a
-    dish of stock candlesticks, on a 760x764 canvas. The bottle's body is
-    fitted round the labels (turned 155 degrees about (360, 165), the labels
-    within 108 x 168 of its centre); its nozzle points into the dish, whose
-    front carries the board where Miller's picture had it."""
-    ink = 'stroke="%s" stroke-width="5" stroke-linejoin="round"' % INK
-    body = ("M-128,-150 C-128,-186 -100,-200 -60,-214 L-46,-228 L46,-228 L60,-214 "
-            "C100,-200 128,-186 128,-150 Q114,10 128,150 Q128,192 88,192 L-88,192 "
-            "Q-128,192 -128,150 Q-114,10 -128,-150 Z")
-    bottle = f'''<g transform="translate(360 165) rotate(155)">
-  <clipPath id="body"><path d="{body}"/></clipPath>
-  <path d="{body}" fill="{KETCHUP}"/>
-  <rect x="78" y="-240" width="60" height="440" fill="{KETCHUP_DARK}" clip-path="url(#body)"/>
-  <path d="M-96,-118 Q-86,10 -96,136" fill="none" stroke="{LABEL}" stroke-opacity=".38" stroke-width="14" stroke-linecap="round"/>
-  <path d="{body}" fill="none" {ink}/>
-  <rect x="-54" y="-272" width="108" height="46" rx="8" fill="{CAP}" {ink}/>
-  <path d="M-40,-258 H40 M-40,-243 H40" stroke="{INK}" stroke-width="3" stroke-opacity=".45"/>
-  <path d="M-22,-272 L-11,-308 H11 L22,-272 Z" fill="{CAP}" {ink}/>
-  <path d="M146,-30 q13,30 0,60 M166,-18 q8,18 0,36 M-146,-30 q-13,30 0,60 M-166,-18 q-8,18 0,36" fill="none" stroke="{INK}" stroke-width="4.5" stroke-linecap="round"/>
-</g>'''
-    stream = ("M489,441 C493,452 484,462 492,474 C498,483 490,488 500,494")
-    labels = "".join(f'<g transform="translate({x} {y}) rotate({r}) scale({s})">'
-                     f'<rect x="-50" y="-30" width="100" height="60" fill="{LABEL}"/>'
-                     f'<path fill="{INK}" d="{ML_PATH}"/></g>' for x, y, r, s in LABELS)
-    candles = "".join(f'<g transform="translate({x} 1)" fill="{UP if up else DOWN}">'
-                      f'<rect x="-1.25" y="{wt}" width="2.5" height="{wl}"/><rect x="-4.7" y="{bt}" width="9.4" height="{bl}"/></g>'
-                      for x, wt, wl, bt, bl, up in CANDLES)
-    board = (f'<g transform="translate(361 536) rotate(1.5 125 57) scale(1.8 2.2)">'
-             f'<rect width="139" height="52" fill="{INK}"/>'
-             f'<path fill="none" stroke="{BOARD_LINE}" stroke-width=".7" d="M0 13h139M0 26h139M0 39h139M23 0v52M46 0v52M69 0v52M92 0v52M115 0v52"/>'
-             f'{candles}</g>')
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 764" width="760" height="764">
-  <rect width="760" height="764" fill="{WALL}"/>
-  <rect y="628" width="760" height="136" fill="{COUNTER}"/>
-  <rect y="716" width="760" height="48" fill="{COUNTER_FRONT}"/>
-  <path d="M0 628 H760 M0 716 H760" stroke="{INK}" stroke-width="3" stroke-opacity=".25"/>
-  <ellipse cx="487" cy="664" rx="168" ry="13" fill="{COUNTER_FRONT}"/>
-  <path d="M337,492 L366,652 Q487,676 608,652 L637,492 Z" fill="{DISH}" {ink}/>
-  <path d="M352,520 L372,640" stroke="{DISH_SHADE}" stroke-width="10" stroke-linecap="round"/>
-  <ellipse cx="487" cy="492" rx="150" ry="26" fill="{DISH}" {ink}/>
-  <ellipse cx="487" cy="493" rx="134" ry="18" fill="{KETCHUP}" stroke="{KETCHUP_DARK}" stroke-width="3"/>
-  <ellipse cx="503" cy="489" rx="46" ry="11" fill="{KETCHUP}" stroke="{KETCHUP_DARK}" stroke-width="3"/>
-  {board}
-  <path d="{stream}" fill="none" stroke="{INK}" stroke-width="27" stroke-linecap="round"/>
-  <path d="{stream}" fill="none" stroke="{KETCHUP}" stroke-width="19" stroke-linecap="round"/>
-  {bottle}
-  {labels}
-</svg>'''
 
 
 def series():
@@ -213,15 +142,14 @@ PAGE = '''<!doctype html><meta charset=utf-8>
   html, body {{ margin: 0; padding: 0; }}
   .card {{ position: relative; width: {W}px; height: {H}px; background: {paper}; overflow: hidden; }}
   .picture {{ position: absolute; inset: 0; -webkit-mask-image: {mask}; mask-image: {mask}; }}
-  .drawing {{ position: absolute; left: {shift}px; top: -{lift:.2f}px; width: {pw:.2f}px; height: {ph:.2f}px; }}
-  .drawing svg {{ display: block; width: 100%; height: 100%; }}
+  .picture img {{ position: absolute; left: {shift}px; top: -{lift:.2f}px; width: {pw:.2f}px; height: {ph:.2f}px; }}
   .chart {{ position: absolute; inset: 0; display: block; }}
   text {{ font-family: "IBM Plex Mono"; font-weight: 400; }}
   text.h {{ font-size: {head}px; font-weight: 600; }}
   text.t {{ font-size: {text}px; }}
   tspan.b {{ font-weight: 600; }}
 </style>
-<div class="card"><div class="picture"><div class="drawing">{picture}</div></div>{chart}</div>
+<div class="card"><div class="picture"><img src="picture.svg" alt=""></div>{chart}</div>
 <script>
   Promise.all([document.fonts.load('400 41px "IBM Plex Mono"'), document.fonts.load('600 41px "IBM Plex Mono"')]).then(function () {{
     var faces = Array.from(document.fonts).filter(function (f) {{
@@ -246,18 +174,18 @@ def main():
         from PIL import Image
     except ImportError:
         sys.exit("build_stock_card: needs Pillow and numpy (Anaconda's Python)")
-    for p in (DATA, *(FONTS / f"IBMPlexMono-{w}-latin.woff2" for w in ("400", "600"))):
+    for p in (PICTURE, DATA, *(FONTS / f"IBMPlexMono-{w}-latin.woff2" for w in ("400", "600"))):
         if not p.exists():
             sys.exit(f"build_stock_card: missing {p.relative_to(ROOT)}")
     svg, end = chart()
     with tempfile.TemporaryDirectory() as tmp:
         tmp = pathlib.Path(tmp)
+        shutil.copy(PICTURE, tmp / "picture.svg")
         for w in ("400", "600"):
             shutil.copy(FONTS / f"IBMPlexMono-{w}-latin.woff2", tmp / f"plex-{w}.woff2")
         page = tmp / "cover.html"
         page.write_text(PAGE.format(W=W, H=H, paper=PAPER, mask=fade(), shift=SHIFT, lift=LIFT, pw=760 * SCALE,
-                                    ph=764 * SCALE, head=HEAD_SIZE, text=TEXT_SIZE, chart=svg,
-                                    picture=picture()), encoding="utf-8")
+                                    ph=764 * SCALE, head=HEAD_SIZE, text=TEXT_SIZE, chart=svg), encoding="utf-8")
         dom = chrome("--dump-dom", page.as_uri()).stdout
         faces = (re.search(r'data-faces="([^"]*)"', dom) or [None, ""])[1].split()
         if not {"400", "600"} <= set(faces):

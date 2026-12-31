@@ -6,7 +6,7 @@ author: "Miller Liao"
 date: 2026-12-31
 description: "I compared a machine learning model with a simple volatility filter over 78 quarters of stock returns. Both were about equally good at identifying losers. So, why did following the model leave me with more money after trading costs?"
 image: images/thumbnail.png
-image-alt: "A ketchup bottle covered in ML labels, squeezed over a dish of stock candlesticks, fading into a chart of $1 invested from 2006 to 2025: $5.20 with the model, $4.22 with the spreadsheet and $3.77 holding everything."
+image-alt: "SpongeBob squeezes a ketchup bottle covered in ML labels over a bowl marked with stock candlesticks, fading into a chart of $1 invested from 2006 to 2025: $5.20 with the model, $4.22 with the spreadsheet and $3.77 holding everything."
 categories:
   - Stock Selection
   - Gradient Boosting
