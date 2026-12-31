@@ -241,13 +241,14 @@ table tbody tr:hover td { background: transparent; }
 // inline style still wins, so numeric columns keep their alignment.
 table th, table td,
 .table th, .table td { text-align: left; }
-// A bare table's frame (filters/table-frame.lua) as a callout's first or last
-// block. Quarto pads that block by .5rem (.callout-body > :first-child,
+// A bare table's frame, or its lifted caption (filters/table-frame.lua), as
+// a callout's first or last block. Quarto pads that block by .5rem (.callout-body > :first-child,
 // :last-child, up to (0,5,0)), which the table the frame replaces never took,
 // as a table with collapsed borders has no padding; and it sets a margin on a
 // div's first child, here the table inside the frame. Without these the table
 // would sit lower than where Quarto put it.
-.callout .callout-body > .table-frame {
+.callout .callout-body > .table-frame,
+.callout .callout-body > .table-caption {
   padding-top: 0 !important;      // Quarto's :first-child padding, (0,4,0)
   padding-bottom: 0 !important;   // Quarto's :last-child padding, (0,5,0)
 }

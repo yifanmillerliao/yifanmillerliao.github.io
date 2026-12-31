@@ -1,0 +1,36 @@
+/*-- scss:rules --*/
+
+// ── A title with a word struck out and others written over it ─
+// tools/title_display.py writes the two spans from the page's title-display,
+// on its title block and on its card. The struck word keeps the title's face
+// and colour, crossed by one stroke of the scrawl's ink, as if the hand that
+// wrote the new words had crossed it out; it is hidden from screen readers,
+// which read the plain title. The stroke is a border, so it prints.
+.title-strike {
+  // One unbroken box: as an inline the stroke's own box could wrap to the
+  // next line and split the word's box in two, leaving the stroke no width.
+  display: inline-block;
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    left: -$strike-overhang;
+    right: -$strike-overhang;
+    top: 50%;
+    border-top: $strike-weight solid $scrawl-ink;
+    transform: rotate($strike-tilt);
+  }
+}
+// The handwritten words: one unbroken run, so they wrap whole, and their
+// line height their own, so the larger letters leave the title's line where
+// it was.
+.title-scrawl {
+  display: inline-block;
+  font-family: $font-family-scrawl;
+  font-weight: 400;
+  font-size: $scrawl-size;
+  line-height: 1;
+  letter-spacing: 0;
+  color: $scrawl-ink;
+  transform: rotate($scrawl-tilt);
+}

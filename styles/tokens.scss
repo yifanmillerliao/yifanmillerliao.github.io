@@ -57,6 +57,12 @@ $terra-text: scheme(#8A3A1B, #EBA27F);   // 7.0:1; 7.7:1
 $sage-ink:        scheme(#4A5844, #B3C7A3);
 $sage-ink-strong: scheme(#41503D, #C9D8BC);
 
+// Words written by hand over a struck one in a title, and the stroke through
+// the struck word (styles/components/title-scrawl.scss): the ketchup's red, in
+// that title only and never a link (terracotta's job). As text, on the page
+// and on a card: light 5.9:1 and 6.5:1; dark 6.4:1 and 5.7:1.
+$scrawl-ink: scheme(#B3261E, #FF7B6B);
+
 // Two hairlines stronger than $line, where a line has to read as an edge:
 $line-strong: scheme(#D8D0C4, #7A7266);   // a card's border on hover; a table scrollbar on hover
 $line-button: scheme(#C9C1B4, #7A7266);   // the construction strip's light lines (tools/build_construction.py; 3.4:1 in dark)
@@ -223,6 +229,10 @@ $font-family-opening:    Arial, "Helvetica Neue", Helvetica, Arimo, "Liberation 
 // section uses (assets/fonts/fonts.css, tools/pixel_font.py), only for its
 // achievement card, the game's heading, labels, buttons and score.
 $font-family-pixel:      "Departure Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+// A title's words written by hand (tools/title_display.py): Caveat Brush
+// (Impallari Type, OFL), a subset of just the letters they write
+// (assets/fonts/fonts.css, tools/scrawl_font.py); then a system's own hand.
+$font-family-scrawl:     "Caveat Brush", "Bradley Hand", "Segoe Print", cursive;
 
 // Sizes, by role.
 // Headings (Spectral 600). Spectral is small on its body, so these run larger
@@ -248,6 +258,17 @@ $text-card-title:     29px;
 $text-card-title-narrow: 24px;  // cards stacked, image on top; the About page's quiet card
 $text-egg-title:      25.5px;
 $text-sechead:        17.5px;   // the home page's section heads
+// A title's handwritten words, against the title's own size: Caveat Brush is
+// small on its body, and at 1.22 its capitals stand a little taller than
+// Spectral's, as words squeezed in by hand do.
+$scrawl-size:         1.22em;
+// Written in a hurry: the words climb a little, the stroke through the struck
+// word a little more. The stroke is as heavy as the brush's own lines and
+// runs just past the word at both ends.
+$scrawl-tilt:         -2deg;
+$strike-tilt:         -4deg;
+$strike-weight:       .085em;
+$strike-overhang:     .08em;
 
 // Body (Source Serif 4): 18.5px. The smaller steps keep their proportion to
 // it.

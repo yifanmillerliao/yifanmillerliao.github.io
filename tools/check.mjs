@@ -26,6 +26,8 @@
 // the tokens file, and script lines. It also fails when a page uses a Chinese
 // character that the Chinese face's subset lacks (cjkCoverage), or the About
 // page's secret section one that its pixel face lacks (pixelCoverage), or a
+// title-display is not shown or writes a letter its handwritten face lacks
+// (titleDisplays), or a
 // project has no topic (projectTopics), or the home page's construction strip
 // has a colour that is no token's, or a PNG with metadata (constructionColours),
 // or any image in the build carries metadata (imageMetadata).
@@ -1073,6 +1075,43 @@ function pixelCoverage() {
   return { ok: true, desc: `${used.size} characters in the secret section, all in the pixel face's subset` };
 }
 
+// A project title shown with a word struck out and others written by hand
+// (tools/title_display.py): each page whose front matter has a title-display
+// shows it on its title block and on its cards (Home, Projects), and every
+// letter of the written words is in the handwritten face's subset, its
+// unicode-range in the built assets/fonts/fonts.css (tools/scrawl_font.py).
+function titleDisplays() {
+  const dir = path.join(ROOT, 'projects');
+  const slugs = fs.readdirSync(dir).filter((d) => {
+    const q = path.join(dir, d, 'index.qmd');
+    return fs.existsSync(q) && /^title-display:/m.test(fs.readFileSync(q, 'utf8').split(/\n---/)[0]);
+  });
+  const css = fs.readFileSync(path.join(SITE, 'assets/fonts/fonts.css'), 'utf8');
+  const face = css.split('@font-face').find((b) => /font-family:\s*'Caveat Brush'/.test(b)) || '';
+  const have = new Set(), range = (face.match(/unicode-range:([^;]+);/) || [, ''])[1];
+  for (const [, a, b] of range.matchAll(/U\+([0-9A-F]+)(?:-([0-9A-F]+))?/gi)) for (let c = parseInt(a, 16); c <= parseInt(b || a, 16); c++) have.add(c);
+  const unq = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n));
+  const plain = [], written = new Set();
+  let shown = 0;
+  for (const slug of slugs) {
+    const page = path.join(SITE, 'projects', slug, 'index.html');
+    if (!fs.existsSync(page)) continue;   // a draft: no page
+    const h1 = (fs.readFileSync(page, 'utf8').match(/<h1 class="title">([\s\S]*?)<\/h1>/) || [, ''])[1];
+    if (h1.includes('class="title-scrawl"')) shown++; else plain.push(`${slug}'s title block`);
+    for (const list of ['index.html', 'projects.html']) {
+      const file = path.join(SITE, list);
+      if (!fs.existsSync(file)) continue;
+      const m = fs.readFileSync(file, 'utf8').match(new RegExp(`projects/${slug}/index\\.html" class="quarto-grid-link">[\\s\\S]*?<h5 class="no-anchor card-title listing-title">([\\s\\S]*?)</h5>`));
+      if (!m) continue;
+      if (m[1].includes('class="title-scrawl"')) shown++; else plain.push(`${slug}'s card on ${list}`);
+    }
+  }
+  for (const rel of findPages(SITE)) for (const [, s] of fs.readFileSync(path.join(SITE, rel), 'utf8').matchAll(/<span class="title-scrawl">([^<]*)<\/span>/g)) for (const c of unq(s)) written.add(c);
+  const lacking = [...written].filter((c) => !have.has(c.codePointAt(0)));
+  if (plain.length || lacking.length) return { ok: false, desc: [plain.length && `shown plain: ${plain.join(', ')} (tools/title_display.py says why)`, lacking.length && `not in the handwritten face's subset: ${lacking.map((c) => JSON.stringify(c)).join(' ')}; run tools/scrawl_font.py, then render`].filter(Boolean).join('; ') };
+  return { ok: true, desc: slugs.length ? `${slugs.length} title${slugs.length === 1 ? '' : 's'} shown in ${shown} places, ${written.size} written letters, all in the handwritten face's subset` : 'none' };
+}
+
 // ── run ────────────────────────────────────────────────────────
 const findPages =(dir, rel = '') => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
   const r = path.posix.join(rel, e.name);
@@ -1845,6 +1884,8 @@ async function main() {
   say(`  Chinese characters: ${cjk.ok ? '' : '!! '}${cjk.desc}`);
   const pixel = pixelCoverage();
   say(`  pixel face: ${pixel.ok ? '' : '!! '}${pixel.desc}`);
+  const titles = titleDisplays();
+  say(`  title display: ${titles.ok ? '' : '!! '}${titles.desc}`);
   const topics = projectTopics();
   say(`  project topics: ${topics.ok ? '' : '!! '}${topics.desc}`);
   const build = constructionColours();
@@ -1864,6 +1905,7 @@ async function main() {
   if (!themeLists().ok) failures.push('theme lists');
   if (!cjk.ok) failures.push('Chinese characters');
   if (!pixel.ok) failures.push('pixel face');
+  if (!titles.ok) failures.push('title display');
   if (!topics.ok) failures.push('project topics');
   if (!build.ok) failures.push('construction strip');
   if (!images.ok) failures.push('image metadata');

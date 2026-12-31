@@ -11,7 +11,10 @@ table, .table {
   --bs-table-striped-bg: transparent;
   --bs-table-accent-bg: transparent;
 }
-table caption, caption {
+// A caption in its table, or lifted out above a bare table's frame
+// (filters/table-frame.lua, .table-caption) where it would otherwise scroll
+// away with the table.
+table caption, caption, .table-caption {
   caption-side: top;
   text-align: left;
   font-family: $font-family-body;
@@ -48,7 +51,7 @@ table tbody tr:last-child td, .table tbody tr:last-child td { border-bottom: 1px
 // shadow at an edge only while there is more table that way, beside the body
 // rows and not under the headings; assets/html/table-scroll.html sets the
 // classes and the body rows' place. The shadows stay at the frame's edges
-// while the table moves under them. A table without a caption has no frame
+// while the table moves under them. A table without a label has no frame
 // from Quarto; filters/table-frame.lua gives it this one, .table-frame.
 figure.quarto-float-tbl > div[aria-describedby],
 .table-frame {
@@ -80,6 +83,10 @@ figure.quarto-float-tbl > div[aria-describedby] > table,
 // sits exactly where it did (a callout's padding: styles/quarto-overrides.scss).
 .table-frame { margin: $table-margin-y 0; }
 .table-frame > table { margin: 0; }
+// A lifted caption stands where its table's top edge stood, the frame under
+// it, the caption's own gap between them.
+.table-caption { margin-top: $table-margin-y; }
+.table-caption + .table-frame { margin-top: 0; }
 
 @include below($bp-narrow) {
   // Wide tables scroll rather than break the page

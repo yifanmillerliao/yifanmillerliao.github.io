@@ -1,7 +1,8 @@
 <script>
 /*
  * Glossary notes: lets a note's bolded term open its hover card, not only the
- * superscript beside it (.term-hover, styles/components/footnotes.scss).
+ * superscript beside it (.term-hover, styles/components/footnotes.scss), and
+ * a picture in a hover card open the lightbox.
  */
 (function () {
   /* Glossary notes are written as <strong>term</strong><sup-ref>. Only the
@@ -43,4 +44,23 @@
     window.addEventListener("load", linkTermsToNotes);
   }
 })();
+
+/*
+ * A picture in a hover card opens in the lightbox, as it does in the
+ * Footnotes list. The card is a copy of the note, made after glightbox had
+ * bound its links, so a click on the copy's link would open the bare image in
+ * a new tab; it is handed to the same link in the page instead.
+ */
+document.addEventListener("click", function (e) {
+  var link = e.target.closest && e.target.closest("[data-tippy-root] a.lightbox");
+  if (!link) return;
+  var href = link.getAttribute("href");
+  var page = Array.prototype.filter.call(document.querySelectorAll("a.lightbox"), function (a) {
+    return a.getAttribute("href") === href && !a.closest("[data-tippy-root]");
+  })[0];
+  if (!page) return;
+  e.preventDefault();
+  e.stopPropagation();
+  page.click();
+}, true);
 </script>

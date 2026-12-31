@@ -37,6 +37,28 @@
     p + p { display: block; margin: $space-11 0 0; }
   }
 }
+// A picture in a note, in the Footnotes list and in its hover card: a
+// figure without a caption, so it takes an article figure's hairline and
+// corner, never wider than the note, and in dark the figures' plate and dim
+// (figures.scss). A figure with a caption (a cross-reference's preview)
+// already has those as a figure-img.
+#footnotes li img:not(.figure-img),
+.tippy-box img:not(.figure-img) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-media);
+}
+@if $scheme == dark {
+  #footnotes li img:not(.figure-img),
+  .tippy-box img:not(.figure-img) {
+    background-color: $figure-plate;
+    filter: brightness($figure-dim);
+  }
+  .figures-on-white #footnotes li img:not(.figure-img),
+  .figures-on-white .tippy-box img:not(.figure-img) { filter: brightness($figure-white-dim); }
+}
 // A reference's URL is one unbroken word, wider than a phone's column (the
 // longest reached 475px at 320). It breaks where it has to.
 .csl-entry a { overflow-wrap: anywhere; }
@@ -52,8 +74,10 @@
   font-size: $text-ui;
   line-height: 1.51;
   // Quarto puts the popup beside its number, so a note whose number sits in
-  // italics would inherit them; the note itself is upright.
+  // italics would inherit them, or in a table cell set to the right its
+  // alignment; the note itself is upright and set from the left.
   font-style: normal;
+  text-align: left;
   .tippy-content { padding: $space-16 $space-20; }
   p { margin: 0; color: $sage-ink; }
   p + p { margin-top: $space-11; }

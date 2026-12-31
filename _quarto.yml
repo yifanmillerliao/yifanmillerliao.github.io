@@ -22,6 +22,11 @@ project:
     # WebP, and an article's images sized and loaded lazily below the first
     # (tools/page_weight.py).
     - tools/page_weight.py
+    # A title shown with a word struck out and others written by hand, on
+    # its page and its card, from the page's title-display
+    # (tools/title_display.py; before the listings, while each card still
+    # links to its project).
+    - tools/title_display.py
     # The listings as the site shows them: the cards' tags as plain labels,
     # each project's topic for the Projects page's filter (project-topics.tsv),
     # and the home page's third card as the door to all the projects
@@ -188,6 +193,7 @@ format:
         - styles/components/scheme-toggle.scss
         - styles/components/egg.scss
         - styles/components/article-header.scss
+        - styles/components/title-scrawl.scss
         - styles/components/figures.scss
         - styles/components/lightbox.scss
         - styles/components/article-tables.scss
@@ -213,6 +219,7 @@ format:
         - styles/components/scheme-toggle.scss
         - styles/components/egg.scss
         - styles/components/article-header.scss
+        - styles/components/title-scrawl.scss
         - styles/components/figures.scss
         - styles/components/lightbox.scss
         - styles/components/article-tables.scss

@@ -1,9 +1,11 @@
 /* The site's faces, served from here. The three for its Latin text: Google
    Fonts' own stylesheet for them (Source Serif 4 400, 400 italic, 600;
    Spectral 600; Spectral SC 400; display=swap) with its file addresses made
-   local, and Google's own files, so the pixels are the same. The Chinese
-   face's block, at the end, is tools/cjk_subset.py's. Each subset loads only
-   when a page uses one of its characters (unicode-range). */
+   local, and Google's own files, so the pixels are the same. The blocks at
+   the end are the subsets' tools': the Chinese face's tools/cjk_subset.py's,
+   the pixel face's tools/pixel_font.py's, the handwritten face's
+   tools/scrawl_font.py's. Each subset loads only when a page uses one of its
+   characters (unicode-range). */
 /* cyrillic-ext */
 @font-face {
   font-family: 'Source Serif 4';
@@ -285,3 +287,16 @@
   unicode-range: U+0020-0021, U+0025, U+0028-0029, U+002C-003A, U+003D, U+003F, U+0041-0043, U+0045, U+0048-004A, U+004D-0050, U+0052-0055, U+0057, U+0059, U+005B, U+005D, U+0061-0069, U+006B-007A, U+2019, U+203A, U+2260;
 }
 /* end of the pixel face */
+/* The handwritten face: Caveat Brush 1.096 (Impallari Type), cut down to
+   the letters of the titles' written words (title-display), its
+   unicode-range the same. Written by tools/scrawl_font.py, which rebuilds
+   the file and this block; edit neither by hand. */
+@font-face {
+  font-family: 'Caveat Brush';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(caveat-brush-subset.woff2) format('woff2');
+  unicode-range: U+0020, U+004C-004D, U+0061, U+0063, U+0065, U+0067-0069, U+006E, U+0072;
+}
+/* end of the handwritten face */
