@@ -70,6 +70,19 @@ YMAX = 5.4
 YEAR_Y = 745                     # 2006 and 2025, their baseline
 HEAD_SIZE, TEXT_SIZE = 46, 41
 WIDTHS = {"ml": 6.0, "spreadsheet": 4.6, "hold_all": 3.8}
+# The lead-in: a stroke of the model's line that grows out of the candlestick
+# board, over the picture's fade, and runs into the chart's first point ($1
+# in 2006). Decoration, not data: the series, axes, gridlines, "$1", the years
+# and the legend are as they were, and 2006 is still the first point. A cubic
+# from LEAD_START through LEAD_C1 and LEAD_C2 to that point, clear at its
+# start and at full strength by LEAD_FULL (a cosine, like the picture's
+# fade), so it meets the three lines at $1 as one stroke.
+# The points ride over the tops of the board's seventh and eighth candles:
+# from the suggested (540, 735), (600, 735), (640, 660) the line cut through
+# the seventh's body where both are still clearly seen; these cross only the
+# eighth (fading out, about a fifth seen) and, nearly unseen, the sixth.
+LEAD_START, LEAD_C1, LEAD_C2 = (542, 730), (572, 702), (626, 664)
+LEAD_FULL = 670
 
 
 def series():
@@ -109,6 +122,12 @@ def chart():
         f'<tspan class="b">{name}</tspan> {end[k]}</text>'
         for j, (k, name, colour) in enumerate((("ml", "ML", TERRA_T), ("spreadsheet", "SPREADSHEET", FOREST),
                                                ("hold_all", "HOLD ALL", MUT))))
+    (sx, sy), (c1x, c1y), (c2x, c2y) = LEAD_START, LEAD_C1, LEAD_C2
+    ramp = "".join(f'<stop offset="{j / 10:.1f}" stop-color="{TERRA}" '
+                   f'stop-opacity="{(1 - math.cos(math.pi * j / 10)) / 2:.3f}"/>' for j in range(11))
+    lead = (f'<linearGradient id="lead" gradientUnits="userSpaceOnUse" x1="{sx}" y1="0" x2="{LEAD_FULL}" y2="0">{ramp}</linearGradient>'
+            f'<path d="M{sx},{sy} C{c1x},{c1y} {c2x},{c2y} {px(0):.1f},{py(1):.1f}" fill="none" stroke="url(#lead)" '
+            f'stroke-width="{WIDTHS["ml"]}" stroke-linecap="round" stroke-linejoin="round"/>')
     lines = "".join(f'<path d="{path(k)}" fill="none" stroke="{c}" stroke-width="{WIDTHS[k]}" '
                     f'stroke-linejoin="round" stroke-linecap="round"/>'
                     for k, c in (("hold_all", MUT), ("spreadsheet", FOREST), ("ml", TERRA)))
@@ -116,6 +135,7 @@ def chart():
   {grid}
   <line x1="{LEFT}" x2="{RIGHT}" y1="{PLOT_BOTTOM}" y2="{PLOT_BOTTOM}" stroke="{INK}" stroke-width="2.2"/>
   {"".join(fills)}
+  {lead}
   {lines}
   <text x="{LEFT}" y="{HEAD_Y}" class="h" fill="{FOREST}">PER $1 INVESTED</text>
   {key}
