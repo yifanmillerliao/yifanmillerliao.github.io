@@ -245,6 +245,19 @@ $hero-photo-mobile: image-set(url("assets/img/hero-forest-mobile.webp") type("im
     color: $ink-on-photo;
     text-shadow: 0 1px 2px rgba($panel, .55);
   }
+  // Two lines where one would come within 24px of the doors or the copy
+  // column, at the same corner, right-aligned, without the dot. One line is
+  // 419px (14.25px Spectral SC at .05em, measured in Chrome), set 18px from
+  // the right; on a narrow desktop the column's words and doors end 474px into
+  // the hero (30rem less the column's 36px padding). So one line needs a hero
+  // of 938px: measured from 861 to 1600, the gap is under 24px up to a 1071
+  // window and 32px at 1081; from 1160 the column is the desktop's and the
+  // gap 77.5px (40px to the words).
+  @container hero (width < 938px) {
+    .home-hero__credit .split__one { display: none; }
+    .home-hero__credit .split__two, .home-hero__credit .split__half { display: block; }
+    .home-hero__credit { text-align: right; }
+  }
 }
 // Narrow desktops, 861–1159: a narrower column, smaller words and tighter
 // gaps, so the hero and the next section's head come close to fitting a
@@ -524,13 +537,17 @@ $home-peek-cut: 300px;
 }
 // Two columns, 600 to 1159: the peek shares its row with the third card, so
 // it fills that cell instead of the 300px cut: as tall as its neighbour (its
-// own card no part of the row's height: contain), its card at the cell's
-// height, and the veil reaching the page colour at its foot, so the card
-// fades out rather than stopping. The pill stays at 46% of its height.
+// own card no part of the row's height: contain), and the veil reaching the
+// page colour at its foot, so the card fades out rather than stopping. The
+// pill stays at 46% of its height. Its card is laid out as any card at that
+// width and cut by the cell: at least the cell's height (min-height), never
+// held to it. Held to it (height: 100%), a card with more words than its
+// neighbour squeezed its cover, a replaced element at a percentage height
+// being the grid's one row that can shrink (193px for 326 at 1024).
 @include between($bp-phone, $bp-desktop) {
   .home-projects .home-peek-cell { max-height: none; contain: size; }
   .home-peek { height: 100%; }
-  .home-peek > .quarto-grid-item { height: 100%; }
+  .home-peek > .quarto-grid-item { min-height: 100%; }
   .home-peek::after { background: linear-gradient(to bottom, rgba($greige, 0), rgba($greige, .35) 35%, $greige); }
 }
 // Under the pointer or focused, only the pill changes: a step darker, and

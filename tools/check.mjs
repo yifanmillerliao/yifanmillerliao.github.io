@@ -27,8 +27,9 @@
 // character that the Chinese face's subset lacks (cjkCoverage), or the About
 // page's secret section one that its pixel face lacks (pixelCoverage), or a
 // title-display is not shown or writes a letter its handwritten face lacks
-// (titleDisplays), or a
-// project has no topic (projectTopics), or the home page's construction strip
+// (titleDisplays), or a project has no topic (projectTopics), or the home
+// page's peek is not laid out as a card or its photo credit crowds the doors
+// or the words (homeLayout), or the home page's construction strip
 // has a colour that is no token's, or a PNG with metadata (constructionColours),
 // or any image in the build carries metadata (imageMetadata).
 //
@@ -518,6 +519,39 @@ function collect(rootSel, selectorParts, watch = []) {
     images.push([Math.floor(q.left + sx), Math.floor(q.top + sy), Math.ceil(q.right + sx), Math.ceil(q.bottom + sy)]);
   }
   return { height: d.documentElement.scrollHeight, overflow: d.documentElement.scrollWidth - vw, offenders: offenders.map((o) => o.desc), runs, matched, images };
+}
+
+// The home page's layout, at each width and scheme it is captured in:
+//   - the peek's card laid out as any card: its cover as tall as its
+//     neighbour's where the cards are stacked (the same width, the covers'
+//     own shape), and as tall as its own card side by side, as every card's;
+//   - from 861, where the hero sits side by side, the photo credit at least
+//     CREDIT_CLEAR clear of the doors and of the copy column's words (the
+//     nearest distance between the boxes, the credit's visible lines only).
+const CREDIT_CLEAR = 24;
+function homeLayout() {
+  const d = document, box = (r) => ({ left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+  const gap = (a, z) => Math.hypot(Math.max(0, a.left - z.right, z.left - a.right), Math.max(0, a.top - z.bottom, z.top - a.bottom));
+  const out = {};
+  const cells = [...d.querySelectorAll('.home-projects .list.grid > [data-index]')], peek = cells.find((c) => c.classList.contains('home-peek-cell'));
+  if (peek) {
+    const card = peek.querySelector('.quarto-grid-item'), img = peek.querySelector('img.thumbnail-image');
+    const stacked = getComputedStyle(card).gridTemplateColumns.trim().split(/\s+/).length === 1;
+    const pr = peek.getBoundingClientRect(), full = cells.filter((c) => c !== peek);
+    const ref = full.find((c) => Math.abs(c.getBoundingClientRect().top - pr.top) < 1) || full[full.length - 1];
+    const ks = getComputedStyle(card), inner = card.getBoundingClientRect().height - parseFloat(ks.borderTopWidth) - parseFloat(ks.borderBottomWidth);
+    const want = stacked ? ref.querySelector('img.thumbnail-image').getBoundingClientRect().height : inner;
+    out.peek = { cover: +img.getBoundingClientRect().height.toFixed(1), want: +want.toFixed(1), stacked };
+  }
+  const hero = d.querySelector('.home-hero'), credit = d.querySelector('.home-hero__credit'), doors = d.querySelector('.home-hero__doors'), copy = d.querySelector('.home-hero__copy');
+  if (hero && credit && doors && copy && getComputedStyle(credit).position === 'absolute') {
+    const lines = [...credit.querySelectorAll('.split__one, .split__half')].filter((e) => e.getClientRects().length && getComputedStyle(e).display !== 'none').map((e) => e.getBoundingClientRect());
+    const cb = { left: Math.min(...lines.map((r) => r.left)), right: Math.max(...lines.map((r) => r.right)), top: Math.min(...lines.map((r) => r.top)), bottom: Math.max(...lines.map((r) => r.bottom)) };
+    const ks = getComputedStyle(copy), kr = copy.getBoundingClientRect();
+    const words = { left: kr.left + parseFloat(ks.paddingLeft), right: kr.right - parseFloat(ks.paddingRight), top: kr.top + parseFloat(ks.paddingTop), bottom: kr.bottom - parseFloat(ks.paddingBottom) };
+    out.credit = { lines: new Set(lines.map((r) => Math.round(r.top))).size, doors: +gap(cb, box(doors.getBoundingClientRect())).toFixed(1), words: +gap(cb, words).toFixed(1) };
+  }
+  return out;
 }
 
 // The site's own rules, flattened, from the compiled stylesheet of one scheme.
@@ -1202,7 +1236,10 @@ async function runUnit(t, u) {
     const info = await t.evaluate(`(${collect})(null, ${partsJSON}, ${JSON.stringify(WATCH.map((x) => x[1]))})`);
     out.used.push(...info.matched);
     info.probes = await t.evaluate(`(${probePoints})(${JSON.stringify(probesFor(key, 'page'))})`);
-    out.results.push(await capture(key, w, vh, info, true, scheme));
+    const layout = rel === 'index.html' ? await t.evaluate(`(${homeLayout})()`) : null;
+    const res = await capture(key, w, vh, info, true, scheme);
+    if (layout) res.layout = layout;
+    out.results.push(res);
     if (rel === 'index.html') {
       t.current = `egg @${w}${tag(scheme)}`;
       await t.navigate(`${E.BASE}/${rel}`); await t.evaluate(PREP);
@@ -1807,6 +1844,22 @@ async function main() {
     say(`watched: ${label}, lowest contrast`);
     for (const scheme of SCHEMES) { const rs = rows.filter((r) => r.scheme === scheme); if (rs.length) say(`  ${scheme}: ${rs.map((r) => `${r.w} ${r.watch[label].ratio.toFixed(2)}:1`).join(', ')}`); }
   }
+  // The home page's layout (homeLayout): the peek's cover, the credit's room.
+  const homes = results.filter((r) => r.layout), homeBad = [];
+  for (const r of homes) {
+    const { peek, credit } = r.layout;
+    if (peek && Math.abs(peek.cover - peek.want) > 1) homeBad.push(`${where(r)}: the peek's cover ${peek.cover}px, a card's ${peek.want}px`);
+    if (credit && (credit.doors < CREDIT_CLEAR || credit.words < CREDIT_CLEAR)) homeBad.push(`${where(r)}: the credit ${credit.doors}px from the doors, ${credit.words}px from the words (${credit.lines} line${credit.lines === 1 ? '' : 's'})`);
+  }
+  if (homes.length) {
+    say('');
+    if (homeBad.length) { say('home layout'); for (const m of homeBad) say(`  ${m}`); }
+    else {
+      const cr = homes.filter((r) => r.layout.credit), low = cr.reduce((m, r) => Math.min(m, r.layout.credit.doors, r.layout.credit.words), Infinity);
+      const two = [...new Set(cr.filter((r) => r.layout.credit.lines > 1).map((r) => r.w))].sort((a, z) => a - z);
+      say(`home layout: the peek's cover as a card's at ${new Set(homes.map((r) => r.w)).size} widths; the credit at least ${CREDIT_CLEAR}px clear of the doors and the words from 861 (lowest ${low === Infinity ? '-' : low.toFixed(1) + 'px'}; on two lines at ${two.length ? two.join(', ') : 'none'})`);
+    }
+  }
   say(''); const over = results.filter((r) => r.overflow > 0);
   say(over.length ? 'sideways overflow' : 'sideways overflow: none');
   for (const r of over) say(`  ${where(r)}: +${r.overflow}px — ${r.offenders.join(' | ')}`);
@@ -1902,6 +1955,7 @@ async function main() {
   const failures = [];
   if (clashCount) failures.push('cascade');
   if (over.length) failures.push('sideways overflow');
+  if (homeBad.length) failures.push('home layout');
   if (!SAVE && fresh.length) failures.push('text contrast');
   if (!SAVE && freshG.length) failures.push('graphics contrast');
   if (errors.length) failures.push('script errors');
