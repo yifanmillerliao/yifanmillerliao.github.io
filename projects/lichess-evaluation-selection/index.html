@@ -66,9 +66,9 @@ div.csl-indent {
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-7dc211f2be606d896bd4599afe09d78f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-3de16cc2f2f89aca9a2290fdbb09a70d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-5937df2bea2171b99d99fc0de257dfd4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-3de16cc2f2f89aca9a2290fdbb09a70d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-c8ddd8186b767abb547c4d53511407f4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-762e0e8f32f8e3dca0c06f4d2889da84.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-c8ddd8186b767abb547c4d53511407f4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -555,10 +555,10 @@ window.Quarto = {
 <p>Of the 14,306,375 standard rated games played on Lichess in November 2017, 1,078,379 (7.54%) came with these evaluations.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
 <p>I was quite fond of those million games. They were free, readily available, and someone else’s computer had already done the work.</p>
 <p>There was one small detail I’d have preferred to overlook. I could see which games had evaluations, but I didn’t know who’d asked for them or why.<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a></p>
-<p>Still, a million games seemed like an awfully large sample. How much trouble could I possibly get into by restricting my research to those games?</p>
-<p>Very little, apparently, if all I wanted to know was how often White won. According to my million games, White won 49.8% of the time. Across all 14.3 million games that November, the figure was 49.7%. I would have been perfectly happy with that estimate.</p>
-<p>I liked my sample a little less after I counted the draws. Only 2.53% of the evaluated games ended in a draw, compared with 3.78% across the full month. I’d have underestimated the draw rate by a third.</p>
-<p>In retrospect, I was rather fortunate to have gotten the answer wrong on a question I could actually check. Lichess had kept the moves, ratings, time controls and results of the other thirteen million games, too.</p>
+<p>Still, a million games seemed like a large sample. How much trouble could I possibly get into by restricting my research to those games?</p>
+<p>Very little, apparently, if all I wanted to know was how often White won. According to my million games, White won 49.8% of the time. Across all 14.3 million games that November, the figure was 49.7%. I would have been happy with that estimate.</p>
+<p>I liked my sample a little less after I counted the draws. Only 2.53% of the evaluated games ended in a draw, compared with 3.78% across the full month, so I’d have underestimated the draw rate by a third.</p>
+<p>In retrospect, I was fortunate to have gotten the answer wrong on a question I could actually check. Lichess had kept the moves, ratings, time controls and results of the other thirteen million games, too.</p>
 <p>Suppose, instead, that I’d been interested in how many blunders people made in an average game of chess.</p>
 <p>I could have calculated an estimate from my million games, reported it to several decimal places, and remained blissfully unaware of how far off I was. To find out, I’d have to run a chess engine on a random sample of the very games I was hoping to avoid analyzing in the first place.</p>
 <p>Before putting my laptop to work, I thought I’d take a closer look at how I ended up with these particular million games.</p>
@@ -575,7 +575,7 @@ window.Quarto = {
 <div id="callout-1" class="callout-1-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Apparently not. For the blunder prediction component of their study, <span class="citation" data-cites="mcilroyyoung2020">McIlroy-Young et al. (<a href="#ref-mcilroyyoung2020" role="doc-biblioref">2020</a>)</span> restricted their analysis to the roughly 10% of games in their dataset that already contained Stockfish evaluations. Others, including <span class="citation" data-cites="cuvitoglu2026">Cüvitoğlu (<a href="#ref-cuvitoglu2026" role="doc-biblioref">2026</a>)</span> and <span class="citation" data-cites="elbert2026">Elbert et al. (<a href="#ref-elbert2026" role="doc-biblioref">2026</a>)</span>, selected their own games and ran a chess engine on each of them. This gave them considerably more control over which games received an evaluation.</p>
-<p>On my laptop, Stockfish 17 takes a few seconds to analyze a single game. Even at two seconds per game, working through all 14.3 million games one at a time would take about eleven months. I had other plans for my laptop.</p>
+<p>On my laptop, Stockfish 17 takes a few seconds to analyze a single game. Even at two seconds per game, working through all 14.3 million games one at a time would take about eleven months, and I had other plans for my laptop.</p>
 </div>
 </div>
 </div>
