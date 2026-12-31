@@ -493,6 +493,13 @@ function collect(rootSel, selectorParts, watch = []) {
           excl = textRects(el).map((r) => pad(r, 3));
           for (const c of el.querySelectorAll('*')) if (c.matches('mjx-container') || hasLabel(c, '::before') || hasLabel(c, '::after')) { const r = c.getBoundingClientRect(); excl.push(pad([r.left + sx, r.top + sy, r.right + sx, r.bottom + sy], 2)); }
         }
+        // Only the part a scrolling or clipping ancestor shows, as for text
+        // (the search panel's last result, cut by the panel's foot, would
+        // otherwise be measured against the scrim below it).
+        const cb = clipBox(el);
+        const x0 = Math.max(box[0], cb[0] + sx), y0 = Math.max(box[1], cb[1] + sy), x1 = Math.min(box[0] + box[2], cb[2] + sx), y1 = Math.min(box[1] + box[3], cb[3] + sy);
+        if (x1 - x0 < 1 || y1 - y0 < 3) break;
+        box = [x0, y0, x1 - x0, y1 - y0];
         runs.push({ x: box[0], y: box[1], w: box[2], h: box[3], fg, key: keyOf(el) + p, text: c0(s.content), excl });
         break;
       }
