@@ -22,9 +22,9 @@ listing:
   categories: false
   max-description-length: 500
   page-size: 100
-  # Home shows the first four in order: three cards, and the fourth is the
-  # peek, the door to all of them (tools/listings.py,
-  # styles/pages/home-page.scss).
+  # Home shows the first four in order: in one column three cards and the
+  # fourth as the peek, the door to all of them; in two columns four cards
+  # and a pill under them (tools/listings.py, styles/pages/home-page.scss).
   max-items: 4
 # The home hero's words. Edit them here; the markup is in
 # shortcodes/home-hero.lua. Markdown works (*emphasis*, [links](page.html)).

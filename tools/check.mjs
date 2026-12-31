@@ -530,9 +530,11 @@ function collect(rootSel, selectorParts, watch = []) {
 }
 
 // The home page's layout, at each width and scheme it is captured in:
-//   - the peek's card laid out as any card: its cover as tall as its
-//     neighbour's where the cards are stacked (the same width, the covers'
-//     own shape), and as tall as its own card side by side, as every card's;
+//   - in two columns (two cards on a row), four full cards, no peek, and the
+//     pill to all the projects centred under the grid; in one column, no pill;
+//   - where the peek shows (one column), its card laid out as any card: its
+//     cover as tall as the last card's where the cards are stacked, and as
+//     tall as its own card side by side, as every card's;
 //   - from 861, where the hero sits side by side, the photo credit at least
 //     CREDIT_CLEAR clear of the doors and of the copy column's words (the
 //     nearest distance between the boxes, the credit's visible lines only).
@@ -541,7 +543,16 @@ function homeLayout() {
   const d = document, box = (r) => ({ left: r.left, right: r.right, top: r.top, bottom: r.bottom });
   const gap = (a, z) => Math.hypot(Math.max(0, a.left - z.right, z.left - a.right), Math.max(0, a.top - z.bottom, z.top - a.bottom));
   const out = {};
-  const cells = [...d.querySelectorAll('.home-projects .list.grid > [data-index]')], peek = cells.find((c) => c.classList.contains('home-peek-cell'));
+  const shown = (e) => e && e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none';
+  const cells = [...d.querySelectorAll('.home-projects .list.grid > [data-index]')].filter(shown), peek = cells.find((c) => c.classList.contains('home-peek-cell'));
+  // Two columns: four full cards, no peek, and the pill to all the projects
+  // centred under the grid.
+  const grid = d.querySelector('.home-projects .list.grid'), more = d.querySelector('.home-projects__more');
+  if (grid && cells.length && cells.length > 1 && Math.abs(cells[0].getBoundingClientRect().top - cells[1].getBoundingClientRect().top) < 1) {
+    const gr = grid.getBoundingClientRect(), pill = shown(more) ? more.querySelector('a').getBoundingClientRect() : null;
+    out.twoColumns = { cards: cells.filter((c) => !c.classList.contains('home-peek-cell')).length, peek: Boolean(peek),
+      pill: pill ? { centre: +((pill.left + pill.right) / 2 - (gr.left + gr.right) / 2).toFixed(1), below: +(pill.top - gr.bottom).toFixed(1) } : null };
+  } else if (shown(more)) out.strayPill = true;
   if (peek) {
     const card = peek.querySelector('.quarto-grid-item'), img = peek.querySelector('img.thumbnail-image');
     const stacked = getComputedStyle(card).gridTemplateColumns.trim().split(/\s+/).length === 1;
@@ -1874,6 +1885,9 @@ async function main() {
   for (const r of homes) {
     const { peek, credit } = r.layout;
     if (peek && Math.abs(peek.cover - peek.want) > 1) homeBad.push(`${where(r)}: the peek's cover ${peek.cover}px, a card's ${peek.want}px`);
+    const two = r.layout.twoColumns;
+    if (two && (two.cards !== 4 || two.peek || !two.pill || Math.abs(two.pill.centre) > 1 || two.pill.below <= 0)) homeBad.push(`${where(r)}: two columns should show four cards, no peek and the pill centred under them: ${JSON.stringify(two)}`);
+    if (r.layout.strayPill) homeBad.push(`${where(r)}: the two-column pill shows in one column`);
     if (credit && (credit.doors < CREDIT_CLEAR || credit.words < CREDIT_CLEAR)) homeBad.push(`${where(r)}: the credit ${credit.doors}px from the doors, ${credit.words}px from the words (${credit.lines} line${credit.lines === 1 ? '' : 's'})`);
   }
   if (homes.length) {
@@ -1882,7 +1896,8 @@ async function main() {
     else {
       const cr = homes.filter((r) => r.layout.credit), low = cr.reduce((m, r) => Math.min(m, r.layout.credit.doors, r.layout.credit.words), Infinity);
       const two = [...new Set(cr.filter((r) => r.layout.credit.lines > 1).map((r) => r.w))].sort((a, z) => a - z);
-      say(`home layout: the peek's cover as a card's at ${new Set(homes.map((r) => r.w)).size} widths; the credit at least ${CREDIT_CLEAR}px clear of the doors and the words from 861 (lowest ${low === Infinity ? '-' : low.toFixed(1) + 'px'}; on two lines at ${two.length ? two.join(', ') : 'none'})`);
+      const twos = [...new Set(homes.filter((r) => r.layout.twoColumns).map((r) => r.w))].sort((a, z) => a - z), ones = [...new Set(homes.filter((r) => r.layout.peek).map((r) => r.w))].sort((a, z) => a - z);
+      say(`home layout: in two columns (${twos.join(', ') || 'none'}) four cards and the pill centred under them; in one column (${ones.join(', ') || 'none'}) the peek's cover as a card's; the credit at least ${CREDIT_CLEAR}px clear of the doors and the words from 861 (lowest ${low === Infinity ? '-' : low.toFixed(1) + 'px'}; on two lines at ${two.length ? two.join(', ') : 'none'})`);
     }
   }
   // The cards' tags (cardTags): a row's last rows of tags at one height.

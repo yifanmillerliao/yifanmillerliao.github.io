@@ -488,9 +488,10 @@ $photo-shade-layer: radial-gradient(120% 55% at 100% 100%,
 
 // ── Home: the projects, the fourth a door to all of them ────
 // Home shows the first four projects in their listing order (index.qmd,
-// max-items): three cards, and the fourth sits in the cut-off place at every
-// tier (one column from 1160, two from 600, one below) and is the peek:
-// tools/listings.py
+// max-items). In one column (from 1160, and below 600): three cards, and the
+// fourth in the cut-off place as the peek. In two columns (600–1159), where a
+// faded card would sit beside a full one, four full cards in two rows and the
+// pill under them (below). The peek: tools/listings.py
 // makes it one link to the Projects page, its card hidden from screen
 // readers, with one pill. It is not a project: no number, no hover or lift.
 // Cut at about 300px, its card in grey at half strength under a veil of the
@@ -537,20 +538,23 @@ $home-peek-cut: 300px;
   top: 46%;
   transform: translate(-50%, -50%);
 }
-// Two columns, 600 to 1159: the peek shares its row with the third card, so
-// it fills that cell instead of the 300px cut: as tall as its neighbour (its
-// own card no part of the row's height: contain), and the veil reaching the
-// page colour at its foot, so the card fades out rather than stopping. The
-// pill stays at 46% of its height. Its card is laid out as any card at that
-// width and cut by the cell: at least the cell's height (min-height), never
-// held to it. Held to it (height: 100%), a card with more words than its
-// neighbour squeezed its cover, a replaced element at a percentage height
-// being the grid's one row that can shrink (193px for 326 at 1024).
+// The fourth project comes twice (tools/listings.py): as the peek, and as an
+// ordinary card (.home-fourth-cell), its number, link, hover and tags its
+// own. One column shows the peek; two columns the card, beside the third, and
+// under the grid the pill to all the projects (.home-projects__more), as the
+// photo strip has under it, with the same space above it as below. The one not
+// shown is display: none, so no reader meets the fourth project, or a pill,
+// twice.
+.home-projects .home-fourth-cell,
+.home-projects__more { display: none; }
 @include between($bp-phone, $bp-desktop) {
-  .home-projects .home-peek-cell { max-height: none; contain: size; }
-  .home-peek { height: 100%; }
-  .home-peek > .quarto-grid-item { min-height: 100%; }
-  .home-peek::after { background: linear-gradient(to bottom, rgba($greige, 0), rgba($greige, .35) 35%, $greige); }
+  .home-projects .home-fourth-cell { display: block; }
+  .home-projects .home-peek-cell { display: none; }
+  .home-projects__more {
+    display: block;
+    margin: $space-30 0;
+    text-align: center;
+  }
 }
 // Under the pointer or focused, only the pill changes: a step darker, and
 // the focus ring goes round it, not round the card.

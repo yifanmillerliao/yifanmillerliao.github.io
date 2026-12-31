@@ -15,9 +15,13 @@ built, made into what the site shows.
     its place in the Projects page's listing in full (its `order`), the same
     on the home page and whatever the topic filter hides
     (styles/components/cards.scss shows it).
-  - The home page's peek: the card in the cut-off place, the fourth by order,
-    becomes a door to the Projects page, one link with one pill, its own
-    content hidden from screen readers (styles/pages/home-page.scss).
+  - The home page's fourth project, by order, in two forms, one shown per
+    tier (styles/pages/home-page.scss): an ordinary card (home-fourth-cell)
+    for the two-column tier, with a pill under the grid to the Projects page
+    (home-projects__more); and the peek for one column, the card in the
+    cut-off place made a door to the Projects page, one link with one pill,
+    its own content hidden from screen readers. The one not shown is
+    display: none, so no reader meets the fourth project, or a pill, twice.
   - The in-progress card: a project not written yet, from projects.qmd's
     `upcoming:` (its status, title, subtitle and placeholder cover), last on
     the Projects page and on no other listing. It has no page, so it is not a
@@ -167,7 +171,9 @@ PEEK_INDEX = "3"     # the fourth card by order (data-index counts from 0); inde
 
 
 def home_peek(text):
-    """The home listing's fourth card as the door to the Projects page."""
+    """The home listing's fourth project twice: as an ordinary card for two
+    columns, and as the peek, the door to the Projects page, for one; and the
+    pill under the grid that two columns use instead of the peek."""
     if PEEK_CLASS in text or 'class="home-projects"' not in text:
         return text
     m = next((m for m in ITEM.finditer(text) if m.group(2) == PEEK_INDEX), None)
@@ -176,16 +182,26 @@ def home_peek(text):
     start = m.start()
     a_open = text.index("<a ", m.start(3))
     a_end = text.index("</a>", a_open)
+    cell_end = text.index("</div>", a_end) + len("</div>")
     card_open = text.index(">", a_open) + 1
     inner = text[card_open:a_end]
     # The card is hidden from screen readers, and at its own height (not
     # Bootstrap's h-100, a 100% height with !important): the peek cuts it.
     inner = re.sub(r'<div class="quarto-grid-item([^"]*?) h-100', r'<div aria-hidden="true" class="quarto-grid-item\1', inner, count=1)
     prefix = m.group(4) or "./"
+    pill = 'View all projects<span aria-hidden="true"> →</span>'
     door = ('<a href="' + prefix + 'projects.html" class="' + PEEK_CLASS + '">' + inner +
-            '<span class="home-peek__pill">View all projects<span aria-hidden="true"> →</span></span></a>')
-    head = text[start:a_open].replace('<div class="g-col-1"', '<div class="g-col-1 home-peek-cell"', 1)
-    return text[:start] + head + door + text[a_end + len("</a>"):]
+            '<span class="home-peek__pill">' + pill + '</span></a>')
+    head = text[start:a_open]
+    card = head.replace('<div class="g-col-1"', '<div class="g-col-1 home-fourth-cell"', 1) + text[a_open:cell_end]
+    peek = head.replace('<div class="g-col-1"', '<div class="g-col-1 home-peek-cell"', 1) + door + text[a_end + len("</a>"):cell_end]
+    text = text[:start] + card + "\n" + peek + text[cell_end:]
+    end = text.find(GRID_END, start)
+    if end >= 0:
+        close = text.rfind("</div>", 0, end) + len("</div>")
+        more = ('\n<p class="home-projects__more"><a class="home-pill" href="' + prefix + 'projects.html">' + pill + '</a></p>')
+        text = text[:close] + more + text[close:]
+    return text
 
 
 def main():
