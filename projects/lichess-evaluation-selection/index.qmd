@@ -43,13 +43,13 @@ I was quite fond of those million games. They were free, readily available, and 
 
 There was one small detail I'd have preferred to overlook. I could see which games had evaluations, but I didn't know who'd asked for them or why.[^3]
 
-Still, a million games seemed like an awfully large sample. How much trouble could I possibly get into by restricting my research to those games?
+Still, a million games seemed like a large sample. How much trouble could I possibly get into by restricting my research to those games?
 
-Very little, apparently, if all I wanted to know was how often White won. According to my million games, White won 49.8% of the time. Across all 14.3 million games that November, the figure was 49.7%. I would have been perfectly happy with that estimate.
+Very little, apparently, if all I wanted to know was how often White won. According to my million games, White won 49.8% of the time. Across all 14.3 million games that November, the figure was 49.7%. I would have been happy with that estimate.
 
-I liked my sample a little less after I counted the draws. Only 2.53% of the evaluated games ended in a draw, compared with 3.78% across the full month. I'd have underestimated the draw rate by a third.
+I liked my sample a little less after I counted the draws. Only 2.53% of the evaluated games ended in a draw, compared with 3.78% across the full month, so I'd have underestimated the draw rate by a third.
 
-In retrospect, I was rather fortunate to have gotten the answer wrong on a question I could actually check. Lichess had kept the moves, ratings, time controls and results of the other thirteen million games, too.
+In retrospect, I was fortunate to have gotten the answer wrong on a question I could actually check. Lichess had kept the moves, ratings, time controls and results of the other thirteen million games, too.
 
 Suppose, instead, that I'd been interested in how many blunders people made in an average game of chess.
 
@@ -62,7 +62,7 @@ Before putting my laptop to work, I thought I'd take a closer look at how I ende
 
 Apparently not. For the blunder prediction component of their study, @mcilroyyoung2020 restricted their analysis to the roughly 10% of games in their dataset that already contained Stockfish evaluations. Others, including @cuvitoglu2026 and @elbert2026, selected their own games and ran a chess engine on each of them. This gave them considerably more control over which games received an evaluation.
 
-On my laptop, Stockfish 17 takes a few seconds to analyze a single game. Even at two seconds per game, working through all 14.3 million games one at a time would take about eleven months. I had other plans for my laptop.
+On my laptop, Stockfish 17 takes a few seconds to analyze a single game. Even at two seconds per game, working through all 14.3 million games one at a time would take about eleven months, and I had other plans for my laptop.
 :::
 
 ## 2. What's different about my million games?
