@@ -357,7 +357,7 @@ It occurred to me, though, that keeping a winner in your portfolio was a conside
 
 Take a stock that went on to finish second out of a hundred. Suppose the spreadsheet had ranked it 95th, down among the most volatile stocks, while our model had put it 45th. Had you asked me over lunch for my twenty best picks, I wouldn't have mentioned this company.
 
-But since you already owned all hundred stocks and had asked me which twenty to sell, the spreadsheet would've told you to sell it and I would've suggested keeping it. I could've gotten its ranking wrong by 43 places and you'd still have had exactly the same \$1.25 invested in it as if I'd ranked it second. This is somehow philosophical: we ended up keeping more winners precisely when we'd stopped trying to pick them.
+But since you already owned all hundred stocks and had asked me which twenty to sell, the spreadsheet would've told you to sell it and I would've suggested keeping it. I could've gotten its ranking wrong by 43 places and you'd still have had exactly the same \$1.25 invested in it as if I'd ranked it second. This is somehow philosophical: we ended up keeping more winners when we'd stopped trying to pick them.
 
 ::: {.callout-note collapse="true"}
 ## How much did each group contribute?

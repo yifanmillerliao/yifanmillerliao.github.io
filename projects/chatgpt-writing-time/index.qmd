@@ -436,7 +436,7 @@ Across all 19 specifications, all nine estimated effects on writing-time shares 
 
 The reduction in drafting share was particularly consistent. Evidence for an increase in editing share was somewhat more sensitive to our analytical choices under convex pay.
 
-One limitation of these checks is that all 19 specifications rely on the same self-reported measurements. Even if every specification produced identical estimates, we would still need to consider how participants interpreted the writing categories in the first place.
+One limitation of these checks is that all 19 specifications rely on the same self-reported measurements. If participants interpreted the writing categories differently from what we intended, all 19 would share that error.
 :::
 
 ## 7. Data, code and credits {#code}
