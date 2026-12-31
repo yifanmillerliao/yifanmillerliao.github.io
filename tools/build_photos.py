@@ -71,6 +71,15 @@ LENSES = {
 EXIF_FALLBACK = {
     "2024-06-10-01": {"model": "NIKON Z 7_2", "lens": "TAMRON 28-75mm F/2.8 Di III VXD G2 A063Z"},
 }
+# The viewfinder's colour for a photograph where Miller has chosen it over the
+# measured one (the rule below stays as it is for every other photograph).
+# 2024-12-29-01, the stone bridge: its bottom corners sit on the 0.18 line
+# (0.171 and 0.176), so it measures a tie and white at the 345px card; the
+# measured choice flips with card width (black at 236 and 532); and black reads
+# better on its sky corners (0.49 and 0.51).
+FINDER_CHOSEN = {
+    "2024-12-29-01": "black",
+}
 # The viewfinder's colour over each photograph (finder: white or black). Its
 # four corner patches are where the brackets sit on a card at the desktop
 # width, 345 CSS px: a square from 8 to 32px in from both edges, scaled to the
@@ -632,9 +641,10 @@ def main():
         print(f"  pins chosen for {len(fresh)} photograph(s): {', '.join(fresh)}")
     for it in items:
         if (GRID / f"{it['id']}.jpg").exists():
-            it["finder"] = finder_colour(GRID / f"{it['id']}.jpg")[0]
+            it["finder"] = FINDER_CHOSEN.get(it["id"]) or finder_colour(GRID / f"{it['id']}.jpg")[0]
     black = [it["id"] for it in items if it.get("finder") == "black"]
-    print(f"  viewfinder black on {len(black)}: {', '.join(black) or 'none'}")
+    print(f"  viewfinder black on {len(black)}: {', '.join(black) or 'none'}"
+          + (f" ({', '.join(FINDER_CHOSEN)} chosen, not measured)" if FINDER_CHOSEN else ""))
     write_yaml(items); write_partial(items); write_strip(items); write_row(items)
     print(f"  {len(items)} photographs · photos.yml, _photo-grid.qmd, _photo-strip.qmd and _photo-row.qmd rewritten")
 
