@@ -52,7 +52,7 @@ hero:
       guys go ahead! I’ll catch up!” Find out what I stopped for in the Photos
       tab.
     - >-
-      Make yourself at home!
+      Feel free to poke around!
   # Three doors, heavy to light; `short` is the label where they share a
   # narrow column.
   actions:
