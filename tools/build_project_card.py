@@ -1,24 +1,30 @@
 #!/usr/bin/env python3
 """
-Rebuild the chess project's cover image.
+Rebuild the chess project's cover image, without its emote bubbles.
 
-  python3 tools/build_project_card.py
+  python3 tools/build_project_card.py OUT
 
 A chessboard on the left dissolving into the game's evaluation curve on the
-right. Writes assets/img/project-card-chess@2x.png (the master) and the
-1200x910 copy the card actually uses.
+right. The cover belongs to the synced Chess article, so this writes the
+bubble-less base to OUT, the article source's
+cover/card_thumbnail_base.png (without OUT, to /tmp/_card_build); there
+cover/add_emote_bubbles.py adds the two bubbles and writes the article's
+images/card_thumbnail.png, and the sync script brings it here. Its words are
+in the site's own faces (assets/fonts/): the three labels in Spectral SC
+small capitals, the axis numbers in Source Serif 4.
 
 The canvas is authored at 1.32, the aspect of the card's image box, so the
 cover is not cropped at the sides there and the board can sit flush left.
 """
-import pathlib, subprocess, sys
+import pathlib, re, subprocess, sys
 
 ROOT  = pathlib.Path(__file__).resolve().parent.parent
 BOARD = ROOT / "assets/img/source/card_fig_1.png"
-OUT2X = ROOT / "assets/img/project-card-chess@2x.png"
-OUT1X = ROOT / "projects/lichess-evaluation-selection/images/card_thumbnail.png"
-OUTJPG= ROOT / "assets/img/project-card-chess.jpg"
 WORK  = pathlib.Path("/tmp/_card_build"); WORK.mkdir(exist_ok=True)
+OUT2X = WORK / "card@2x.png"
+OUT1X = pathlib.Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else WORK / "card_thumbnail_base.png"
+FONTS = ROOT / "assets/fonts"
+FACE_FILES = {"sc": "spectral-sc-latin.woff2", "serif": "source-serif-4-normal-latin.woff2"}
 
 W, H = 1200, 910
 MID, SCALE = 455.0, 100.0         # y of eval 0, and pixels per pawn. The scale
@@ -48,9 +54,10 @@ EVALS = [
 ]
 # Which dot carries a word. One of each kind: the colour only has to be taught
 # once, and six labels would crowd the picture.
-LABELLED = {8: ("mistake", "MISTAKE",  22,  -34, "start"),
-            14: ("blunder", "BLUNDER",  22,   46, "start"),
-            38: ("great",   "GREAT",   -20, -40, "middle")}
+LABELLED = {8: ("mistake", "mistake",  22,  -34, "start"),
+            14: ("blunder", "blunder",  22,   46, "start"),
+            38: ("great",   "great",   -20, -40, "middle")}
+# The words in lowercase: Spectral SC draws them as small capitals.
 # GREAT sits over its own dot, nudged into the gap between the red dot at ply
 # 32 and the axis gutter: spelled out in full and right-aligned it read as the
 # red dot's label, and dead-centred it ran into the "+4".
@@ -119,10 +126,9 @@ def svg():
 </svg>'''
 
 HTML = '''<!doctype html><meta charset=utf-8>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+  @font-face{{font-family:"Spectral SC";font-weight:400;font-display:block;src:url(sc.woff2) format("woff2")}}
+  @font-face{{font-family:"Source Serif 4";font-weight:200 900;font-display:block;src:url(serif.woff2) format("woff2")}}
   html,body{{margin:0;padding:0}}
   .card{{position:relative;width:{W}px;height:{H}px;background:#F5F2EC;overflow:hidden}}
   /* Board: flush left, filling top to bottom, scaled by height so the squares
@@ -138,26 +144,42 @@ HTML = '''<!doctype html><meta charset=utf-8>
             mask-image:linear-gradient(97deg,transparent 34%,rgba(0,0,0,.30) 42%,rgba(0,0,0,.80) 52%,#000 60%,#000 100%)}}
   .chart-svg{{display:block}}
   /* Inline, not an <img>, so the SVG can use the site's monospace. */
-  text.ax{{font-family:"IBM Plex Mono",monospace;font-size:25px;fill:{mut};letter-spacing:.04em}}
+  /* The axis numbers in the text face, lining figures, at their old size. */
+  text.ax{{font-family:"Source Serif 4",serif;font-weight:400;font-size:25px;fill:{mut};font-variant-numeric:lining-nums}}
   /* The words sit over the grid now, so they carry a knockout of the
      background rather than letting a hairline run through the letters. */
-  text.ev{{font-family:"IBM Plex Mono",monospace;font-size:25px;font-weight:500;letter-spacing:.12em;
+  /* The three labels in Spectral SC small capitals, one step up (25 to 28px,
+     Miller's choice), letter-spaced as the site's labels. */
+  text.ev{{font-family:"Spectral SC",serif;font-size:28px;font-weight:400;letter-spacing:.07em;
     paint-order:stroke;stroke:#F5F2EC;stroke-width:7px;stroke-linejoin:round}}
 </style>
 <div class="card"><div class="board"></div><div class="chart">{svg}</div></div>
+<script>
+  Promise.all([document.fonts.load('400 28px "Spectral SC"'), document.fonts.load('400 25px "Source Serif 4"')]).then(function () {{
+    document.body.setAttribute("data-faces", Array.from(document.fonts).filter(function (f) {{ return f.status === "loaded"; }})
+      .map(function (f) {{ return f.family.replace(/"/g, "").replace(/ /g, "_"); }}).join(" "));
+  }});
+</script>
 '''
 
 def main():
     if not BOARD.exists(): sys.exit(f"missing {BOARD}")
     page = WORK / "compose.html"
     (WORK / "board.png").write_bytes(BOARD.read_bytes())
+    for k, name in FACE_FILES.items():
+        (WORK / f"{k}.woff2").write_bytes((FONTS / name).read_bytes())
     page.write_text(HTML.format(W=W, H=H, board="board.png", mut=MUT, svg=svg()))
     chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-    subprocess.run([chrome, "--headless=new", "--disable-gpu", "--no-sandbox", "--hide-scrollbars",
-                    "--force-device-scale-factor=2", f"--window-size={W},{H}",
-                    "--virtual-time-budget=12000", f"--screenshot={OUT2X}",
-                    "file://" + str(page)], capture_output=True)
-    for out, size, q in ((OUT1X, W, None), (OUTJPG, 1600, 84)):
+    base = [chrome, "--headless=new", "--disable-gpu", "--no-sandbox", "--hide-scrollbars",
+            "--allow-file-access-from-files", f"--window-size={W},{H}", "--virtual-time-budget=12000"]
+    # The site's two faces must have loaded, or the words would fall back silently.
+    dom = subprocess.run(base + ["--dump-dom", "file://" + str(page)], capture_output=True, text=True).stdout
+    faces = set((re.search(r'data-faces="([^"]*)"', dom) or [None, ""])[1].split())
+    if not {"Spectral_SC", "Source_Serif_4"} <= faces:
+        sys.exit(f"build_project_card: the faces did not load ({sorted(faces) or 'none'}); nothing written")
+    subprocess.run(base + ["--force-device-scale-factor=2", f"--screenshot={OUT2X}", "file://" + str(page)],
+                   capture_output=True)
+    for out, size, q in ((OUT1X, W, None),):
         tmp = WORK / "tmp.png"
         subprocess.run(["sips", "-Z", str(size), "--out", str(tmp), str(OUT2X)], capture_output=True)
         if q:
@@ -165,7 +187,7 @@ def main():
                             "--out", str(out), str(tmp)], capture_output=True)
         else:
             out.write_bytes(tmp.read_bytes())
-    print(f"  wrote {OUT2X.name}, {OUT1X.name}, {OUTJPG.name}")
+    print(f"  wrote {OUT1X}")
 
 if __name__ == "__main__":
     main()

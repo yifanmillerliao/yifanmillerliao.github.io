@@ -11,9 +11,9 @@ aggregate results): the model's in terracotta, the spreadsheet's in forest,
 holding everything in warm grey, the model's lead over the spreadsheet in
 peach. Writes projects/ml-stock-selection/images/thumbnail.png, 1200x910,
 drawn in headless Chrome at 2x and brought down to size here, with no
-metadata. Needs Pillow and numpy (Anaconda's Python), Chrome, and IBM Plex
-Mono, the covers' monospace, in tools/local/fonts/ (IBMPlexMono-400-latin.woff2
-and -600-, Google Fonts' files); it stops if the face did not load.
+metadata. Needs Pillow and numpy (Anaconda's Python) and Chrome. Its words
+are in the site's own faces from assets/fonts/ (Spectral SC for words in
+capitals, Source Serif 4 for numbers); it stops if they did not load.
 
 The cover is cut four ways on the site, so everything that matters keeps to
 the part all four show:
@@ -39,9 +39,12 @@ PICTURE = ROOT / "tools/local/cover-sources/ml-ketchup.svg"
 DATA = ROOT / "tools/local/cover-sources/ml-cover-growth.csv"
 OUT = ROOT / "projects/ml-stock-selection/images/thumbnail.png"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-# IBM Plex Mono 400 and 600, Google Fonts' latin files (version 2.3, OFL),
-# kept local-only beside the other faces' sources.
-FONTS = ROOT / "tools/local/fonts"
+# The site's own faces, from assets/fonts/, so the cover's words match the
+# page: Spectral SC 400 (the labels' face) for words in capitals, set in
+# lowercase so they come out as even small capitals, and Source Serif 4 (the
+# text face, variable) for numbers, with lining figures.
+FONTS = ROOT / "assets/fonts"
+FACE_FILES = {"sc": "spectral-sc-latin.woff2", "serif": "source-serif-4-normal-latin.woff2"}
 
 W, H = 1200, 910
 PAPER, INK, LINE, MUT = "#F5F2EC", "#2B2723", "#E5DFD5", "#8C837A"
@@ -69,6 +72,11 @@ PLOT_TOP, PLOT_BOTTOM = 392, 700 # $YMAX and $0
 YMAX = 5.4
 YEAR_Y = 745                     # 2006 and 2025, their baseline
 HEAD_SIZE, TEXT_SIZE = 46, 41
+# The legend's names one step up: in small capitals at 41px the pale HOLD ALL
+# stood 4.2px tall on the narrowest card (0.22 of the cover); the three names
+# go up together so the rows stay even.
+KEY_SIZE = 46
+TRACK = ".07em"                 # the small capitals' letter-spacing, as the site's labels
 WIDTHS = {"ml": 6.0, "spreadsheet": 4.6, "hold_all": 3.8}
 # The lead-in: a stroke of the model's line that grows out of the candlestick
 # board, over the picture's fade, and runs into the chart's first point ($1
@@ -118,8 +126,8 @@ def chart():
                    for v in range(1, int(YMAX) + 1))
     end = {k: f"${data[k][-1]:.2f}" for k in data}
     key = "".join(
-        f'<text x="{LEFT}" y="{KEY_Y + j * KEY_STEP}" class="t" fill="{colour}">'
-        f'<tspan class="b">{name}</tspan> {end[k]}</text>'
+        f'<text x="{LEFT}" y="{KEY_Y + j * KEY_STEP}" fill="{colour}">'
+        f'<tspan class="sc k">{name.lower()}</tspan><tspan class="n"> {end[k]}</tspan></text>'
         for j, (k, name, colour) in enumerate((("ml", "ML", TERRA_T), ("spreadsheet", "SPREADSHEET", FOREST),
                                                ("hold_all", "HOLD ALL", MUT))))
     (sx, sy), (c1x, c1y), (c2x, c2y) = LEAD_START, LEAD_C1, LEAD_C2
@@ -137,11 +145,11 @@ def chart():
   {"".join(fills)}
   {lead}
   {lines}
-  <text x="{LEFT}" y="{HEAD_Y}" class="h" fill="{FOREST}">PER $1 INVESTED</text>
+  <text x="{LEFT}" y="{HEAD_Y}" class="sc h" fill="{FOREST}">per $1 invested</text>
   {key}
-  <text x="{LEFT + 4}" y="{py(1) - 14:.1f}" class="t" fill="{MUT}">$1</text>
-  <text x="{LEFT}" y="{YEAR_Y}" class="t" fill="{MUT}">{first}</text>
-  <text x="{RIGHT}" y="{YEAR_Y}" class="t" fill="{MUT}" text-anchor="end">{last}</text>
+  <text x="{LEFT + 4}" y="{py(1) - 14:.1f}" class="n" fill="{MUT}">$1</text>
+  <text x="{LEFT}" y="{YEAR_Y}" class="n" fill="{MUT}">{first}</text>
+  <text x="{RIGHT}" y="{YEAR_Y}" class="n" fill="{MUT}" text-anchor="end">{last}</text>
 </svg>''', end
 
 
@@ -157,24 +165,24 @@ def fade():
 
 PAGE = '''<!doctype html><meta charset=utf-8>
 <style>
-  @font-face {{ font-family: "IBM Plex Mono"; font-weight: 400; font-display: block; src: url(plex-400.woff2) format("woff2"); }}
-  @font-face {{ font-family: "IBM Plex Mono"; font-weight: 600; font-display: block; src: url(plex-600.woff2) format("woff2"); }}
+  @font-face {{ font-family: "Spectral SC"; font-weight: 400; font-display: block; src: url(sc.woff2) format("woff2"); }}
+  @font-face {{ font-family: "Source Serif 4"; font-weight: 200 900; font-display: block; src: url(serif.woff2) format("woff2"); }}
   html, body {{ margin: 0; padding: 0; }}
   .card {{ position: relative; width: {W}px; height: {H}px; background: {paper}; overflow: hidden; }}
   .picture {{ position: absolute; inset: 0; -webkit-mask-image: {mask}; mask-image: {mask}; }}
   .picture img {{ position: absolute; left: {shift}px; top: -{lift:.2f}px; width: {pw:.2f}px; height: {ph:.2f}px; }}
   .chart {{ position: absolute; inset: 0; display: block; }}
-  text {{ font-family: "IBM Plex Mono"; font-weight: 400; }}
-  text.h {{ font-size: {head}px; font-weight: 600; }}
-  text.t {{ font-size: {text}px; }}
-  tspan.b {{ font-weight: 600; }}
+  text, tspan {{ font-variant-numeric: lining-nums; }}
+  .sc {{ font-family: "Spectral SC"; font-weight: 400; letter-spacing: {track}; }}
+  .n {{ font-family: "Source Serif 4"; font-weight: 400; letter-spacing: 0; font-size: {text}px; }}
+  text.h {{ font-size: {head}px; }}
+  tspan.k {{ font-size: {key}px; }}
 </style>
 <div class="card"><div class="picture"><img src="picture.svg" alt=""></div>{chart}</div>
 <script>
-  Promise.all([document.fonts.load('400 41px "IBM Plex Mono"'), document.fonts.load('600 41px "IBM Plex Mono"')]).then(function () {{
-    var faces = Array.from(document.fonts).filter(function (f) {{
-      return f.family.replace(/"/g, "") === "IBM Plex Mono" && f.status === "loaded";
-    }}).map(function (f) {{ return f.weight; }});
+  Promise.all([document.fonts.load('400 41px "Spectral SC"'), document.fonts.load('400 41px "Source Serif 4"')]).then(function () {{
+    var faces = Array.from(document.fonts).filter(function (f) {{ return f.status === "loaded"; }})
+      .map(function (f) {{ return f.family.replace(/"/g, "").replace(/ /g, "_"); }});
     document.body.setAttribute("data-faces", faces.join(" "));
   }});
 </script>
@@ -194,22 +202,22 @@ def main():
         from PIL import Image
     except ImportError:
         sys.exit("build_stock_card: needs Pillow and numpy (Anaconda's Python)")
-    for p in (PICTURE, DATA, *(FONTS / f"IBMPlexMono-{w}-latin.woff2" for w in ("400", "600"))):
+    for p in (PICTURE, DATA, *(FONTS / n for n in FACE_FILES.values())):
         if not p.exists():
             sys.exit(f"build_stock_card: missing {p.relative_to(ROOT)}")
     svg, end = chart()
     with tempfile.TemporaryDirectory() as tmp:
         tmp = pathlib.Path(tmp)
         shutil.copy(PICTURE, tmp / "picture.svg")
-        for w in ("400", "600"):
-            shutil.copy(FONTS / f"IBMPlexMono-{w}-latin.woff2", tmp / f"plex-{w}.woff2")
+        for k, name in FACE_FILES.items():
+            shutil.copy(FONTS / name, tmp / f"{k}.woff2")
         page = tmp / "cover.html"
         page.write_text(PAGE.format(W=W, H=H, paper=PAPER, mask=fade(), shift=SHIFT, lift=LIFT, pw=760 * SCALE,
-                                    ph=764 * SCALE, head=HEAD_SIZE, text=TEXT_SIZE, chart=svg), encoding="utf-8")
+                                    ph=764 * SCALE, head=HEAD_SIZE, text=TEXT_SIZE, key=KEY_SIZE, track=TRACK, chart=svg), encoding="utf-8")
         dom = chrome("--dump-dom", page.as_uri()).stdout
         faces = (re.search(r'data-faces="([^"]*)"', dom) or [None, ""])[1].split()
-        if not {"400", "600"} <= set(faces):
-            sys.exit(f"build_stock_card: IBM Plex Mono did not load (loaded: {faces or 'none'}); nothing written")
+        if not {"Spectral_SC", "Source_Serif_4"} <= set(faces):
+            sys.exit(f"build_stock_card: the faces did not load (loaded: {faces or 'none'}); nothing written")
         shot = tmp / "cover@2x.png"
         chrome("--force-device-scale-factor=2", f"--screenshot={shot}", page.as_uri())
         big = Image.open(shot).convert("RGB")
