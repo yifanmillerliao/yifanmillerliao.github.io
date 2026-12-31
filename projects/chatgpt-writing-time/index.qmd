@@ -5,7 +5,7 @@ author: "Miller Liao"
 date: 2026-12-19
 description: "Spending a larger share of your time editing doesn't necessarily mean spending more time editing. I use survey responses and writing logs to explore how ChatGPT changes the way people write."
 image: images/thumbnail.png
-image-alt: "The left half of a pixel-art computer with a draft on its screen, fading into a flow chart of reported writing time in the 15-minute condition: with ChatGPT, drafting falls from 59% to 34% and editing rises from 15% to 42%."
+image-alt: "A grinning, long-nosed writer at a desk by an oil lamp, quill in hand, thinking “ChatGPT, write my essay. 12 pages. No em dashes.”, fading into a flow chart of reported writing time in the 15-minute condition: with ChatGPT, drafting falls from 59% to 34% and editing rises from 15% to 42%."
 categories:
   - ChatGPT
   - Causal Inference
