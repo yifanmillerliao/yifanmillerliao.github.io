@@ -16,6 +16,8 @@ Reads the originals in photos-source/, and for each one:
   - reads six exposure fields from its EXIF (aperture, shutter, ISO, focal
     length, camera body and lens; never the GPS block) and gives it a pin
     colour for its card,
+  - reads its grid copy's four corners, under the viewfinder's brackets, and
+    chooses the brackets' colour: black where the corners are light,
   - adds an entry to photos.yml if the photo is new, keeping any words that
     are already there. Nothing written by hand is ever overwritten. An entry
     whose original is missing is listed and left as it is.
@@ -60,6 +62,25 @@ LENSES = {
     "TAMRON 28-75mm F/2.8 Di III VXD G2 A063Z":   "Tamron 28-75mm F/2.8 Di III VXD G2",
     "TAMRON 70-300mm F/4.5-6.3 Di III RXD A047Z": "Tamron 70-300mm F/4.5-6.3 Di III RXD",
 }
+# Raw EXIF values for a photograph whose original lost them, used only where
+# its EXIF lacks the field (never over a value that is there), and then named
+# through BODIES and LENSES like any other. 2024-06-10-01 was re-saved through
+# Apple's image framework at some point (its XMP is "XMP Core 6.0.0"), which
+# dropped Make, Model and LensModel; its exposure is intact. Miller: Nikon Z 7II
+# with the Tamron 28-75mm G2, the lens of the other two Tamron 28-75 cards.
+EXIF_FALLBACK = {
+    "2024-06-10-01": {"model": "NIKON Z 7_2", "lens": "TAMRON 28-75mm F/2.8 Di III VXD G2 A063Z"},
+}
+# The viewfinder's colour over each photograph (finder: white or black). Its
+# four corner patches are where the brackets sit on a card at the desktop
+# width, 345 CSS px: a square from 8 to 32px in from both edges, scaled to the
+# grid copy's own pixels (2.3-9.3% of its width, the same pixels vertically).
+# Black when at least three patches' mean relative luminance (linear sRGB,
+# Rec. 709 weights) is above 0.18, mid grey, where a white and a black line
+# contrast equally; otherwise white. A tie stays white: the white bracket's dark
+# halo holds it on a light corner.
+FINDER_CARD, FINDER_FROM, FINDER_TO = 345, 8, 32
+FINDER_GREY, FINDER_CORNERS = 0.18, 3
 # A shutter speed under a second is shown as the nearest of these 1/N, in
 # stops (they are a scale of thirds of a stop).
 SHUTTER_N = [8000, 6400, 5000, 4000, 3200, 2500, 2000, 1600, 1250, 1000, 800, 640, 500,
@@ -242,6 +263,41 @@ def web_copy(src, dst, long_edge=None, width=None):
     strip_metadata(tmp, dst)
     os.remove(tmp)
 
+def rgb_rows(path):
+    """A JPEG's pixels as (width, height, row(y) -> bytes of B,G,R triples):
+    sips decodes it into an uncompressed BMP, read here without a dependency."""
+    tmp = f"/tmp/_pf_{os.getpid()}.bmp"
+    subprocess.run(["sips", "-s", "format", "bmp", str(path), "--out", tmp], capture_output=True, check=True)
+    d = pathlib.Path(tmp).read_bytes(); os.remove(tmp)
+    off, = struct.unpack_from("<I", d, 10)
+    w, h, _, bpp = struct.unpack_from("<iiHH", d, 18)
+    assert bpp == 24, f"{path}: sips wrote a {bpp}-bit BMP"
+    stride, H = (w * 3 + 3) // 4 * 4, abs(h)
+    def row(y):
+        y = y if h < 0 else H - 1 - y          # a negative height: top row first
+        return d[off + y * stride: off + y * stride + w * 3]
+    return w, H, row
+
+def _lin(c):
+    c /= 255
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+LUM = [(0.0722 * _lin(i), 0.7152 * _lin(i), 0.2126 * _lin(i)) for i in range(256)]   # B, G, R
+
+def finder_colour(path):
+    """white or black, and the four corners' mean luminance (TL, TR, BL, BR)."""
+    w, h, row = rgb_rows(path)
+    a, z = round(FINDER_FROM * w / FINDER_CARD), round(FINDER_TO * w / FINDER_CARD)
+    def patch(x0, y0):
+        tot = 0.0
+        for y in range(y0, y0 + z - a):
+            r = row(y)
+            for x in range(x0, x0 + z - a):
+                b, g, rr = r[3 * x], r[3 * x + 1], r[3 * x + 2]
+                tot += LUM[b][0] + LUM[g][1] + LUM[rr][2]
+        return tot / (z - a) ** 2
+    lums = [patch(a, a), patch(w - z, a), patch(a, h - z), patch(w - z, h - z)]
+    return ("black" if sum(v > FINDER_GREY for v in lums) >= FINDER_CORNERS else "white"), lums
+
 # ---------- photos.yml -----------------------------------------------------
 def read_yaml(path):
     """Small reader for the flat list this file holds. No dependency needed."""
@@ -262,17 +318,18 @@ def q(s):  # always quote, so an apostrophe or colon in a caption is safe
     return '"' + str(s).replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 FIELDS = ["id", "image", "mid", "full", "width", "height", "pin",
-          "aperture", "shutter", "iso", "focal", "body", "lens",
+          "aperture", "shutter", "iso", "focal", "body", "lens", "finder",
           "title", "description", "place", "date", "alt", "camera"]
 
 def write_yaml(items):
     out = ["# One entry per photograph. File order is display order — reorder freely.",
            "#",
            "# Generated fields, everything before title (id, image, mid, full, width,",
-           "# height, pin, and aperture, shutter, iso, focal, body, lens from the",
-           "# original's EXIF), are rewritten by tools/build_photos.py. The words are",
-           "# yours: title, description, place, date, alt, camera. Leave a field empty",
-           "# and the page omits it; camera, filled, replaces the card's body and lens.",
+           "# height, pin; aperture, shutter, iso, focal, body, lens from the original's",
+           "# EXIF; finder, the viewfinder's colour, white or black, from the grid copy's",
+           "# corners), are rewritten by tools/build_photos.py. The words are yours:",
+           "# title, description, place, date, alt, camera. Leave a field empty and the",
+           "# page omits it; camera, filled, replaces the card's body and lens.",
            "#",
            "# date is prefilled from EXIF. The camera clock stays on Beijing time",
            "# abroad, so a photo taken late in the day overseas can be dated a day",
@@ -405,7 +462,7 @@ def write_partial(items):
         alt = str(it.get("alt") or "").strip()
         name = "" if alt else f' aria-label="{esc(link_label(it))}"'
         rows.append(
-f'''<figure class="photo-item" id="{esc(it["id"])}">
+f'''<figure class="photo-item{" photo-item--finder-black" if it.get("finder") == "black" else ""}" id="{esc(it["id"])}">
   {pin(it["pin"])}
   <a class="lightbox photo-item__link" href="{esc(it["full"])}" data-gallery="photos" data-glightbox="description: .photo-lb-{esc(it["id"])}"{name}>
     <span class="photo-frame"><span class="photo-bevel"><span class="photo-shot">
@@ -554,7 +611,10 @@ def main():
         it.update({"id": pid, "image": f"assets/photos/grid/{pid}.jpg",
                    "mid": f"assets/photos/mid/{pid}.jpg",
                    "full": f"assets/photos/full/{pid}.jpg", "width": w, "height": h})
-        it.update(exposure_fields(exif_fields(p), pid))
+        raw = exif_fields(p)
+        for k, v in EXIF_FALLBACK.get(pid, {}).items():
+            if not raw.get(k): raw[k] = v          # only where the original lacks it
+        it.update(exposure_fields(raw, pid))
         it.setdefault("date", date)
         for k in ("title", "description", "place", "alt", "camera"): it.setdefault(k, "")
         existing[pid] = it
@@ -570,6 +630,11 @@ def main():
     fresh = assign_pins(items)
     if fresh:
         print(f"  pins chosen for {len(fresh)} photograph(s): {', '.join(fresh)}")
+    for it in items:
+        if (GRID / f"{it['id']}.jpg").exists():
+            it["finder"] = finder_colour(GRID / f"{it['id']}.jpg")[0]
+    black = [it["id"] for it in items if it.get("finder") == "black"]
+    print(f"  viewfinder black on {len(black)}: {', '.join(black) or 'none'}")
     write_yaml(items); write_partial(items); write_strip(items); write_row(items)
     print(f"  {len(items)} photographs · photos.yml, _photo-grid.qmd, _photo-strip.qmd and _photo-row.qmd rewritten")
 

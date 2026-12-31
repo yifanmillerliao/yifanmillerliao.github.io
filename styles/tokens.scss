@@ -396,6 +396,13 @@ $finder-line:   rgba(255, 255, 255, .95);
 $finder-glow:   drop-shadow(0 0 1.2px rgba(0, 0, 0, .6));
 $finder-arm:    16px;
 $finder-weight: 1.6px;
+// The same corners in espresso, with a light halo mirroring the white one's,
+// on a photograph whose corners are light: tools/build_photos.py chooses it
+// (photos.yml finder: black, the card's photo-item--finder-black) where at
+// least three of the four patches under the brackets are above 0.18 relative
+// luminance. Over those, 3.4:1 to 9.2:1 on today's two (graphics).
+$finder-line-black: rgba(43, 39, 35, .9);
+$finder-glow-black: drop-shadow(0 0 1.2px rgba(255, 255, 255, .6));
 // The thumbtack: an SVG drawn 24 units wide, at 24.8px; its centre 8px under
 // the card's top edge (7px below 600), counted from the outside of the card's
 // 1px frame, as the eye counts it. A top is measured inside the frame, so it

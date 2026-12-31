@@ -253,6 +253,13 @@ body.page-photos #title-block-header .quarto-title-meta { padding-top: 0; }
   i:nth-child(3) { bottom: 0; left: 0; border-bottom-width: $finder-weight; border-left-width: $finder-weight; }
   i:nth-child(4) { bottom: 0; right: 0; border-bottom-width: $finder-weight; border-right-width: $finder-weight; }
 }
+// On a photograph with light corners (chosen by tools/build_photos.py): the
+// same brackets in espresso, with a light halo. Arm, weight, inset and motion
+// are the white one's.
+.photo-item--finder-black .photo-finder {
+  filter: $finder-glow-black;
+  i { border-color: $finder-line-black; }
+}
 @mixin photo-cue {
   .photo-finder { opacity: 1; transform: none; }
   .photo-shot img { filter: brightness(1.03); }
