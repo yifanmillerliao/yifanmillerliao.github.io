@@ -47,14 +47,16 @@
   color: $sage-text;
   margin: $space-12 0 0;
 }
-// The opening line. A plain paragraph in the text's own face, one step up and
-// in the deep terracotta: not a heading, not a link, so it has no hover.
+// The opening line. A plain paragraph in the headings' face, Spectral, in
+// its 600 italic (Miller's choice; assets/fonts/fonts.css serves the italic
+// for this line alone), one step up and in the deep terracotta: not a
+// heading, not a link, so it has no hover.
 .home-hero__greeting {
   order: 3;
   margin: $space-16 0 0;
-  font-family: $font-family-body;
+  font-family: $headings-font-family;
   font-weight: 600;
-  font-style: normal;
+  font-style: italic;
   font-size: $text-greeting;
   line-height: 1.28;
   color: var(--terra-text);

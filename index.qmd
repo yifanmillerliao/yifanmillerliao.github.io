@@ -35,20 +35,24 @@ hero:
     - "Statistics & Physics"
     - "University of Chicago"
   name: "Miller Liao"
-  greeting: "Hi there, glad you’re here!"
+  greeting: "Oh, hey! Come on in!"
   paragraphs:
     - >-
-      If you have a few minutes to poke around, you might find something
-      interesting. I’m Miller, a statistics & physics student at the
-      University of Chicago. I also like poking around and finding
-      explanations. My favorite project so far is about online chess: which
-      games do players choose to analyze with a computer? Long ones? Intense
-      ones? And can we use the analyzed games to learn about the ones that
-      weren’t?
+      I’m Miller, a statistics and physics student at the University of
+      Chicago. I started this site with a few class projects. Then I got a bit
+      carried away.
     - >-
-      Outside of statistics, you’ll often find me playing chess (surprise), at
-      the piano, or wandering around with my camera. This site collects things
-      I’ve worked on, places I’ve been, and whatever else I find worth sharing.
+      What do writers do with the time ChatGPT saves them? Can the million
+      chess games players chose to review represent all 14 million? And could
+      a single column in Excel have picked stocks as well as an advanced
+      machine learning model?
+    - >-
+      I also play chess and piano. If we ever go hiking together, you’ll find
+      me crouched at some ridiculous angle, camera in hand, calling out, “You
+      guys go ahead! I’ll catch up!” Find out what I stopped for in the Photos
+      tab.
+    - >-
+      Make yourself at home!
   # Three doors, heavy to light; `short` is the label where they share a
   # narrow column.
   actions:
