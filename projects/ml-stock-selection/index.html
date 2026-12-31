@@ -1,0 +1,2365 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Miller Liao">
+<meta name="dcterms.date" content="2026-12-31">
+<meta name="description" content="I compared a machine learning model with a simple volatility filter over 78 quarters of stock returns. Both were about equally good at identifying losers. So, why did following the model leave me with more money after trading costs?">
+
+<title>Would You Like Machine Learning with That? · Miller Liao</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-7dc211f2be606d896bd4599afe09d78f.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-c8af445867406a9be745a4b5272ae24a.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-7dc211f2be606d896bd4599afe09d78f.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3de16cc2f2f89aca9a2290fdbb09a70d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-5937df2bea2171b99d99fc0de257dfd4.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-3de16cc2f2f89aca9a2290fdbb09a70d.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<!-- The faces, from the site itself (assets/fonts/: Google Fonts' files and stylesheet, addresses made local, and the Chinese face's subset). Each loads as a page needs it. -->
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<script>
+/*
+ * The eggs found so far: their ids, a JSON list in localStorage ("eggs-found").
+ * An egg records its own id when it is found, eggs.found("id"), and calls
+ * eggs.apply() when it is done showing itself (the four marks' egg: on opening,
+ * and when its dialog closes). With at least one id the page is marked
+ * .secret-unlocked, here, before it is drawn, so the About page's secret
+ * section and its band show without a flash; .secret-unseen as well, for the
+ * navbar's dot, until that section has been seen ("secret-seen"). Storage
+ * that is blocked records nothing and unlocks nothing. eggs.has("id") says
+ * whether one has been found (the home page's crane lights its lamp).
+ */
+(function () {
+  var KEY = "eggs-found", SEEN = "secret-seen", root = document.documentElement;
+  function list() {
+    try { var v = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+  function seen() {
+    try { return localStorage.getItem(SEEN) === "1"; } catch (e) { return true; }
+  }
+  function mark() {
+    var on = list().length > 0;
+    root.classList.toggle("secret-unlocked", on);
+    root.classList.toggle("secret-unseen", on && !seen());
+    return on;
+  }
+  window.eggs = {
+    has: function (id) { return list().indexOf(id) >= 0; },
+    found: function (id) {
+      try {
+        var l = list();
+        if (l.indexOf(id) < 0) { l.push(id); localStorage.setItem(KEY, JSON.stringify(l)); }
+      } catch (e) {}
+    },
+    apply: function () {
+      var on = mark();
+      document.dispatchEvent(new CustomEvent("eggs-change"));
+      return on;
+    },
+    seen: function () {
+      try { localStorage.setItem(SEEN, "1"); } catch (e) {}
+      root.classList.remove("secret-unseen");
+    }
+  };
+  mark();
+})();
+</script>
+<!-- The colour scheme the page shows, declared to the browser before the page
+     is drawn: "only light" while light shows, so a browser that darkens pages
+     itself leaves it alone; "only dark" while dark shows. It follows the visitor's
+     saved choice, else the device, as Quarto's switch does, and the
+     stylesheet's :root says the same (tokens.scss, $color-scheme). Printing
+     always takes the light stylesheet.
+     assets/html/scheme-toggle.html keeps it in step afterwards. -->
+<meta name="color-scheme" content="only light">
+<script>
+(function () {
+  var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  try {
+    var saved = window.localStorage.getItem("quarto-color-scheme");
+    if (saved) dark = saved === "alternate";
+  } catch (e) {}
+  document.querySelector('meta[name="color-scheme"]').content = dark ? "only dark" : "only light";
+  // Printing takes the light stylesheet, whatever shows on screen: the dark
+  // one (and Quarto's dark code colours) apply to the screen only, so a page
+  // printed while dark is not cream text on white paper.
+  var links = document.querySelectorAll("link.quarto-color-alternate");
+  for (var i = 0; i < links.length; i++) links[i].media = "screen";
+})();
+</script>
+<!-- The tab icon: favicon.svg, with favicon.ico (16 and 32) where SVG icons are not read, and apple-touch-icon.png for a phone's home screen; all three at the site root. -->
+<link rel="icon" href="../../favicon.ico" sizes="32x32">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<meta property="og:title" content="Would You Like Machine Learning with That? – Miller Liao">
+<meta property="og:description" content="I compared a machine learning model with a simple volatility filter over 78 quarters of stock returns. Both were about equally good at identifying losers. So, why did following the model leave me with more money after trading costs?">
+<meta property="og:image" content="https://yifanmillerliao.github.io/projects/ml-stock-selection/images/thumbnail.png">
+<meta property="og:site_name" content="Miller Liao">
+<meta property="og:image:height" content="910">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:alt" content="SpongeBob squeezes a ketchup bottle covered in ML labels over a bowl marked with stock candlesticks, fading into a chart of $1 invested from 2006 to 2025: $5.20 with the model, $4.22 with the spreadsheet and $3.77 holding everything.">
+<meta name="twitter:title" content="Would You Like Machine Learning with That? – Miller Liao">
+<meta name="twitter:description" content="I compared a machine learning model with a simple volatility filter over 78 quarters of stock returns. Both were about equally good at identifying losers. So, why did following the model leave me with more money after trading costs?">
+<meta name="twitter:image" content="https://yifanmillerliao.github.io/projects/ml-stock-selection/images/thumbnail.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image-height" content="910">
+<meta name="twitter:image-width" content="1200">
+<meta name="twitter:image:alt" content="SpongeBob squeezes a ketchup bottle covered in ML labels over a bowl marked with stock candlesticks, fading into a chart of $1 invested from 2006 to 2025: $5.20 with the model, $4.22 with the spreadsheet and $3.77 holding everything.">
+</head>
+
+<body class="nav-fixed figures-on-white quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Miller Liao</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../photography.html"> 
+<span class="menu-text">Photography</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About Me</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Contents</h2>
+   
+  <ul class="collapse">
+  <li><a href="#why-we-stopped-picking-winners-and-instead-picked-losers" id="toc-why-we-stopped-picking-winners-and-instead-picked-losers" class="nav-link active" data-scroll-target="#why-we-stopped-picking-winners-and-instead-picked-losers">1. Why we stopped picking winners and instead picked losers</a></li>
+  <li><a href="#what-if-i-just-used-one-column-in-the-spreadsheet" id="toc-what-if-i-just-used-one-column-in-the-spreadsheet" class="nav-link" data-scroll-target="#what-if-i-just-used-one-column-in-the-spreadsheet">2. What if I just used one column in the spreadsheet</a></li>
+  <li><a href="#what-else-did-we-sell-along-with-the-6-losers-anything-good-in-there" id="toc-what-else-did-we-sell-along-with-the-6-losers-anything-good-in-there" class="nav-link" data-scroll-target="#what-else-did-we-sell-along-with-the-6-losers-anything-good-in-there">3. What else did we sell along with the 6 losers? Anything good in there?</a></li>
+  <li><a href="#was-it-worth-adding-the-machine-learning" id="toc-was-it-worth-adding-the-machine-learning" class="nav-link" data-scroll-target="#was-it-worth-adding-the-machine-learning">4. Was it worth adding the machine learning?</a></li>
+  <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">5. Limitations</a></li>
+  <li><a href="#credits" id="toc-credits" class="nav-link" data-scroll-target="#credits">6. Data, code and credits</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<!-- The four marks for what the site collects: statistics, photography, chess,
+     piano. One copy, used through <use href="#mark-…"> by the navbar
+     (assets/html/marks-egg.html) and by the About page. Same stroke
+     weight, same size, drawn in currentColor. Hidden with zero size rather
+     than display: none, which would stop <use> from drawing them. -->
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="mark-stats" viewbox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3.8 4v16h16.4"></path><path d="M6.4 16.9 19.6 7.4"></path>
+      <circle cx="7.9" cy="14.3" r="1.15"></circle><circle cx="11.3" cy="14.9" r="1.15"></circle>
+      <circle cx="13.9" cy="10.3" r="1.15"></circle><circle cx="18.2" cy="9.9" r="1.15"></circle>
+    </g>
+  </symbol>
+  <symbol id="mark-camera" viewbox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 8.6h2.9l1.5-2.2h7.2l1.5 2.2H20a1.6 1.6 0 0 1 1.6 1.6v6.6A1.6 1.6 0 0 1 20 18.6H4a1.6 1.6 0 0 1-1.6-1.6v-6.6A1.6 1.6 0 0 1 4 8.6Z"></path>
+      <circle cx="12" cy="13.4" r="3.1"></circle>
+    </g>
+  </symbol>
+  <symbol id="mark-king" viewbox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2.6v4M10 4.3h4"></path>
+      <path d="M12 6.6c-2.9 1.5-4.4 3.4-4.4 5.6 0 2.2 1.5 4 4.4 5.6 2.9-1.6 4.4-3.4 4.4-5.6 0-2.2-1.5-4.1-4.4-5.6Z"></path>
+      <path d="M8.4 17.8h7.2l1.1 2.6H7.3Z"></path>
+    </g>
+  </symbol>
+  <symbol id="mark-piano" viewbox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2.8" y="6.4" width="18.4" height="11.2" rx="1.4"></rect>
+      <path d="M8.9 12.6v5"></path><path d="M15.1 12.6v5"></path>
+      <path d="M7.7 6.4h2.4v6h-2.4zM13.9 6.4h2.4v6h-2.4z" fill="currentColor" stroke="none"></path>
+    </g>
+  </symbol>
+</svg>
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Would You Like <span class="title-strike" aria-hidden="true">Ketchup</span> <span class="title-scrawl">Machine Learning</span> with That?</h1>
+<p class="subtitle lead">Could I have just used Excel to pick stocks? A slightly uncomfortable question to ask after finishing a machine learning project.</p>
+  <div class="quarto-categories">
+    <div class="quarto-category">Stock Selection</div>
+    <div class="quarto-category">Gradient Boosting</div>
+    <div class="quarto-category">Walk-Forward Validation</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    I compared a machine learning model with a simple volatility filter over 78 quarters of stock returns. Both were about equally good at identifying losers. So, why did following the model leave me with more money after trading costs?
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Miller Liao </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 31, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout-legend" role="note"><span class="callout-legend__mark" role="img" aria-label="x-bar symbol"></span><p class="callout-legend__text">Boxes marked with this <span class="callout-legend__symbol">x̄</span> symbol go into technical detail for readers with a quantitative background. You can skip them; the article reads fine without them.</p></div>
+<p><strong>In the full backtest, our model and a spreadsheet caught about the same number of losers, but the stocks I kept earned more on average when I followed the model (much less so excluding microcaps).</strong></p>
+<p><em>Based on a <a href="#credits">course project with Brian Lee</a> at the University of Chicago.</em></p>
+<p>Suppose you own a dollar’s worth of stock in each of a hundred companies. They’re all in the same industry and roughly the same size. You’d like to keep eighty of them for the next three months, with $1.25 in each before trading costs. Which twenty would you give up?</p>
+<p>I can offer you two lists of stocks to cross off. One comes from a “Gradient Boosting” machine learning model that takes 38 inputs, ranging from how profitable a company is to how its stock has performed lately. For the other, all you need is a year’s worth of monthly returns and a single column in Excel.</p>
+<p>Three months later, we can see which eighty left you with more money after paying for the trades. I repeated that comparison over 78 quarters to see which list did better on average. In case you have misgivings about taking stock tips from a random college student, I also checked how you’d do if you kept all 100.</p>
+<section id="why-we-stopped-picking-winners-and-instead-picked-losers" class="level2">
+<h2 class="anchored" data-anchor-id="why-we-stopped-picking-winners-and-instead-picked-losers">1. Why we stopped picking winners and instead picked losers</h2>
+<p>Brian and I spent much of the fall quarter working on a model to pick stocks. By the time I got around to trying the spreadsheet, we’d safely handed in our final project.</p>
+<p>We grouped U.S. stocks by industry and company size. We could’ve made new predictions every month, but more often than not, we’d have been looking at the same financial statements as the month before. Since companies generally report their earnings once a quarter, we settled on a 3 month horizon.</p>
+<p>At the end of each quarter, we fed the latest publicly available financial statements and market data into our model. For each stock, it estimated the probability of finishing in the top half of its peer group by return over the next three months. Then, we ranked the stocks within each group by those probabilities.</p>
+<p>We repeated this process over 78 quarters between 2006 and 2025, each time training the model on data from earlier quarters.</p>
+<p>To see how well our predictions held up, we waited three months and ranked the same stocks again, this time by their actual real life returns. We then compared our predicted return ranking with the actual one within each group.</p>
+<p>In 70 of the 78 quarters, the average correlation between the two rankings was positive. In other words, stocks we ranked higher tended to earn higher returns over the following three months.</p>
+<p>I found this very encouraging. Naturally, I was curious about the stocks at the very top of our lists.</p>
+<p>Suppose you and I had met for lunch on March, and I’d circled my twenty favorite stocks out of a hundred on a piece of paper. Those were the twenty our model thought most likely to finish in the top <em>half</em>. When we met again at the end of June, how many of the stocks I’d circled would have actually made it into the top twenty?</p>
+<p>I’ll call any stock that finished in the top fifth of its group a <strong>winner</strong>, and any that finished in the bottom fifth a <strong>loser</strong>. Here winners and losers are relative, within their own industry and size group. You can have a very good quarter and still end up with twenty losers.</p>
+<div id="fig-ranking-ends" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two bar charts. Of the stocks in our top fifth, 20.3% became winners and 13.7% became losers. Of those in our bottom fifth, 21.5% became winners and 29.7% became losers. A dashed line marks the 20% expected by chance.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ranking-ends-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/ranking_ends.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="FIG.&nbsp;1&nbsp;— How often stocks at either end of our ranking finished in the top or bottom fifth over the next three months. To compare the model and the spreadsheet on the same stocks, I counted only those with enough price history to measure volatility."><img src="images/ranking_ends.png" class="img-fluid figure-img" alt="Two bar charts. Of the stocks in our top fifth, 20.3% became winners and 13.7% became losers. Of those in our bottom fifth, 21.5% became winners and 29.7% became losers. A dashed line marks the 20% expected by chance." width="2100" height="585"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ranking-ends-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+FIG.&nbsp;1&nbsp;— How often stocks at either end of our ranking finished in the top or bottom fifth over the next three months. To compare the model and the spreadsheet on the same stocks, I counted only those with enough price history to measure volatility.
+</figcaption>
+</figure>
+</div>
+<p>About four of our twenty favorites turned out to be winners. That’s… honestly not good. Had I accidentally started at the wrong end of our prediction ranking list, I still would have picked about four.</p>
+<p>Getting the order right did save us some grief, though. Our top twenty included about three losers, compared with six in our bottom twenty.</p>
+<p>(Now, had I drawn twenty names out of a hat, I’d have expected to come away with four winners and four losers.)</p>
+<p>What interested me about the bottom twenty was that I could get rid of about two more losers than I would by chance, which is actually quite good given how hard it is to predict stocks, while giving up roughly the same number of winners as is with random chance.</p>
+<p>Over winter break, I went back to the rankings we’d saved from class. Suppose you already owned all hundred stocks. What if, instead of telling you which twenty to buy, I told you which twenty to sell?</p>
+<p>I tried leaving out the twenty stocks we liked least and dividing the full hundred dollars equally among the remaining eighty. On average, this worked out better than keeping everything, even after trading costs.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>What exact ML model did we use, and how we built and evaluated it
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Who counted as a peer?</strong></p>
+<p>Each quarter, we divided U.S. common stocks listed on the NYSE, AMEX and Nasdaq into 12 Fama–French industries <span class="citation" data-cites="frenchlibrary">(<a href="#ref-frenchlibrary" role="doc-biblioref">French 2026</a>)</span>. Within each industry, we sorted companies by market capitalization and divided them into three equally sized groups. We evaluated rankings in groups containing at least 50 stocks. In an average quarter, that left us with about 3,400 stocks across 22 peer groups.</p>
+<p><strong>Why gradient boosting?</strong></p>
+<p>Of the eight classifiers we tried over 27 quarters in development, random forest actually had the highest average rank correlation. Gradient boosting came a close second. We couldn’t tell the two apart with much confidence and chose gradient boosting <span class="citation" data-cites="friedman2001">(<a href="#ref-friedman2001" role="doc-biblioref">Friedman 2001</a>)</span> as an example of a nonlinear model to study over the longer period.</p>
+<p><strong>What went into the model?</strong></p>
+<p>Our final model used 38 inputs. Twenty-one described the companies’ financial health, valuation and recent market performance. The remaining seventeen were binary indicators.</p>
+<div class="table-frame">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Category</th>
+<th style="text-align: left;">Inputs</th>
+<th style="text-align: right;">Count</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Profitability</td>
+<td style="text-align: left;">Gross, operating and net profit margins, ROA, ROE</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Liquidity</td>
+<td style="text-align: left;">Current ratio, quick ratio</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Leverage</td>
+<td style="text-align: left;">Liabilities-to-equity, liabilities-to-assets, interest coverage</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Operating efficiency</td>
+<td style="text-align: left;">Asset, inventory and receivables turnover</td>
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Valuation</td>
+<td style="text-align: left;">Earnings-to-price, book-to-market, sales-to-price, dividend yield</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Market characteristics</td>
+<td style="text-align: left;">Previous month’s return, 12–2 momentum, market capitalization, net share issuance</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Binary indicators</td>
+<td style="text-align: left;">16 missing-value indicators and one indicator for negative book equity</td>
+<td style="text-align: right;">17</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Total</strong></td>
+<td style="text-align: left;"></td>
+<td style="text-align: right;"><strong>38</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>We converted the financial and market variables into percentile ranks within each industry. A 15% profit margin, for example, might be exceptional in one industry and fairly ordinary in another.</p>
+<p>For missing values, we generally assigned a percentile rank of 0.5. The missing-value indicators allowed the model to distinguish a company with an average reported value from one that hadn’t reported a value at all.</p>
+<p>We did some <strong>hyperparameter tuning</strong><a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> in a separate experiment. For the 78-quarter backtest we kept the original settings and used scikit-learn’s <code>GradientBoostingClassifier</code> with 150 <strong>trees</strong><a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a>, a maximum depth of 3, a learning rate of 0.05 and a minimum of 100 observations per leaf.</p>
+<p><strong>How did we test it?</strong> We used an expanding-window approach to walk-forward validation. Our dataset began in March 2003. We reserved the first 13 quarters for training and made our first predictions in June 2006. Every quarter thereafter, we added the newly available observations to the training set, refitted the model and made another set of predictions.</p>
+<div id="fig-walkforward" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Rows of squares, one square per quarter of data. The first prediction, in June 2006, was trained on 13 quarters. Each later prediction added one more quarter, up to the 78th prediction in September 2025.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-walkforward-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/walkforward.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="FIG.&nbsp;2&nbsp;— Each quarter, we added the newest data to the training set, refitted the model and predicted the next three months."><img src="images/walkforward.png" class="img-fluid figure-img" alt="Rows of squares, one square per quarter of data. The first prediction, in June 2006, was trained on 13 quarters. Each later prediction added one more quarter, up to the 78th prediction in September 2025." width="2100" height="705" loading="lazy" decoding="async"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-walkforward-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+FIG.&nbsp;2&nbsp;— Each quarter, we added the newest data to the training set, refitted the model and predicted the next three months.
+</figcaption>
+</figure>
+</div>
+<p>We used financial statements only after their release dates and accounted for delisting returns when calculating subsequent stock performance <span class="citation" data-cites="shumway1997">(<a href="#ref-shumway1997" role="doc-biblioref">Shumway 1997</a>)</span>.</p>
+<p><strong>How good were the rankings?</strong></p>
+<p>Within each peer group, we calculated the <strong>Spearman rank correlation</strong><a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a> between the model’s predicted probabilities and the stocks’ realized returns over the following three months. In finance, this measure is commonly called the <strong>Rank Information Coefficient (Rank IC)</strong><a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a>.</p>
+<p>We averaged these correlations across peer groups, giving each group equal weight. This gave us one Rank IC per quarter.</p>
+<p>Across the 78 quarterly rankings from June 2006 to September 2025, the mean Rank IC was <strong>0.091</strong>, with positive values in <strong>70 of the 78 quarters</strong>.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="what-if-i-just-used-one-column-in-the-spreadsheet" class="level2">
+<h2 class="anchored" data-anchor-id="what-if-i-just-used-one-column-in-the-spreadsheet">2. What if I just used one column in the spreadsheet</h2>
+<p>There was something else about those twenty stocks I’d just told you to sell.</p>
+<p>Remember that six of them turned out to be losers? Well, another four turned out to be winners. That meant roughly half of the stocks our model liked least ended up at one extreme or the other. Among our twenty favorites, only about a third did.</p>
+<p>Since a lot of them appeared either top or bottom, this makes me wonder whether these stocks had a history of making unusually large fluctuations.</p>
+<p>So I looked at how much their monthly returns had fluctuated over the year before we ranked them. On average, the stocks in our bottom fifth were <strong>almost twice as volatile</strong> as those in our top fifth.</p>
+<p>What made this particularly interesting was that historical volatility wasn’t even one of the 38 inputs we’d given the model.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Why we changed what we asked the model to predict
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The first time I brought up volatility with Brian, I was actually worried that our model is too good with too high of an <strong>AUC</strong><a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a>, and would recommend too many volatile stocks. Its AUC for spotting future top-20% stocks was 0.553. Its AUC for spotting future bottom-20% stocks, which it was never trained to find, was even higher at 0.564.</p>
+<p>Our original prediction target was whether a stock would finish in the top 20% of its peer group by return over the following quarter. Since we wanted to pick winners, this seemed like a fairly reasonable thing to ask.</p>
+<p><strong>Two stocks with the same expected return</strong></p>
+<p>Consider two stocks, A and B, with identical expected returns. Stock B is considerably more volatile.</p>
+<p>Suppose their quarterly returns follow the two normal distributions below (which means that they fluctuate with respect to some average by random chance, following this specific fluctuation pattern), both centered on the median return of their peer group.</p>
+<div id="fig-bellcurves" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two panels showing the same two bell curves centred on the peer-group median: a narrow one for stock A and a wide one for stock B. With a top-fifth cutoff, A has a 2% chance of clearing it and B 34%. With the median as the cutoff, both have 50%.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bellcurves-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/bellcurves.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="FIG.&nbsp;3&nbsp;— Two hypothetical stocks with the same expected return. With a top-fifth target, the more volatile stock is far more likely to count as a success. With a top-half target, both have an even chance."><img src="images/bellcurves.png" class="img-fluid figure-img" alt="Two panels showing the same two bell curves centred on the peer-group median: a narrow one for stock A and a wide one for stock B. With a top-fifth cutoff, A has a 2% chance of clearing it and B 34%. With the median as the cutoff, both have 50%." width="2100" height="825" loading="lazy" decoding="async"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bellcurves-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+FIG.&nbsp;3&nbsp;— Two hypothetical stocks with the same expected return. With a top-fifth target, the more volatile stock is far more likely to count as a success. With a top-half target, both have an even chance.
+</figcaption>
+</figure>
+</div>
+<p>In this example, Stock A has only about a 2% chance of making the top twenty. Stock B has a 34% chance, despite offering exactly the same expected return.</p>
+<p>Stock B also has a much greater chance of finishing in the bottom twenty. As far as our training labels were concerned, a stock that finished dead last was no worse than one that finished 21st.</p>
+<p>A model could therefore improve its predictions simply by learning which stocks were more volatile.</p>
+<p>Moving the cutoff to the median removes that particular advantage in our example. Both stocks now have a 50% chance of clearing it.</p>
+<p><strong>Did this actually happen in our data?</strong></p>
+<p>In an early experiment, we trained two gradient boosting classifiers on the same stocks, using the same inputs and hyperparameters. The only thing we changed was what counted as a successful outcome in the training data.</p>
+<p>Here’s what happened to the stocks each model recommended most highly.</p>
+<div id="table-caption-1" class="table-caption">
+Top picks are the highest-ranked fifth of stocks under each model. This comparison used our original 20 inputs and covered 27 test quarters from 2019 to 2025.
+</div>
+<div class="table-frame">
+<table class="caption-top table" aria-labelledby="table-caption-1">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Training target</th>
+<th style="text-align: right;">Winners among top picks</th>
+<th style="text-align: right;">Losers among top picks</th>
+<th style="text-align: right;">Mean Rank IC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Top 20%</td>
+<td style="text-align: right;">24.8%</td>
+<td style="text-align: right;">25.1%</td>
+<td style="text-align: right;">−0.011</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Top 50%</td>
+<td style="text-align: right;">19.1%</td>
+<td style="text-align: right;">12.3%</td>
+<td style="text-align: right;">0.104</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Our first model did find more winners. Unfortunately, about a quarter of its favorite stocks also turned out to be losers.</p>
+<p>We settled on the second model’s prediction target. It did a much better job of ranking stocks across the full list, and we could still choose how many stocks to keep once we had that ranking.</p>
+<p><strong>Had we gone too far in the other direction?</strong></p>
+<p>The two bell curves above make a convenient assumption about the shape and location of stock returns. Real stocks are under no obligation to behave that way.</p>
+<p>I later checked how often stocks with different levels of historical volatility actually finished in the top half of their peer groups over the full 78 quarters.</p>
+<p>Among the least volatile tenth, 55.8% did. Among the most volatile tenth, only 43.7% did.</p>
+<p>What we learned: even with our revised prediction target, knowing how volatile a stock had been gave you a head start.</p>
+</div>
+</div>
+</div>
+<p>Suppose I gave you our hundred stocks in an Excel spreadsheet, with the company names in column A and their monthly returns over the past year in columns B through M. Typing <code>=STDEV.S(B2:M2)</code> into cell N2 would give you the standard deviation of the first stock’s monthly returns, a measure of how volatile it had been over the past year. All you’d have to do then is copy the formula down the column, sort from largest to smallest and cross off the first twenty names.</p>
+<p>To see whether machine learning really did anything, I tried this on the same stocks as before. Of the stocks our model recommended selling, 29.7% went on to finish in the bottom fifth of their peer group, and the spreadsheet’s 30.7%.</p>
+<p>At this point, I was kind of lost. I was beginning to wonder whether Brian and I had spent an entire quarter training 8 machine learning models just to reinvent standard deviation. Those two extra losers we’d managed to identify compared with drawing names out of a hat could apparently have been found just as easily by sorting an excel column.</p>
+<p>I was however getting a little ahead of myself. Remember that back in March, you’d sold twenty stocks and reinvested the proceeds equally among the remaining eighty. Just because both methods identified roughly the same number of losers didn’t mean they’d have left you holding the same eighty stocks.</p>
+<p>So, by the time we met again for lunch in June, which list would’ve left you with more money?</p>
+<p>To find out, I went back through all 78 quarters and constructed three portfolios. One held everything, one left out the bottom 20% of each peer group our model liked least, and one left out the most volatile 20%. All three portfolios were long-only. If I thought a stock was going to do particularly badly, the most I will do to it was leave it out.</p>
+<p>I split the money equally across <strong>peer groups</strong><a href="#fn6" class="footnote-ref" id="fnref6" role="doc-noteref"><sup>6</sup></a> and then equally among the stocks I kept in each group. Every three months I updated the lists and charged each portfolio for its own trades. Even the one that held everything had some trading to do as companies moved in and out of the groups.</p>
+<div id="fig-portfolios" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Average differences in quarterly returns after trading costs, with 95% intervals: model versus keeping everything, +0.37 percentage points; spreadsheet versus keeping everything, +0.04; model versus spreadsheet, +0.33. Only the spreadsheet's interval crosses zero.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-portfolios-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/portfolios.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="FIG.&nbsp;4&nbsp;— Differences in quarterly returns after estimated trading costs, in percentage points. All three portfolios started with the full set of eligible stocks. The spreadsheet kept stocks with missing volatility and drew its exclusions from those it could rank."><img src="images/portfolios.png" class="img-fluid figure-img" alt="Average differences in quarterly returns after trading costs, with 95% intervals: model versus keeping everything, +0.37 percentage points; spreadsheet versus keeping everything, +0.04; model versus spreadsheet, +0.33. Only the spreadsheet's interval crosses zero." width="2100" height="780" loading="lazy" decoding="async"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-portfolios-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+FIG.&nbsp;4&nbsp;— Differences in quarterly returns after estimated trading costs, in percentage points. All three portfolios started with the full set of eligible stocks. The spreadsheet kept stocks with missing volatility and drew its exclusions from those it could rank.
+</figcaption>
+</figure>
+</div>
+<p>The spreadsheet portfolio earned an average of 0.04 percentage points more per quarter than simply holding everything. However, our model beat holding everything by 0.37 points and finished ahead of the spreadsheet in 53 out of 78 quarters. Following our model would’ve left you with an extra 33 cents per quarter on average for every hundred dollars invested, compared with following the spreadsheet.</p>
+<p>I was beginning to feel a little better about how I’d spent my fall quarter. Apparently, Brian and I had built something that could beat a simple volatility filter in Excel.</p>
+<p>What I couldn’t quite explain was how. The one thing I thought our model was particularly good at was identifying losers, and the spreadsheet had actually done a slightly better job of that. What is it that’s about our model that made it do better?</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>How exactly did I calculate portfolio returns?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Suppose one of the eighty stocks you kept went up 20% between our two lunches. You’d put $1.25 into it back in March, so by June it would’ve earned you 25 cents. I added up the gains and losses on all eighty stocks and deducted the cost of the trades.</p>
+<p>For a portfolio of <span class="math inline">\(N_t\)</span> stocks, I calculated the net return in quarter <span class="math inline">\(t\)</span> as follows.</p>
+<p><span class="math display">\[
+R_t = \sum_{i=1}^{N_t} w_{i,t}\,r_{i,t} - C_t
+\]</span></p>
+<p>Here <span class="math inline">\(w_{i,t}\)</span> is the fraction of the portfolio I put into stock <span class="math inline">\(i\)</span> at the start of the quarter. I compounded its monthly returns over the next three months to get <span class="math inline">\(r_{i,t}\)</span>, accounting for delistings along the way. <span class="math inline">\(C_t\)</span> is the estimated cost of trading as a fraction of the portfolio’s value.</p>
+<p><strong>How much did it cost to trade?</strong></p>
+<p>For the cost estimates, I took the liberty of increasing your investment from a hundred dollars to a hundred million dollars. At that size, an order to buy a stock could itself drive up the price you paid for it, and an order to sell could drive it down.</p>
+<p>I estimated the size of each trade from the change in the stock’s target weight since the previous quarter. I charged half the estimated bid–ask spread on each trade, with a wider spread for smaller companies. The price impact depended on the stock’s volatility and the size of the order relative to its average daily trading volume.</p>
+<div id="table-caption-2" class="table-caption">
+Average quarterly returns and estimated trading costs over 78 quarters. Figures are rounded independently.
+</div>
+<div class="table-frame">
+<table class="caption-top table" aria-labelledby="table-caption-2">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Portfolio</th>
+<th style="text-align: right;">Before costs</th>
+<th style="text-align: right;">Trading costs</th>
+<th style="text-align: right;">After costs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Holding everything</td>
+<td style="text-align: right;">2.54%</td>
+<td style="text-align: right;">0.07%<a href="#fn7" class="footnote-ref" id="fnref7" role="doc-noteref"><sup>7</sup></a></td>
+<td style="text-align: right;">2.47%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Spreadsheet</td>
+<td style="text-align: right;">2.72%</td>
+<td style="text-align: right;">0.21%</td>
+<td style="text-align: right;">2.51%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Machine learning</td>
+<td style="text-align: right;">3.07%</td>
+<td style="text-align: right;">0.23%</td>
+<td style="text-align: right;">2.84%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>I compared the portfolios two at a time, subtracting one net return from the other each quarter and averaging the 78 differences. Each quarter counted equally in the final return average.</p>
+</div>
+</div>
+</div>
+<p>I should mention that by the time I thought of trying the spreadsheet, I’d already seen how our model performed against holding everything. I was asking a new question of the same 78 quarters of data, so this comparison was exploratory.</p>
+<p>Where did those extra 33 cents come from?</p>
+<p>One possibility was that following our model required less buying and selling, saving us money on transaction costs. As it turned out, the model actually traded a little more. Had trading been free, its advantage over the spreadsheet would’ve increased from 0.33 to 0.35 percentage points per quarter.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Higher rewards are correlated with high risk. Was I simply taking more risk?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The spreadsheet explicitly excluded the most volatile stocks. Our model, being trained on other inputs, was quite happy to keep some of them. Could I have been earning a higher return simply because I was taking on more risk?</p>
+<p>By one measure, I was indeed taking a little more risk. The standard deviation of quarterly returns after trading costs was 11.93% for our model’s portfolio, compared with 11.42% for the spreadsheet’s.</p>
+<p>Suppose, for instance, that our portfolio was more sensitive to movements in the overall stock market. We’d tend to gain more when the market went up and lose more when it went down. If we are hit with, say a consistently good twenty years for the stock market, our model might come out looking like a rather competent stock picker.</p>
+<p>I wanted to know how much of our lead I could account for this way.</p>
+<p>For each of the 78 quarters, I calculated the difference in net returns between the two portfolios and matched it with the returns on six commonly studied factors over those same three months.</p>
+<p>These were the five Fama–French factors (market, size, value, profitability and investment), along with momentum <span class="citation" data-cites="famafrench2015 carhart1997">(<a href="#ref-famafrench2015" role="doc-biblioref">Fama and French 2015</a>; <a href="#ref-carhart1997" role="doc-biblioref">Carhart 1997</a>)</span>.</p>
+<p>I then fitted the following regression.</p>
+<p><span class="math display">\[
+R_{\text{ML},t} - R_{\text{Excel},t}
+= \alpha + \sum_{j=1}^{6}\beta_j F_{j,t} + \epsilon_t
+\]</span></p>
+<p>Each coefficient <span class="math inline">\(\beta_j\)</span> measures how the return difference between the two portfolios varies with the performance of a particular factor, holding the others constant.</p>
+<p>What interested me was the intercept, <span class="math inline">\(\alpha\)</span>, which is how much of our average lead remained after accounting for these differences in factor exposure (absorbed by the sum of the betas)?</p>
+<p>Of the extra 33 cents we’d earned per hundred dollars invested each quarter, about 26 cents remained (<span class="math inline">\(\alpha = 0.26\%\)</span> per quarter, <span class="math inline">\(t = 2.8\)</span>).</p>
+<p>(This still leaves room for other explanations. In particular, I didn’t include a low-volatility factor, which would have been especially relevant given how I’d constructed the spreadsheet portfolio.)</p>
+</div>
+</div>
+</div>
+<p>I went back to the two lists of twenty stocks. I’d been keeping track of how many times each method had correctly identified a loser, and on that count the two were almost indistinguishable. Maybe I should take a closer look at the stocks they’d been wrong about.</p>
+</section>
+<section id="what-else-did-we-sell-along-with-the-6-losers-anything-good-in-there" class="level2">
+<h2 class="anchored" data-anchor-id="what-else-did-we-sell-along-with-the-6-losers-anything-good-in-there">3. What else did we sell along with the 6 losers? Anything good in there?</h2>
+<p>Recall that of the twenty stocks I’d recommended selling, about six went on to finish in the bottom twenty. The excel spreadsheet caught about six as well. But what about the other fourteen?</p>
+<p>Take two of the fourteen stocks on my list. Suppose one came in 79th out of a hundred, just outside the bottom twenty. The other came in first.</p>
+<p>As far as my count was concerned, they are the same kind of mistake. But, I suspect you’d want a somewhat longer explanation for the second one. Remember how 21.5% of the stocks our model liked least turned out to be winners? Those were the winners we’d have sold. On the spreadsheet’s list of stocks to sell, the figure was 24.4%.</p>
+<p>Perhaps the spreadsheet had been too enthusiastic about getting rid of volatile stocks and had thrown away some particularly good investments in the process.</p>
+<p>It would’ve been easy enough to stop at this point. I could show you the returns on the five most spectacular winners it had told you to sell. Before I did that, though, you might reasonably ask where our model had ranked those same five stocks.</p>
+<p>If we’d also told you to sell them, they could’ve gone up tenfold and we’d have missed out on them with both the model and the excel. They wouldn’t explain a single cent of the difference between our portfolios.</p>
+<p>The same applied to stocks we’d both recommended keeping. You’d have invested $1.25 in each of them regardless of whose advice you took.</p>
+<p>So, leaving trading costs aside for a moment, I could ignore every stock on which the two methods agreed.</p>
+<p>Up until now, I’d been comparing each model’s prediction with what actually happened three months later. This time I am directly comparing the 2 models. I put the two lists side by side to see how often they disagreed. I included all twenty names on each list, since there was no reason to assume that the six losers we’d each identified were the same six stocks.</p>
+<p>On average, about 43% of the names on one list also appeared on the other. Back in our hundred-stock example, let’s round that to nine.</p>
+<div id="fig-hundred-stocks" class="quarto-float quarto-figure quarto-figure-center anchored" alt="A grid of 100 squares: 69 stocks both methods keep, 9 both sell, 11 only the model keeps and 11 only the spreadsheet keeps.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-hundred-stocks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/hundred_stocks.png" class="lightbox" data-gallery="quarto-lightbox-gallery-6" title="FIG.&nbsp;5&nbsp;— How the two methods might divide up our hundred stocks, using the observed overlap between their exclusion lists."><img src="images/hundred_stocks.png" class="img-fluid figure-img" alt="A grid of 100 squares: 69 stocks both methods keep, 9 both sell, 11 only the model keeps and 11 only the spreadsheet keeps." width="2100" height="825" loading="lazy" decoding="async"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-hundred-stocks-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+FIG.&nbsp;5&nbsp;— How the two methods might divide up our hundred stocks, using the observed overlap between their exclusion lists.
+</figcaption>
+</figure>
+</div>
+<p>Of our hundred stocks, both methods have agreed to keep 69 and sell 9. That left 22 stocks on which we disagreed.</p>
+<p>Suppose you’d already invested your hundred dollars according to the spreadsheet and I came along and convinced you to follow our model instead: you’d keep 69 of the eighty stocks you already owned, sell the remaining eleven and use the proceeds to buy back 11 stocks the spreadsheet had told you to sell.</p>
+<p>At $1.25 apiece, we were arguing over what to do with 11 of those stocks, or <strong>$13.75</strong> of your hundred dollars.</p>
+<section id="the-11-stocks-the-2-strategies-disagreed-on" class="level3">
+<h3 class="anchored" data-anchor-id="the-11-stocks-the-2-strategies-disagreed-on">The 11 stocks the 2 strategies disagreed on</h3>
+<p>Back in March, there were eleven stocks our model wanted you to keep that the spreadsheet wanted you to sell, and another eleven for which the two recommendations were reversed.</p>
+<p>By the end of June, which eleven would you have been happier to own?</p>
+<p>I went back through all 78 quarters and compared the subsequent returns of these two groups of stocks.</p>
+<div id="fig-swap-outcomes" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Three bar charts comparing the stocks only the model kept with those only the spreadsheet kept: 26.6% versus 25.2% became losers, 24.8% versus 19.5% became winners, and their average returns were 3.11% versus 0.74%.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-swap-outcomes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/swap_outcomes.png" class="lightbox" data-gallery="quarto-lightbox-gallery-7" title="FIG.&nbsp;6&nbsp;— Performance over the following three months of stocks that one strategy kept and the other excluded. Returns are before trading costs. This comparison uses stocks with a volatility estimate."><img src="images/swap_outcomes.png" class="img-fluid figure-img" alt="Three bar charts comparing the stocks only the model kept with those only the spreadsheet kept: 26.6% versus 25.2% became losers, 24.8% versus 19.5% became winners, and their average returns were 3.11% versus 0.74%." width="2100" height="585" loading="lazy" decoding="async"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-swap-outcomes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+FIG.&nbsp;6&nbsp;— Performance over the following three months of stocks that one strategy kept and the other excluded. Returns are before trading costs. This comparison uses stocks with a volatility estimate.
+</figcaption>
+</figure>
+</div>
+<p>You had good reason to be wary of the eleven stocks the ML model wanted you to keep. They were after all among the most volatile stocks in their respective peer groups.</p>
+<p>And sure enough, 26.6% of the stocks our model alone wanted to keep turned out to be losers, slightly more than the 25.2% among those the spreadsheet alone wanted to keep.</p>
+<p>On the other hand, 24.8% of the stocks our model alone wanted to keep turned out to be winners, compared with 19.5% of those the spreadsheet alone wanted to keep.</p>
+<p>And despite having a slightly higher proportion of losers, the stocks our model favored earned an average return of 3.11% over the following quarter, compared with just 0.74% for the spreadsheet’s picks.</p>
+<p>Remember why we’d been suspicious of volatility in the first place? A particularly volatile stock had a good chance of ending up at either end of the ranking, and perhaps in trying to protect us from the downside of owning these stocks, the spreadsheet had also cost us a good deal of their upside. Our model had been willing to keep some of them.</p>
+</section>
+<section id="how-much-were-those-winners-worth" class="level3">
+<h3 class="anchored" data-anchor-id="how-much-were-those-winners-worth">How much were those winners worth?</h3>
+<p>There was one thing I hadn’t checked, though. Had the extra money actually come from the winners?</p>
+<p>Suppose I’d talked you into selling a stock that subsequently lost half its value and buying one that lost 10% instead. Both could easily have finished in the bottom twenty. My count of losers would’ve stayed exactly the same, and I’d have saved you 50 cents on that one $1.25 investment alone. This showed that just counting the winners or losers is not enough.</p>
+<p>The same problem applied to the winners. A stock that squeaked into twentieth place did as much for my count as one that tripled and finished in first place.</p>
+<p>Fortunately, I knew how much money you’d had in each stock and what had happened to it over the following three months. I could simply go back and add up the dollars.</p>
+<p>I returned to the two portfolios I’d used to calculate those 33 cents. At the end of each quarter, I divided the stocks you kept into three groups according to how they’d performed relative to their peers. I then calculated how much each group had earned or lost you under each investment strategy.</p>
+<p>Stocks we held in equal amounts appeared in both calculations and canceled out when I took the difference.</p>
+<div id="fig-waterfall" class="quarto-float quarto-figure quarto-figure-center anchored" alt="A waterfall chart of the model's quarterly lead over the spreadsheet per 100 dollars invested. Winners add 35.9 cents, the middle 60% subtract 1.7 cents and losers add 0.6 cents, for 34.9 cents before costs. Extra trading costs of 2.0 cents leave 32.9 cents.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-waterfall-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/waterfall.png" class="lightbox" data-gallery="quarto-lightbox-gallery-8" title="FIG.&nbsp;7&nbsp;— Where the model’s lead over the spreadsheet came from, in cents per $100 invested each quarter. The winners alone account for the entire lead."><img src="images/waterfall.png" class="img-fluid figure-img" alt="A waterfall chart of the model's quarterly lead over the spreadsheet per 100 dollars invested. Winners add 35.9 cents, the middle 60% subtract 1.7 cents and losers add 0.6 cents, for 34.9 cents before costs. Extra trading costs of 2.0 cents leave 32.9 cents." width="2100" height="870" loading="lazy" decoding="async"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-waterfall-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+FIG.&nbsp;7&nbsp;— Where the model’s lead over the spreadsheet came from, in cents per $100 invested each quarter. The winners alone account for the entire lead.
+</figcaption>
+</figure>
+</div>
+<div id="table-caption-3" class="table-caption">
+Average quarterly contributions to portfolio returns per $100 invested, using the full portfolios and their actual starting weights each quarter. Differences and totals are calculated before rounding.
+</div>
+<div class="table-frame">
+<table class="caption-top table" aria-labelledby="table-caption-3">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Contribution per $100 invested</th>
+<th style="text-align: right;">Model</th>
+<th style="text-align: right;">Spreadsheet</th>
+<th style="text-align: right;">Difference</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Winners</td>
+<td style="text-align: right;">+$7.42</td>
+<td style="text-align: right;">+$7.06</td>
+<td style="text-align: right;"><strong>+35.9¢</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Middle 60%</td>
+<td style="text-align: right;">+$0.07</td>
+<td style="text-align: right;">+$0.09</td>
+<td style="text-align: right;">−1.7¢</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Losers</td>
+<td style="text-align: right;">−$4.43</td>
+<td style="text-align: right;">−$4.44</td>
+<td style="text-align: right;">+0.6¢</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Before trading costs</td>
+<td style="text-align: right;">+$3.07</td>
+<td style="text-align: right;">+$2.72</td>
+<td style="text-align: right;">+34.9¢</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Trading costs</td>
+<td style="text-align: right;">−$0.23</td>
+<td style="text-align: right;">−$0.21</td>
+<td style="text-align: right;">−2.0¢</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>After trading costs</strong></td>
+<td style="text-align: right;"><strong>+$2.84</strong></td>
+<td style="text-align: right;"><strong>+$2.51</strong></td>
+<td style="text-align: right;"><strong>+32.9¢</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>I’d spent all this time counting losers, and the ones you kept cost you almost exactly the same amount either way. The difference came to a little over half a cent for every hundred dollars invested.</p>
+<p>The winners you kept, on the other hand, earned you $7.42 with our model and $7.06 with the spreadsheet. Those extra 35.9 cents were enough to account for the entire gap in returns, with a few cents to spare.</p>
+<p>I found this mildly amusing, considering how little success Brian and I had tried to pick winners back in Section 1. Of our twenty favorite stocks, about four went on to finish in the top twenty, which did no better than pure chance.</p>
+<p>It occurred to me, though, that keeping a winner in your portfolio was a considerably easier assignment than picking one.</p>
+<p>Take a stock that went on to finish second out of a hundred. Suppose the spreadsheet had ranked it 95th, down among the most volatile stocks, while our model had put it 45th. Had you asked me over lunch for my twenty best picks, I wouldn’t have mentioned this company.</p>
+<p>But since you already owned all hundred stocks and had asked me which twenty to sell, the spreadsheet would’ve told you to sell it and I would’ve suggested keeping it. I could’ve gotten its ranking wrong by 43 places and you’d still have had exactly the same $1.25 invested in it as if I’d ranked it second. This is somehow philosophical: we ended up keeping more winners precisely when we’d stopped trying to pick them.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>How much did each group contribute?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>In our hundred-stock example, suppose the spreadsheet told you to sell a stock that went on to double. If our model let you keep it, that stock contributed $1.25 to the model’s lead before costs. If both lists told you to sell it, the difference was zero.</p>
+<p>For each group <span class="math inline">\(g\)</span> in quarter <span class="math inline">\(t\)</span>, I calculated</p>
+<p><span class="math display">\[
+\Delta R_{g,t}=\sum_{i\in g}
+\left(w_{i,t}^{\mathrm{model}}-w_{i,t}^{\mathrm{spreadsheet}}\right)r_{i,t}.
+\]</span></p>
+<p>A stock I left out had a weight of zero. I used the same holdings as in the portfolio comparison, including stocks with missing volatility. The three groups add up to the difference in returns before costs. I deducted the difference in trading costs separately and averaged over the 78 quarters.</p>
+<p>Of your original $100, an average of $20.12 went into stocks that turned out to be winners with the model, compared with $19.40 with the spreadsheet. The 35.9 cents reflect both how much you had in winners and which winners you kept.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="was-it-worth-adding-the-machine-learning" class="level2">
+<h2 class="anchored" data-anchor-id="was-it-worth-adding-the-machine-learning">4. Was it worth adding the machine learning?</h2>
+<p>Before offering to tell you which twenty stocks to sell, I probably should’ve asked which hundred you owned in the first place.</p>
+<p>Take <strong>microcaps</strong><a href="#fn8" class="footnote-ref" id="fnref8" role="doc-noteref"><sup>8</sup></a>, the smallest companies in the market. On average, microcaps accounted for 50.8% of the companies in our sample and just 1.6% of their combined market value. They also happened to be the stocks our model was best at ranking.</p>
+<p>I was curious how much of your hundred dollars I’d actually invested in these companies. Given that they accounted for only 1.6% of the market value, you might be a little surprised to learn that I’d put $49.86 of your money into them. The spreadsheet was equally enthusiastic, investing $49.62.</p>
+<p>What I found more interesting was how much of the difference in returns came from these companies. Remember the 35 cents our model earned you over the spreadsheet before trading costs? About 27 of those cents came from microcaps alone.</p>
+<div id="fig-microcaps" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Four bars showing the microcaps' share of each total: 50.8% of companies, 1.6% of combined market value, 49.9% of the money in the model's portfolio and 77.6% of the model's lead over the spreadsheet before costs.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-microcaps-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="images/microcaps.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9" title="FIG.&nbsp;8&nbsp;— Microcaps were half of the companies in our sample but less than 2% of its market value. They accounted for more than three quarters of the model’s lead over the spreadsheet before trading costs."><img src="images/microcaps.png" class="img-fluid figure-img" alt="Four bars showing the microcaps' share of each total: 50.8% of companies, 1.6% of combined market value, 49.9% of the money in the model's portfolio and 77.6% of the model's lead over the spreadsheet before costs." width="2100" height="720" loading="lazy" decoding="async"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-microcaps-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+FIG.&nbsp;8&nbsp;— Microcaps were half of the companies in our sample but less than 2% of its market value. They accounted for more than three quarters of the model’s lead over the spreadsheet before trading costs.
+</figcaption>
+</figure>
+</div>
+<p>I went back to the predictions we’d already made, excluded microcaps and stocks trading below five dollars a share, and constructed all three portfolios again.</p>
+<div id="table-caption-4" class="table-caption">
+Average differences in quarterly returns after estimated trading costs, in percentage points, with 95% intervals. I calculated each difference before rounding.
+</div>
+<div class="table-frame">
+<table class="caption-top table" aria-labelledby="table-caption-4">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Comparison</th>
+<th style="text-align: right;">All eligible stocks</th>
+<th style="text-align: right;">Excluding microcaps and stocks below $5</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Model vs.&nbsp;keeping everything</td>
+<td style="text-align: right;">+0.37 [+0.09, +0.64]</td>
+<td style="text-align: right;">+0.07 [−0.15, +0.30]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Spreadsheet vs.&nbsp;keeping everything</td>
+<td style="text-align: right;">+0.04 [−0.30, +0.37]</td>
+<td style="text-align: right;">−0.07 [−0.39, +0.25]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Model vs.&nbsp;spreadsheet</strong></td>
+<td style="text-align: right;"><strong>+0.33 [+0.09, +0.56]</strong></td>
+<td style="text-align: right;"><strong>+0.15 [−0.11, +0.40]</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Without those stocks, the model’s average lead over the spreadsheet fell from 33 cents to 15 cents per quarter for every hundred dollars invested. The 95% interval ranged from an 11-cent advantage for the spreadsheet to a 40-cent advantage for the model. Compared with keeping everything, the model earned you an extra seven cents on average.</p>
+<p>So, could I have saved myself a quarter of work by sorting a spreadsheet?</p>
+<p>If all you wanted was a list of twenty stocks with about six losers on it, I could’ve sent you the formula for volatility. If you were actually going to put your money into the other eighty, though, I’d have taken our model’s list for the full set of companies we studied.</p>
+<p>Machine learning does pay off (unless you exclude microcaps).</p>
+<p>Although if you’d already ruled out microcaps and stocks below five dollars, I’d have a much harder time telling you which list to take, or whether to sell anything at all.</p>
+</section>
+<section id="limitations" class="level2">
+<h2 class="anchored" data-anchor-id="limitations">5. Limitations</h2>
+<p>When we first developed the model, we were short on data, so we ended up using some of the same years I’m now using to evaluate it. The backtest is therefore not entirely out of sample.</p>
+<p>The 95% confidence intervals are for individual comparisons. I haven’t adjusted them for the number of follow-up questions I asked of the same data.</p>
+<p>We used financial statements only after their release dates, but our copy of Compustat can include later revisions. Trading costs are estimates. I calculated trades from changes in target weights, ignoring how price movements between quarters would have changed the holdings.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>A few details about the comparisons
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>How I calculated volatility.</strong> I used Python for the actual backtest, although the Excel formula in Section 2 gives the same ranking. At the end of each quarter, I looked back at the previous twelve months of returns for each stock and calculated their sample standard deviation, provided I had at least nine months of data. I divided this by <span class="math inline">\(\sqrt{21}\)</span> to estimate daily volatility, which makes no difference to the ranking since every stock gets divided by the same number.</p>
+<p><strong>What if a stock didn’t have enough data?</strong> I could estimate volatility for 96.5% of the stock-quarter observations, before applying the minimum peer group size of 50. I handled the remaining observations differently depending on what I was trying to measure.</p>
+<ul>
+<li>When comparing the two lists of stocks to sell, I restricted both methods to stocks for which I could calculate volatility. This gave them the same set of stocks to choose from.</li>
+<li>When constructing the actual portfolios, I started with all eligible stocks. The spreadsheet kept stocks whose volatility it couldn’t calculate and chose which stocks to exclude from the ones it could rank.</li>
+</ul>
+<p><strong>What if there weren’t exactly a hundred stocks?</strong> Suppose a peer group contained 102 stocks. When counting winners and losers in each fifth of the ranking, I divided the 102 stocks into five groups as evenly as possible. This put 21 stocks in the bottom group. When constructing the portfolios and comparing which stocks the two rules disagreed on, I rounded 20% of 102 to the nearest whole stock, which gave me 20. The two conventions can differ by one stock per peer group.</p>
+<p>For the comparisons of individual stocks, I pooled the stocks across eligible peer groups each quarter, calculated the percentages and average returns, and then averaged those figures over the 78 quarters. For portfolio returns, I used the actual amount invested in each stock.</p>
+<p><strong>Did I choose 20% because it worked particularly well?</strong> We’d already been dividing stocks into fifths for our class project. I settled on excluding the bottom fifth before testing whether doing so improved returns over holding everything.</p>
+<p>Out of curiosity, I later repeated the exercise excluding 5%, 10%, 30%, 40% and 50% of each peer group. Across the full sample, the model earned a higher average return after trading costs than the spreadsheet at every cutoff I tried.</p>
+<p><strong>What if I invested more money in larger companies?</strong> I also tried allocating money in proportion to each company’s market value. For example, a company worth ten times as much as another would receive ten times as much of your money, provided I kept both.</p>
+<p>Under this arrangement, excluding the bottom fifth of our model’s ranking actually earned 0.08 percentage points less per quarter than holding everything after trading costs (95% interval, −0.36 to +0.21). I didn’t run the corresponding comparison with the spreadsheet.</p>
+<p><strong>How much uncertainty was there in the results from Section 3?</strong> Each quarter, I compared the stocks our model kept and the spreadsheet excluded with the stocks the spreadsheet kept and our model excluded. The table below reports the average differences over all 78 quarters.</p>
+<div class="table-frame">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Difference (model-only holdings minus spreadsheet-only holdings)</th>
+<th style="text-align: right;">Estimate</th>
+<th style="text-align: right;">95% interval</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Percentage that became losers</td>
+<td style="text-align: right;">+1.4</td>
+<td style="text-align: right;">−0.7 to +3.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Percentage that became winners</td>
+<td style="text-align: right;">+5.2</td>
+<td style="text-align: right;">+3.7 to +6.7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Average return before trading costs</td>
+<td style="text-align: right;">+2.37</td>
+<td style="text-align: right;">+0.76 to +3.97</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>All figures are in percentage points. I calculated the differences before rounding. The intervals use Newey–West standard errors <span class="citation" data-cites="neweywest1987">(<a href="#ref-neweywest1987" role="doc-biblioref">Newey and West 1987</a>)</span> with two lags to allow for correlation between nearby quarters.</p>
+<p><strong>Which comparisons had I planned in advance?</strong> By the time I decided to try excluding the lowest-ranked stocks, I’d already seen how poorly they tended to perform. I wrote down four hypotheses before running the follow-up tests, one of which was that excluding the bottom fifth would improve returns over holding everything in the full sample. The one-sided p-value for that comparison was 0.021 after applying Holm’s correction <span class="citation" data-cites="holm1979">(<a href="#ref-holm1979" role="doc-biblioref">Holm 1979</a>)</span> for the four tests.</p>
+<p>The idea of competing against a spreadsheet came later, by which point I’d already seen the results of the first experiment. The comparison with volatility, the investigation into where the two lists disagreed, and the breakdown of returns by winners and losers were all exploratory. Their 95% intervals describe individual comparisons and don’t account for how many different questions I ended up asking of the same data.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="credits" class="level2">
+<h2 class="anchored" data-anchor-id="credits">6. Data, code and credits</h2>
+<p><strong>Data and code.</strong> We used CRSP and Compustat through WRDS and included delisting returns in the 78-quarter backtest. Factor returns came from Kenneth French’s Data Library <span class="citation" data-cites="frenchlibrary">(<a href="#ref-frenchlibrary" role="doc-biblioref">French 2026</a>)</span>. I used Python for the analysis, including pandas, scikit-learn and statsmodels. The code is available on request. The hundred-stock example is hypothetical. I report only aggregate results from the licensed data.</p>
+<p><strong>Credits.</strong> This article grew out of a project Brian Lee and I worked on for DATA 23100, Machine Learning Fundamentals, at the University of Chicago in autumn 2026.</p>
+<p>It was Brian’s idea to see whether we could use machine learning to pick stocks. He put together the original dataset, proposed the seventeen financial ratios we started with, and built the initial prediction pipeline. He compared eight classifiers, including logistic regression, random forests and gradient boosting, and explored how companies clustered based on their financial characteristics.</p>
+<p>I independently rebuilt the dataset, experimented with additional predictors and models, including a small neural network, and led the statistical validation and hyperparameter tuning. I also investigated how our choice of prediction target rewarded volatility, revised how we handled missing financial data and delisted companies, and selected gradient boosting for further investigation. I extended the backtest to nearly twenty years and estimated the effects of trading costs on portfolio returns.</p>
+<p>Over winter break, I went back to the predictions we’d saved from class. The comparison with the spreadsheet, the construction of the three long-only portfolios, and the investigation into which stocks accounted for the difference in returns were all part of my independent follow-up work, as was the analysis of how much our results depended on microcaps.</p>
+<p><em>I used AI tools to help with the code and figure generation</em></p>
+</section>
+<section id="references" class="level2">
+<h2 class="anchored" data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-carhart1997" class="csl-entry" role="listitem">
+Carhart, Mark M. 1997. <span>“On Persistence in Mutual Fund Performance.”</span> <em>The Journal of Finance</em> 52 (1): 57–82. <a href="https://doi.org/10.1111/j.1540-6261.1997.tb03808.x">https://doi.org/10.1111/j.1540-6261.1997.tb03808.x</a>.
+</div>
+<div id="ref-famafrench2008" class="csl-entry" role="listitem">
+Fama, Eugene F., and Kenneth R. French. 2008. <span>“Dissecting Anomalies.”</span> <em>The Journal of Finance</em> 63 (4): 1653–78. <a href="https://doi.org/10.1111/j.1540-6261.2008.01371.x">https://doi.org/10.1111/j.1540-6261.2008.01371.x</a>.
+</div>
+<div id="ref-famafrench2015" class="csl-entry" role="listitem">
+Fama, Eugene F., and Kenneth R. French. 2015. <span>“A Five-Factor Asset Pricing Model.”</span> <em>Journal of Financial Economics</em> 116 (1): 1–22. <a href="https://doi.org/10.1016/j.jfineco.2014.10.010">https://doi.org/10.1016/j.jfineco.2014.10.010</a>.
+</div>
+<div id="ref-frenchlibrary" class="csl-entry" role="listitem">
+French, Kenneth R. 2026. <em>Data Library</em>. Tuck School of Business, Dartmouth College. <a href="https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html">https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html</a>.
+</div>
+<div id="ref-friedman2001" class="csl-entry" role="listitem">
+Friedman, Jerome H. 2001. <span>“Greedy Function Approximation: A Gradient Boosting Machine.”</span> <em>The Annals of Statistics</em> 29 (5): 1189–232. <a href="https://doi.org/10.1214/aos/1013203451">https://doi.org/10.1214/aos/1013203451</a>.
+</div>
+<div id="ref-holm1979" class="csl-entry" role="listitem">
+Holm, Sture. 1979. <span>“A Simple Sequentially Rejective Multiple Test Procedure.”</span> <em>Scandinavian Journal of Statistics</em> 6 (2): 65–70. <a href="https://www.jstor.org/stable/4615733">https://www.jstor.org/stable/4615733</a>.
+</div>
+<div id="ref-neweywest1987" class="csl-entry" role="listitem">
+Newey, Whitney K., and Kenneth D. West. 1987. <span>“A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix.”</span> <em>Econometrica</em> 55 (3): 703–8. <a href="https://doi.org/10.2307/1913610">https://doi.org/10.2307/1913610</a>.
+</div>
+<div id="ref-shumway1997" class="csl-entry" role="listitem">
+Shumway, Tyler. 1997. <span>“The Delisting Bias in <span>CRSP</span> Data.”</span> <em>The Journal of Finance</em> 52 (1): 327–40. <a href="https://doi.org/10.1111/j.1540-6261.1997.tb03818.x">https://doi.org/10.1111/j.1540-6261.1997.tb03818.x</a>.
+</div>
+</div>
+
+
+</section>
+
+
+<div id="quarto-appendix" class="default"><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+
+<ol>
+<li id="fn1"><p>Choosing the settings that a model doesn’t learn from the data by itself, such as how many trees to build or how many questions each tree may ask. You try different combinations and keep the one that predicts best on data the model wasn’t trained on.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>A decision tree makes a prediction by asking a few yes-or-no questions about a stock, for example whether its ROA ranks in the top half of its industry, and gives each group of stocks at the end of the questions its own answer. Gradient boosting builds trees one after another. Each new tree concentrates on the mistakes the earlier trees are still making, and the model adds up the small contributions of all 150 trees to get each stock’s probability. With a maximum depth of 3, each tree asks at most three questions in a row.</p>
+<p><a href="images/trees.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2"><img src="images/trees.png" class="img-fluid" style="width:100.0%" alt="A decision tree asks whether a stock's ROA is in the top half and, if it is, whether the stock rose last month. Each answer nudges the score up or down. Below, gradient boosting adds up trees 1 through 150 to give the model's probability." width="1380" height="1005" loading="lazy" decoding="async"></a><a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p>A measure of how closely two rankings agree. Both lists are replaced by their ranks (1st, 2nd, 3rd and so on) before calculating the correlation. It ranges from −1, where one ranking is the exact reverse of the other, through 0, no relationship, to +1, the same order.<a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn4"><p>The Spearman rank correlation between a model’s scores at the start of a period and the returns the stocks actually earned over it. A positive Rank IC means that the stocks ranked higher tended to earn more.<a href="#fnref4" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn5"><p>Pick one stock that went on to reach the target and one that didn’t. The AUC is the chance that the model gave the first stock the higher score. An AUC of 0.5 is no better than a coin flip, and 1 means the model put every such pair in the right order.<a href="#fnref5" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn6"><p>Each quarter, we sorted U.S. common stocks into 12 Fama–French industries and split each industry into three equally sized groups by market capitalization. That made up to 36 peer groups. We used the groups with at least 50 stocks, about 22 of them in an average quarter.<a href="#fnref6" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn7"><p>“Everything” changed from quarter to quarter. Companies entered and left the sample, and changes in peer groups meant I occasionally had to adjust how much I held in each stock. I also included the cost of buying everything in the first place.<a href="#fnref7" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn8"><p>Companies whose market value is below the 20th percentile of companies listed on the New York Stock Exchange <span class="citation" data-cites="famafrench2008">(<a href="#ref-famafrench2008" role="doc-biblioref">Fama and French 2008</a>)</span>. Researchers usually set the cutoff using NYSE companies alone, since the many small companies listed on other exchanges would otherwise drag it down.<a href="#fnref8" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section></div></main> <!-- /main -->
+<script>
+/*
+ * The four marks beside the wordmark, and the small dialog (the egg) they
+ * open when all four are lit. Quarto's navbar template takes no markup, so the
+ * marks are put in here; their drawings are in assets/html/marks.html, and
+ * their look in styles/components/navbar-marks.scss and egg.scss.
+ */
+(function () {
+  /* Four marks for what the site collects: statistics, photography, chess,
+     piano. Quarto's navbar takes a wordmark and nothing else, so they go in
+     here, after the wordmark's link rather than inside it: the wordmark goes
+     home, the marks go nowhere. The drawings live once, in
+     assets/html/marks.html, and are drawn here by reference. Each is a boxed
+     toggle: pressed, the box fills with that mark's colour. */
+  var MARKS = [["stats", "Statistics"], ["camera", "Photography"], ["king", "Chess"], ["piano", "Piano"]];
+  function markButton(m) {
+    return '<button type="button" class="brand-mark" data-mark="' + m[0] + '" aria-pressed="false" aria-label="' + m[1] + '">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#mark-' + m[0] + '"></use></svg></button>';
+  }
+  function marks() { return Array.prototype.slice.call(document.querySelectorAll(".brand-mark")); }
+  function isLit(b) { return b.getAttribute("aria-pressed") === "true"; }
+
+  function addBrandMarks() {
+    var brand = document.querySelector(".navbar-brand");
+    if (!brand || document.querySelector(".brand-marks")) return;
+    brand.insertAdjacentHTML("afterend",
+      '<span class="brand-marks">' + MARKS.map(markButton).join("") + "</span>");
+    marks().forEach(function (b) { b.addEventListener("click", toggleMark); });
+  }
+
+  /* Light all four and the egg opens; closing it puts all four out again. */
+  var lastMark = null, eggTimer = 0;
+  function toggleMark(e) {
+    var b = e.currentTarget;
+    lastMark = b;
+    b.setAttribute("aria-pressed", isLit(b) ? "false" : "true");
+    clearTimeout(eggTimer);
+    // A beat before opening, so the fourth colour is seen to arrive.
+    if (marks().every(isLit)) {
+      eggTimer = setTimeout(function () { if (marks().every(isLit)) openEgg(); }, 350);
+    }
+  }
+
+  var CLOSE =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+  function eggDialog() {
+    var d = document.getElementById("egg");
+    if (d) return d;
+    d = document.createElement("dialog");
+    d.id = "egg";
+    d.className = "egg";
+    d.setAttribute("aria-labelledby", "egg-title");
+    d.innerHTML =
+      '<div class="egg__card">' +
+        '<button type="button" class="egg__close" aria-label="Close">' + CLOSE + "</button>" +
+        '<h2 class="egg__title" id="egg-title">Nice! You found something:</h2>' +
+        '<div class="egg__media"></div>' +
+        '<div class="egg__text">' +
+          '<p>Is finding <em>this</em> the reward? Or is <em>finding</em> this the reward?</p>' +
+          '<p>Funny, that\'s the same question I keep asking about what to do with my life.</p>' +
+          '<p>Anyways, while you are here, feel free to enjoy this piece of ... , uh, art.</p>' +
+        '</div>' +
+      "</div>";
+    document.body.appendChild(d);
+    d.querySelector(".egg__close").addEventListener("click", function () { d.close(); });
+    // A click on the scrim lands on the dialog element itself; one inside the
+    // card never does. Both ends of the click must be on the scrim, so a drag
+    // that starts in the card and ends outside it does not close it.
+    var downOnScrim = false;
+    d.addEventListener("pointerdown", function (e) { downOnScrim = e.target === d; });
+    d.addEventListener("click", function (e) {
+      if (e.target === d && downOnScrim) d.close();
+      downOnScrim = false;
+    });
+    // Esc, the scrim and the close button all end here. Once it is closed,
+    // what finding it unlocks shows (assets/html/eggs-head.html).
+    d.addEventListener("close", function () {
+      document.documentElement.classList.remove("egg-open", "egg-gutter");
+      marks().forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+      if (lastMark) lastMark.focus();
+      if (window.eggs) window.eggs.apply();
+    });
+    return d;
+  }
+
+  function openEgg() {
+    if (window.eggs) window.eggs.found("marks");   // found: recorded now, shown once it closes
+    var d = eggDialog(), media = d.querySelector(".egg__media");
+    if (!media.firstChild) {
+      // Fetched now, on the first opening, never with the page.
+      var offset = document.querySelector('meta[name="quarto:offset"]');
+      var img = document.createElement("img");
+      img.alt = "A chicken dancing";
+      img.width = 1400;
+      img.height = 781;
+      img.decoding = "async";
+      img.src = (offset ? offset.getAttribute("content") : "./") + "assets/img/egg/chicken.webp";
+      media.appendChild(img);
+    }
+    // Lock the page behind it. Where a scrollbar takes room (a classic one),
+    // keep its gutter, so the page does not shift sideways as it goes.
+    var root = document.documentElement;
+    root.classList.toggle("egg-gutter", window.innerWidth - root.clientWidth > 0);
+    root.classList.add("egg-open");
+    d.showModal();   // moves focus to the first control inside, the close button
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", addBrandMarks);
+  } else {
+    addBrandMarks();
+  }
+})();
+</script>
+<script>
+/*
+ * The light/dark switch. The site follows the device's scheme (Quarto's light
+ * and dark themes with respect-user-color-scheme, _quarto.yml); this lets a
+ * visitor keep the other one. It works Quarto's own switch,
+ * window.quartoToggleColorScheme (Quarto 1.9.38; re-check after an upgrade),
+ * and corrects what Quarto remembers: a choice that matches the device is
+ * forgotten, so from then on the site follows the device again. Quarto's own
+ * toggle is hidden (styles/quarto-overrides.scss); this one's look is in
+ * styles/components/scheme-toggle.scss.
+ * Two copies of one button: an icon beside search, and the last item of the
+ * opened menu on phones, where the navbar's row has no room for it.
+ * After it, the footer's year, the one other thing every page's frame keeps
+ * up to date here.
+ */
+(function () {
+  var KEY = "quarto-color-scheme";   // Quarto's: "alternate" is dark, "default" light
+  var device = window.matchMedia("(prefers-color-scheme: dark)");
+  var ICONS = {
+    // Shown in light: the switch to dark.
+    moon: '<path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z"/>',
+    // Shown in dark: the switch to light.
+    sun: '<circle cx="12" cy="12" r="3.9"/><path d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5 7 7M17 17l1.5 1.5M5.5 18.5 7 17M17 7l1.5-1.5"/>'
+  };
+  function isDark() { return document.body.classList.contains("quarto-dark"); }
+  function icon(name) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" ' +
+      'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICONS[name] + "</g></svg>";
+  }
+
+  function flip() {
+    var toDark = !isDark();
+    try {
+      // Quarto flips from what it remembers, which can be stale; tell it
+      // what is showing, let it flip and save, then forget the choice if it
+      // is what the device would show anyway.
+      if (location.protocol !== "file:") localStorage.setItem(KEY, toDark ? "default" : "alternate");
+      window.quartoToggleColorScheme();
+      if (location.protocol !== "file:" && toDark === device.matches) localStorage.removeItem(KEY);
+    } catch (e) {
+      if (typeof window.quartoToggleColorScheme === "function") window.quartoToggleColorScheme();
+    }
+  }
+
+  // What the page declares to the browser follows what it shows
+  // (assets/html/scheme-head.html set it before the page was drawn).
+  function declare() {
+    var meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.content = isDark() ? "only dark" : "only light";
+    // theme-color, for the browser's own bars: the page ground of the scheme
+    // showing, read from the stylesheet (--bg) so it comes from the tokens.
+    // Quarto turns the other stylesheet on asynchronously, so it is read
+    // again on the next frames and when that stylesheet has loaded.
+    groundColour();
+    requestAnimationFrame(function () { requestAnimationFrame(groundColour); });
+  }
+  function groundColour() {
+    var theme = document.querySelector('meta[name="theme-color"]');
+    if (!theme) {
+      theme = document.createElement("meta");
+      theme.name = "theme-color";
+      document.head.appendChild(theme);
+    }
+    theme.content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  }
+  var sheets = document.querySelectorAll("link.quarto-color-alternate");
+  for (var i = 0; i < sheets.length; i++) sheets[i].addEventListener("load", groundColour);
+
+  var buttons = [];
+  function show() {
+    declare();
+    var dark = isDark(), label = dark ? "Light mode" : "Dark mode";
+    buttons.forEach(function (b) {
+      b.innerHTML = icon(dark ? "sun" : "moon") + (b.dataset.text ? '<span class="menu-text">' + label + "</span>" : "");
+      b.setAttribute("aria-label", label);
+      if (!b.dataset.text) b.title = label;
+    });
+  }
+
+  function add() {
+    declare();
+    new MutationObserver(declare).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    var tools = document.querySelector(".navbar .quarto-navbar-tools");
+    var menu = document.querySelector(".navbar .navbar-nav");
+    if (!tools || typeof window.quartoToggleColorScheme !== "function" || document.querySelector(".scheme-toggle")) return;
+    var bar = document.createElement("button");
+    bar.type = "button";
+    bar.className = "scheme-toggle";
+    tools.insertBefore(bar, tools.firstChild);
+    buttons.push(bar);
+    if (menu) {
+      var li = document.createElement("li");
+      li.className = "nav-item scheme-item";
+      var item = document.createElement("button");
+      item.type = "button";
+      item.className = "nav-link scheme-toggle";
+      item.dataset.text = "1";
+      li.appendChild(item);
+      menu.appendChild(li);
+      buttons.push(item);
+    }
+    buttons.forEach(function (b) { b.addEventListener("click", flip); });
+    show();
+    // Whatever changes the scheme (this switch, or the device while nothing
+    // is remembered), Quarto sets it on the body's class.
+    new MutationObserver(show).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", add);
+  } else {
+    add();
+  }
+})();
+
+/*
+ * The footer's year. The page is built with the last commit's
+ * (tools/write_updated.py), which is what a visitor without script sees; once
+ * the visitor's own year is later, that is shown instead, so the year keeps
+ * up in a year without a release. It never goes back before the built one.
+ * (Quarto puts this fragment before the footer, so it waits for the page.)
+ */
+(function () {
+  function update() {
+    var year = document.querySelector(".nav-footer .footer-year");
+    if (!year) return;
+    var now = new Date().getFullYear();
+    if (now > parseInt(year.textContent, 10)) year.textContent = String(now);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", update);
+  else update();
+})();
+</script>
+<script>
+/*
+ * Figure and table labels: wraps "FIG. N" and "TAB. N" in a span, so only the
+ * label carries terracotta (.fignum, styles/components/figures.scss).
+ */
+(function () {
+  /* Quarto emits "FIG.<nbsp>3 — caption" as one text node. Split off the label
+     so the number can carry terracotta without touching the article source.
+     Tables get the same treatment, since the numbering is part of the look. */
+  function markFigureNumbers() {
+    var caps = document.querySelectorAll(
+      "figcaption.quarto-float-caption, figure > figcaption, table > caption");
+    Array.prototype.forEach.call(caps, function (cap) {
+      if (cap.querySelector(".fignum")) return;
+      var node = null;
+      for (var i = 0; i < cap.childNodes.length; i++) {
+        if (cap.childNodes[i].nodeType === 3 && cap.childNodes[i].nodeValue.trim()) {
+          node = cap.childNodes[i];
+          break;
+        }
+      }
+      if (!node) return;
+      var m = node.nodeValue.match(/^(\s*)((?:FIG|TAB)\.[\s ]*\d+)(\s*[—:-]?\s*)/i);
+      if (!m) return;
+      var span = document.createElement("span");
+      span.className = "fignum";
+      span.textContent = m[2].replace(/[\s ]+/g, " ");
+      node.nodeValue = node.nodeValue.slice(m[0].length);
+      cap.insertBefore(document.createTextNode(" — "), node);
+      cap.insertBefore(span, cap.firstChild);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", markFigureNumbers);
+  } else {
+    markFigureNumbers();
+  }
+})();
+</script>
+<script>
+/*
+ * Marks the page while the lightbox shows an article's figure, or a picture
+ * in a note (body class lightbox-figure), so dark mode can give it its light
+ * plate there (styles/components/lightbox.scss) and leave any photograph
+ * opened in a lightbox as it is. Set on the click that opens it, which
+ * glightbox also answers; a keyboard Enter on the link is a click too.
+ */
+document.addEventListener("click", function (e) {
+  var link = e.target.closest && e.target.closest("a.lightbox");
+  if (link) document.body.classList.toggle("lightbox-figure", Boolean(link.closest(".quarto-float-fig, .footnotes, [data-tippy-root]")));
+}, true);
+</script>
+<script>
+/*
+ * Glossary notes: lets a note's bolded term open its hover card, not only the
+ * superscript beside it (.term-hover, styles/components/footnotes.scss), and
+ * a picture in a hover card open the lightbox.
+ */
+(function () {
+  /* Glossary notes are written as <strong>term</strong><sup-ref>. Only the
+     superscript is hoverable by default, which is a small target for a word
+     the reader is actually stuck on. Extend each note's trigger to cover the
+     term itself. Quarto builds its tippy instances after this script runs, so
+     this waits for load rather than DOMContentLoaded. */
+  /* The term must be immediately before the reference, with nothing but
+     whitespace between. previousElementSibling is not enough: it skips over
+     text nodes, so a run-in bold heading earlier in the same paragraph would
+     be claimed by a note at the end of the sentence: most of an article's
+     bold spans are not glossary terms. */
+  function adjacentStrong(ref) {
+    var n = ref.previousSibling;
+    while (n && n.nodeType === 3 && n.nodeValue.trim() === "") {
+      n = n.previousSibling;
+    }
+    return (n && n.nodeType === 1 && n.tagName === "STRONG") ? n : null;
+  }
+
+  function linkTermsToNotes() {
+    var refs = document.querySelectorAll('a[role="doc-noteref"]');
+    Array.prototype.forEach.call(refs, function (ref) {
+      var term = adjacentStrong(ref);
+      if (!term) return;
+      term.classList.add("term-hover");
+      if (!ref._tippy || typeof ref._tippy.setProps !== "function") return;
+      try {
+        ref._tippy.setProps({ triggerTarget: [term, ref] });
+      } catch (e) {
+        /* older tippy: the superscript stays the trigger, underline still hints */
+      }
+    });
+  }
+
+  if (document.readyState === "complete") {
+    linkTermsToNotes();
+  } else {
+    window.addEventListener("load", linkTermsToNotes);
+  }
+})();
+
+/*
+ * A picture in a hover card opens in the lightbox, as it does in the
+ * Footnotes list. The card is a copy of the note, made after glightbox had
+ * bound its links, so a click on the copy's link would open the bare image in
+ * a new tab; it is handed to the same link in the page instead.
+ */
+document.addEventListener("click", function (e) {
+  var link = e.target.closest && e.target.closest("[data-tippy-root] a.lightbox");
+  if (!link) return;
+  var href = link.getAttribute("href");
+  var page = Array.prototype.filter.call(document.querySelectorAll("a.lightbox"), function (a) {
+    return a.getAttribute("href") === href && !a.closest("[data-tippy-root]");
+  })[0];
+  if (!page) return;
+  e.preventDefault();
+  e.stopPropagation();
+  page.click();
+}, true);
+</script>
+<script>
+/*
+ * The bars' titles centred on their ink (styles/components/callouts.scss).
+ * A collapsible box's bar and the legend centre their items on one line; the
+ * title's ink is not centred in its own box, by an amount that depends on its
+ * letters: the small caps sit low in the line, and a "?" or a quote at the top
+ * of the first line, or anything below the baseline on the last, moves the
+ * ink. Each title is measured here, its first and last lines' letters in the
+ * faces they are drawn in, and moved by half the difference between the room above its ink
+ * and the room below (--ink-shift), as the bar and the text will be drawn:
+ * a bar's edges and a line's baseline snap to whole pixels, so the shift that
+ * balances them is chosen among those a pixel or two either side. Measured again when the fonts arrive, at load, and whenever a bar
+ * changes width or the page changes height.
+ */
+(function () {
+  var SEL = "div.callout .callout-title-container, .callout-legend__text";
+  var ctx = document.createElement("canvas").getContext("2d");
+
+  /* The face a run of letters is drawn in, as the canvas names it, and its
+     case. */
+  function face(e) {
+    var s = getComputedStyle(e);
+    return {
+      font: s.fontStyle + " " + s.fontWeight + " " + s.fontSize + " " + s.fontFamily,
+      t: function (x) { return s.textTransform === "lowercase" ? x.toLowerCase() : s.textTransform === "uppercase" ? x.toUpperCase() : x; }
+    };
+  }
+  function metrics(f, text) { ctx.font = f.font; return ctx.measureText(f.t(text)); }
+
+  /* The first line's letters and the last line's, read from where each
+     character falls, run by run in each run's own face (the legend's x̄ has
+     its own), with each line's baseline from where its letters are laid out
+     (Chrome rounds the half-leading, so it is read, not worked out); the
+     screen-reader-only label is not drawn. */
+  function lines(el) {
+    var rows = {}, keys = [], faces = new Map();
+    var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        return n.parentElement.closest(".screen-reader-only") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var range = document.createRange(), n;
+    while ((n = walk.nextNode())) {
+      var p = n.parentElement;
+      if (!faces.has(p)) { var f = face(p); f.ascent = metrics(f, "x").fontBoundingBoxAscent; faces.set(p, f); }
+      var fc = faces.get(p);
+      for (var i = 0; i < n.data.length; i++) {
+        if (/\s/.test(n.data[i])) continue;
+        range.setStart(n, i); range.setEnd(n, i + 1);
+        var r = range.getClientRects()[0];
+        if (!r) continue;
+        var base = r.top + fc.ascent, k = Math.round(base);
+        if (!(k in rows)) { rows[k] = { runs: [], base: base }; keys.push(k); }
+        var runs = rows[k].runs, last = runs[runs.length - 1];
+        if (last && last.face === fc) last.text += n.data[i];
+        else runs.push({ face: fc, text: n.data[i] });
+        if (p === el) rows[k].base = base;   // the line's own face sets its baseline
+      }
+    }
+    keys.sort(function (a, b) { return a - b; });
+    return keys.length ? [rows[keys[0]], rows[keys[keys.length - 1]]] : null;
+  }
+
+  /* How far a line's ink reaches above its baseline, and below: each run
+     of letters measured in its own face. */
+  function ink(row) {
+    var a = 0, d = 0;
+    row.runs.forEach(function (run) {
+      var m = metrics(run.face, run.text);
+      a = Math.max(a, m.actualBoundingBoxAscent); d = Math.max(d, m.actualBoundingBoxDescent);
+    });
+    return { a: a, d: d };
+  }
+
+  function centre(el) {
+    var l = lines(el);
+    if (!l) return;
+    var first = ink(l[0]), last = ink(l[1]);
+    // Where the bar's painted edges and the lines' baselines land (both snap
+    // to whole pixels), and the rows the ink fills about them (whole device
+    // pixels, outward; a row the ink covers by less than a quarter, as a
+    // round letter's overshoot below the line does, is not seen). The shift
+    // that balances the room above the ink and below it is tried, and the
+    // pixels on either side of it, as they will be drawn.
+    var dpr = window.devicePixelRatio || 1, y = window.scrollY, seen = .25;
+    var bar = (el.closest(".callout-header, .callout-legend") || el).getBoundingClientRect();
+    var barTop = Math.round(bar.top + y), barBottom = Math.round(bar.bottom + y);
+    var up = function (v) { return Math.floor(v * dpr + seen) / dpr; }, down = function (v) { return Math.ceil(v * dpr - seen) / dpr; };
+    var shift = parseFloat(el.style.getPropertyValue("--ink-shift")) || 0;
+    var b1 = l[0].base - shift + y;   // the first line's baseline, unmoved
+    var b2 = l[1].base - shift + y;   // the last line's
+    var gaps = function (sft) {
+      return [up(Math.round(b1 + sft) - first.a) - barTop,
+              barBottom - down(Math.round(b2 + sft) + last.d)];
+    };
+    var g0 = gaps(0), ideal = (g0[1] - g0[0]) / 2, best = null;
+    for (var k = -4; k <= 4; k++) {
+      var sft = Math.round((ideal + k / dpr) * dpr) / dpr, g = gaps(sft), d = Math.abs(g[0] - g[1]);
+      if (!best || d < best.d - 1e-6 || (Math.abs(d - best.d) < 1e-6 && Math.abs(sft - ideal) < Math.abs(best.s - ideal))) best = { s: sft, d: d };
+    }
+    el.style.setProperty("--ink-shift", best.s + "px");
+  }
+
+  function all() { document.querySelectorAll(SEL).forEach(centre); }
+
+  function start() {
+    if (!document.querySelector(SEL)) return;
+    all();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
+    window.addEventListener("load", all);
+    if ("ResizeObserver" in window) {
+      // Again whenever a bar changes width (its lines wrap anew), or the page
+      // changes height above it (where the bar lands decides how it snaps).
+      var sizes = new WeakMap();
+      var ro = new ResizeObserver(function (entries) {
+        var again = false;
+        entries.forEach(function (e) {
+          var k = e.target === document.body ? Math.round(e.contentRect.height * 4) : Math.round(e.contentRect.width);
+          if (sizes.get(e.target) !== k) { sizes.set(e.target, k); again = true; }
+        });
+        if (again) all();
+      });
+      ro.observe(document.body);
+      document.querySelectorAll(SEL).forEach(function (el) { ro.observe(el); });
+    }
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
+</script>
+<script>
+/*
+ * The contents on a phone. Below 768px Quarto hides the margin column, and the
+ * article's contents (#TOC) with it. On a page that has contents, a pill at
+ * the bottom right opens them as a sheet from the foot of the screen
+ * (styles/components/contents-sheet.scss). The pill shows once the reader is
+ * past the title block.
+ *
+ * The pill's label is the contents' own title, and the entries are the margin
+ * contents' own links, copied each time the sheet opens, with the current
+ * section marked as Quarto marks it there (.active). Choosing an entry closes
+ * the sheet and goes to its section; Esc, the close button or the dimmed page
+ * close it and give focus back to the pill.
+ */
+(function () {
+  var toc = document.getElementById("TOC");
+  var list = toc && toc.querySelector("ul");
+  var heading = toc && toc.querySelector("#toc-title, .toc-title, h2");
+  if (!list || !heading || typeof HTMLDialogElement !== "function") return;
+  var title = heading.textContent.trim();
+
+  var LIST =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M9 6.5h11M9 12h11M9 17.5h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' +
+    '<circle cx="4.5" cy="6.5" r="1.3" fill="currentColor"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor"/>' +
+    '<circle cx="4.5" cy="17.5" r="1.3" fill="currentColor"/></svg>';
+  var CLOSE =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+  var pill = document.createElement("button");
+  pill.type = "button";
+  pill.className = "contents-pill";
+  pill.setAttribute("aria-haspopup", "dialog");
+  pill.innerHTML = LIST + "<span></span>";
+  pill.lastChild.textContent = title;
+
+  var sheet = document.createElement("dialog");
+  sheet.className = "contents-sheet";
+  sheet.setAttribute("aria-labelledby", "contents-sheet-title");
+  sheet.innerHTML =
+    '<div class="contents-sheet__inner">' +
+    '<div class="contents-sheet__head">' +
+    '<div class="contents-sheet__title" id="contents-sheet-title"></div>' +
+    '<button type="button" class="contents-sheet__close" aria-label="Close">' + CLOSE + "</button>" +
+    "</div>" +
+    '<div class="contents-sheet__list"></div>' +
+    "</div>";
+  sheet.querySelector(".contents-sheet__title").textContent = title;
+  var body = sheet.querySelector(".contents-sheet__list");
+
+  // The margin contents' links, as they stand: no ids (they would repeat),
+  // none of Quarto's hooks (its scrollspy and collapse act on #TOC alone).
+  function fill() {
+    var copy = list.cloneNode(true);
+    copy.removeAttribute("class");
+    Array.prototype.forEach.call(copy.querySelectorAll("[id]"), function (el) { el.removeAttribute("id"); });
+    Array.prototype.forEach.call(copy.querySelectorAll("ul"), function (el) { el.removeAttribute("class"); });
+    var from = list.querySelectorAll("a"), to = copy.querySelectorAll("a");
+    for (var i = 0; i < to.length; i++) {
+      to[i].removeAttribute("data-scroll-target");
+      to[i].className = "";
+      if (from[i] && from[i].classList.contains("active")) {
+        to[i].className = "active";
+        to[i].setAttribute("aria-current", "location");
+      }
+    }
+    body.replaceChildren(copy);
+  }
+
+  var jumping = null;
+  pill.addEventListener("click", function () {
+    fill();
+    sheet.showModal();
+    var current = body.querySelector("a.active");
+    if (current) current.scrollIntoView({ block: "nearest" });
+  });
+  sheet.querySelector(".contents-sheet__close").addEventListener("click", function () { sheet.close(); });
+  // A click on the dimmed page lands on the dialog itself, outside its box.
+  sheet.addEventListener("click", function (event) { if (event.target === sheet) sheet.close(); });
+  // Quarto writes the contents' links out in full, with the folder's address
+  // (…/article/#section), so a link is this page's own when the paths match
+  // once a trailing index.html is set aside.
+  var page = function (path) { return path.replace(/index\.html$/, ""); };
+  body.addEventListener("click", function (event) {
+    var link = event.target.closest("a");
+    if (!link || !link.hash || page(link.pathname) !== page(location.pathname)) return;
+    event.preventDefault();
+    jumping = link.hash;
+    sheet.close();
+  });
+  // Closed: after an entry, go to its section and put focus on its heading,
+  // where reading picks up (in this order, since going to a fragment moves
+  // focus to the page itself); otherwise focus goes back to the pill.
+  sheet.addEventListener("close", function () {
+    var hash = jumping;
+    jumping = null;
+    var target = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (!target) { pill.focus(); return; }
+    if (location.hash === hash) target.scrollIntoView();
+    else location.hash = hash;
+    var h = target.matches("h1, h2, h3, h4") ? target : target.querySelector("h1, h2, h3, h4");
+    if (h) {
+      if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1");
+      h.focus({ preventScroll: true });
+    }
+  });
+  // Widened past the phone tier, the margin contents are back: close.
+  var wide = window.matchMedia("(min-width: 768px)");
+  var onWide = function (event) { if (event.matches && sheet.open) sheet.close(); };
+  if (wide.addEventListener) wide.addEventListener("change", onWide);
+
+  // At the top of the article the pill would sit over its opening lines, so
+  // it waits until the title block, down to the author and date row, has
+  // gone off the top of the screen, and goes again when that row comes back.
+  // Hidden, it is out of the tab order too.
+  var block = document.querySelector("#title-block-header .quarto-title-meta") || document.getElementById("title-block-header");
+  if (block && typeof IntersectionObserver === "function") {
+    pill.classList.add("contents-pill--away");
+    new IntersectionObserver(function (entries) {
+      var seen = entries[entries.length - 1];
+      pill.classList.toggle("contents-pill--away", seen.boundingClientRect.bottom > 0);
+    }).observe(block);
+  }
+
+  document.body.appendChild(pill);
+  document.body.appendChild(sheet);
+  document.body.classList.add("has-contents-pill");
+})();
+</script>
+<script>
+/*
+ * Table edges: a wide table on a narrow screen scrolls inside its own frame
+ * (styles/components/article-tables.scss). This marks the frame while there
+ * is more table to reach at its start or its end, so the frame shows a faint
+ * shadow on that side, and gives the shadow the body rows' place, so it never
+ * lies under the headings. A table that fits gets no shadow. Without this
+ * script the tables still scroll, only unshadowed.
+ */
+(function () {
+  function edges(box) {
+    var table = box.querySelector("table"), body = table && table.tBodies[0];
+    if (body) {
+      var frame = box.getBoundingClientRect(), rows = body.getBoundingClientRect();
+      box.style.setProperty("--table-body-top", (rows.top - frame.top) + "px");
+      box.style.setProperty("--table-body-height", rows.height + "px");
+    }
+    var reach = box.scrollWidth - box.clientWidth;
+    box.classList.toggle("table-more-start", reach > 1 && box.scrollLeft > 1);
+    box.classList.toggle("table-more-end", reach > 1 && box.scrollLeft < reach - 1);
+  }
+
+  function init() {
+    var boxes = document.querySelectorAll("figure.quarto-float-tbl > div[aria-describedby], .table-frame");
+    Array.prototype.forEach.call(boxes, function (box) {
+      edges(box);
+      box.addEventListener("scroll", function () { edges(box); }, { passive: true });
+      // A width change (a turned phone, the fonts arriving) moves the reach:
+      // the frame's own, or the table's inside it.
+      if (typeof ResizeObserver === "function") {
+        var watch = new ResizeObserver(function () { edges(box); });
+        watch.observe(box);
+        if (box.querySelector("table")) watch.observe(box.querySelector("table"));
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/yifanmillerliao\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© <span class="footer-year">2026</span> Miller Liao</p>
+</div>   
+    <div class="nav-footer-center">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item">
+    <a class="nav-link" href="../../index.html">
+<p>Home</p>
+</a>
+  </li>  
+    <li class="nav-item">
+    <a class="nav-link" href="../../projects.html">
+<p>Projects</p>
+</a>
+  </li>  
+    <li class="nav-item">
+    <a class="nav-link" href="../../photography.html">
+<p>Photography</p>
+</a>
+  </li>  
+    <li class="nav-item">
+    <a class="nav-link" href="../../about.html">
+<p>About Me</p>
+</a>
+  </li>  
+</ul>
+    </div>
+    <div class="nav-footer-right">
+<p>Updated 2026-12-31</p>
+</div>
+  </div>
+</footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"right","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
