@@ -29,7 +29,8 @@
 // title-display is not shown or writes a letter its handwritten face lacks
 // (titleDisplays), or a project has no topic (projectTopics), or the home
 // page's peek is not laid out as a card or its photo credit crowds the doors
-// or the words (homeLayout), or the home page's construction strip
+// or the words (homeLayout), or two cards in a row end their tags at
+// different heights (cardTags), or the home page's construction strip
 // has a colour that is no token's, or a PNG with metadata (constructionColours),
 // or any image in the build carries metadata (imageMetadata).
 //
@@ -552,6 +553,21 @@ function homeLayout() {
     out.credit = { lines: new Set(lines.map((r) => Math.round(r.top))).size, doors: +gap(cb, box(doors.getBoundingClientRect())).toFixed(1), words: +gap(cb, words).toFixed(1) };
   }
   return out;
+}
+
+// The project cards' tags: where two cards share a row (the two-column tier),
+// their last rows of tags at the same height. The peek is left out (its card
+// is cut by its cell, its tags under the veil), and so is a card with no
+// tags (the in-progress card).
+function cardTags() {
+  const cells = [...document.querySelectorAll('.quarto-listing .list.grid > [data-index]')]
+    .filter((c) => c.offsetParent && !c.classList.contains('home-peek-cell') && c.querySelector('.listing-category'));
+  const rows = {};
+  for (const c of cells) { const k = Math.round(c.getBoundingClientRect().top + scrollY); (rows[k] = rows[k] || []).push(c); }
+  return Object.values(rows).filter((r) => r.length > 1).map((r) => r.map((c) => ({
+    n: c.dataset.number || c.dataset.index,
+    last: +(Math.max(...[...c.querySelectorAll('.listing-category')].map((e) => e.getBoundingClientRect().bottom)) + scrollY).toFixed(1),
+  })));
 }
 
 // The site's own rules, flattened, from the compiled stylesheet of one scheme.
@@ -1237,8 +1253,10 @@ async function runUnit(t, u) {
     out.used.push(...info.matched);
     info.probes = await t.evaluate(`(${probePoints})(${JSON.stringify(probesFor(key, 'page'))})`);
     const layout = rel === 'index.html' ? await t.evaluate(`(${homeLayout})()`) : null;
+    const tags = rel === 'index.html' || rel === 'projects.html' ? await t.evaluate(`(${cardTags})()`) : null;
     const res = await capture(key, w, vh, info, true, scheme);
     if (layout) res.layout = layout;
+    if (tags) res.tags = tags;
     out.results.push(res);
     if (rel === 'index.html') {
       t.current = `egg @${w}${tag(scheme)}`;
@@ -1860,6 +1878,17 @@ async function main() {
       say(`home layout: the peek's cover as a card's at ${new Set(homes.map((r) => r.w)).size} widths; the credit at least ${CREDIT_CLEAR}px clear of the doors and the words from 861 (lowest ${low === Infinity ? '-' : low.toFixed(1) + 'px'}; on two lines at ${two.length ? two.join(', ') : 'none'})`);
     }
   }
+  // The cards' tags (cardTags): a row's last rows of tags at one height.
+  const tagged = results.filter((r) => r.tags), tagBad = [];
+  for (const r of tagged) for (const row of r.tags) {
+    const lo = Math.min(...row.map((c) => c.last)), hi = Math.max(...row.map((c) => c.last));
+    if (hi - lo > 1) tagBad.push(`${where(r)}: cards ${row.map((c) => `${c.n} at ${c.last}`).join(', ')}`);
+  }
+  if (tagged.length) {
+    const pairs = tagged.reduce((n, r) => n + r.tags.length, 0);
+    say(tagBad.length ? 'card tags: the last rows of tags not at one height in a row' : `card tags: the last rows of tags at one height in all ${pairs} rows of two cards (Home and Projects, every width captured)`);
+    for (const m of tagBad) say(`  ${m}`);
+  }
   say(''); const over = results.filter((r) => r.overflow > 0);
   say(over.length ? 'sideways overflow' : 'sideways overflow: none');
   for (const r of over) say(`  ${where(r)}: +${r.overflow}px — ${r.offenders.join(' | ')}`);
@@ -1956,6 +1985,7 @@ async function main() {
   if (clashCount) failures.push('cascade');
   if (over.length) failures.push('sideways overflow');
   if (homeBad.length) failures.push('home layout');
+  if (tagBad.length) failures.push('card tags');
   if (!SAVE && fresh.length) failures.push('text contrast');
   if (!SAVE && freshG.length) failures.push('graphics contrast');
   if (errors.length) failures.push('script errors');

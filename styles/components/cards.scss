@@ -165,12 +165,19 @@
   .quarto-listing .thumbnail-image { min-height: 0; }
   .quarto-listing .card-title { font-size: $text-card-title-narrow; }
 }
-// Two columns from 600 to 1159.
+// Two columns from 600 to 1159. The two cards of a row are as tall as each
+// other, so each card's tags stand at its foot, the same inset on every card:
+// its words take the rest of the card's height (the second row), and the
+// tags' gap above them is padding, so on the row's taller card they stay
+// where they were. Cards with as many rows of tags line up; others line up
+// on their last row. The peek's card does the same under its veil.
 @include between($bp-phone, $bp-desktop) {
   .quarto-listing .list.grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: $space-24;
   }
+  .quarto-listing .quarto-grid-item { grid-template-rows: auto 1fr; }
+  .quarto-listing .listing-categories { margin-top: auto; padding-top: $space-18; }
 }
 // Compact below 861: cover, title, subtitle and tags; the description waits
 // on the project's page. The tags wrap, a long one within itself if it is
