@@ -27,6 +27,16 @@ listing:
   categories: false
   max-description-length: 500
   page-size: 100
+# A project not written yet: a card at the end of this page only, not a link,
+# no topic (it shows under All), never on Home. Its words are Miller's; its
+# cover is a placeholder, assets/img/upcoming/curves.svg or plain.svg.
+# tools/listings.py writes it in after the render; when the project arrives,
+# delete these lines (how-to, "The in-progress card").
+upcoming:
+  status: "In progress"
+  title: "How Much Can a Little Data Tell You?"
+  subtitle: "A project on Bayesian updating. Stay tuned."
+  image: assets/img/upcoming/curves.svg
 ---
 
 This is what happens when I get really interested and have access to a bit of data.

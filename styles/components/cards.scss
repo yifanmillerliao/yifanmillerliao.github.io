@@ -23,9 +23,11 @@
 }
 // Numbered badge — echoes the numbering habit of statistics. The number is
 // the project's own (tools/listings.py writes it, data-number), so a card
-// keeps it when the topic filter hides others.
-.quarto-listing .list.grid > [data-index]::before {
-  content: attr(data-number);
+// keeps it when the topic filter hides others. The in-progress card carries
+// its status in the same place and look, as text (below).
+.quarto-listing .list.grid > [data-index]::before { content: attr(data-number); }
+.quarto-listing .list.grid > [data-index]::before,
+.quarto-listing .project-upcoming__status {
   position: absolute;
   top: $space-14; left: $space-16;
   z-index: 3;
@@ -129,6 +131,16 @@
   opacity: 1;
 }
 
+
+// The in-progress card (tools/listings.py, from projects.qmd's upcoming:): a
+// project not written yet, last on the Projects page, never on Home. No page,
+// so no link: nothing to focus, no hover or lift, the ordinary cursor. Its
+// status is a real word where the others carry their number (read with the
+// card), so the number's badge stays off. Its placeholder cover takes the
+// covers' 1.32 side by side too, where a card's two lines of words would
+// otherwise make the box a strip.
+.quarto-listing .list.grid > [data-upcoming]::before { content: none; }
+.quarto-listing .project-upcoming .card-img-top { aspect-ratio: 1200 / 910; height: auto; }
 
 // A card's tags are plain labels, part of the card's link like the rest of it
 // (the filter bar holds the topics; tools/listings.py takes Quarto's click

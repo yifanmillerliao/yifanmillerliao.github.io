@@ -944,12 +944,16 @@ function projectTopics() {
   const built = fs.existsSync(dir) ? fs.readdirSync(dir).filter((d) => fs.existsSync(path.join(dir, d, 'index.html'))) : [];
   const none = built.filter((slug) => !listed.get(slug));
   const page = path.join(SITE, 'projects.html');
-  const cards = fs.existsSync(page) ? [...fs.readFileSync(page, 'utf8').matchAll(/<div class="g-col-1[^"]*" data-index="\d+"[^>]*>/g)].map((m) => m[0]) : [];
+  // The in-progress card (tools/listings.py, projects.qmd's upcoming:) has no
+  // folder, so no topic and no number: it is counted apart, and the filter
+  // shows it under All only.
+  const all = fs.existsSync(page) ? [...fs.readFileSync(page, 'utf8').matchAll(/<div class="g-col-1[^"]*" data-index="\d+"[^>]*>/g)].map((m) => m[0]) : [];
+  const cards = all.filter((c) => !/\sdata-upcoming=/.test(c)), upcoming = all.length - cards.length;
   const bare = cards.filter((c) => !/data-topic="[^"]+"/.test(c)).length;
   // and each card its project's own number (tools/listings.py), which its badge shows
   const unnumbered = cards.filter((c) => !/data-number="\d+"/.test(c)).length;
   if (none.length || bare || unnumbered) return { ok: false, desc: [none.length && `no topic in project-topics.tsv for ${none.join(', ')}`, bare && `${bare} card${bare === 1 ? '' : 's'} on the Projects page without one`, unnumbered && `${unnumbered} card${unnumbered === 1 ? '' : 's'} on the Projects page without a number`].filter(Boolean).join('; ') };
-  return { ok: true, desc: `${built.length} projects, each with its topic (${[...new Set(built.map((sl) => listed.get(sl)))].join(', ')}) and its number` };
+  return { ok: true, desc: `${built.length} projects, each with its topic (${[...new Set(built.map((sl) => listed.get(sl)))].join(', ')}) and its number${upcoming ? `; ${upcoming} in progress, without either` : ''}` };
 }
 
 // The home page's construction strip: its sprites, as tools/build_construction.py

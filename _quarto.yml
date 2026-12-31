@@ -29,7 +29,7 @@ project:
     - tools/title_display.py
     # The listings as the site shows them: the cards' tags as plain labels,
     # each project's topic for the Projects page's filter (project-topics.tsv),
-    # and the home page's third card as the door to all the projects
+    # and the home page's fourth card as the door to all the projects
     # (tools/listings.py).
     - tools/listings.py
     # The footer's link to the page itself, marked aria-current
@@ -76,6 +76,9 @@ project:
     # game's picture, named only in those words.
     - "assets/secret/**"
     - "assets/img/secret/cat-meme.webp"
+    # The in-progress card's placeholder covers, named only in the card that
+    # tools/listings.py writes into the Projects page after the render.
+    - "assets/img/upcoming/**"
 
 website:
   title: "Miller Liao"

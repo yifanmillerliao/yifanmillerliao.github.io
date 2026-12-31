@@ -471,10 +471,11 @@ $photo-shade-layer: radial-gradient(120% 55% at 100% 100%,
   }
 }
 
-// ── Home: the projects, the third a door to all of them ─────
-// Home shows the first three projects in their listing order (index.qmd,
-// max-items). The third sits in the cut-off place at every tier (one column
-// from 1160, two from 600, one below) and is the peek: tools/listings.py
+// ── Home: the projects, the fourth a door to all of them ────
+// Home shows the first four projects in their listing order (index.qmd,
+// max-items): three cards, and the fourth sits in the cut-off place at every
+// tier (one column from 1160, two from 600, one below) and is the peek:
+// tools/listings.py
 // makes it one link to the Projects page, its card hidden from screen
 // readers, with one pill. It is not a project: no number, no hover or lift.
 // Cut at about 300px, its card in grey at half strength under a veil of the
@@ -520,6 +521,17 @@ $home-peek-cut: 300px;
   left: 50%;
   top: 46%;
   transform: translate(-50%, -50%);
+}
+// Two columns, 600 to 1159: the peek shares its row with the third card, so
+// it fills that cell instead of the 300px cut: as tall as its neighbour (its
+// own card no part of the row's height: contain), its card at the cell's
+// height, and the veil reaching the page colour at its foot, so the card
+// fades out rather than stopping. The pill stays at 46% of its height.
+@include between($bp-phone, $bp-desktop) {
+  .home-projects .home-peek-cell { max-height: none; contain: size; }
+  .home-peek { height: 100%; }
+  .home-peek > .quarto-grid-item { height: 100%; }
+  .home-peek::after { background: linear-gradient(to bottom, rgba($greige, 0), rgba($greige, .35) 35%, $greige); }
 }
 // Under the pointer or focused, only the pill changes: a step darker, and
 // the focus ring goes round it, not round the card.

@@ -2,6 +2,8 @@
 # (its slug), slug and topic separated by a tab. The chips follow the order
 # of the topics here, after "All". tools/listings.py writes them into the
 # built page after every render; tools/check fails while a project has none.
+# The in-progress card (projects.qmd's upcoming:) has no folder and no line:
+# tools/check counts it apart, and the filter shows it under All only.
 lichess-evaluation-selection	Chess
 chr7-crispr-screen-reanalysis	Biology
 chatgpt-writing-time	AI
