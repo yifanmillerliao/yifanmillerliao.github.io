@@ -56,11 +56,13 @@ EVALS = [
 # once, and six labels would crowd the picture.
 LABELLED = {8: ("mistake", "mistake",  22,  -34, "start"),
             14: ("blunder", "blunder",  22,   46, "start"),
-            38: ("great",   "great",   -20, -40, "middle")}
+            38: ("great",   "great",   -25, -40, "middle")}
 # The words in lowercase: Spectral SC draws them as small capitals.
 # GREAT sits over its own dot, nudged into the gap between the red dot at ply
 # 32 and the axis gutter: spelled out in full and right-aligned it read as the
-# red dot's label, and dead-centred it ran into the "+4".
+# red dot's label, and dead-centred it ran into the "+4". At 31px its centre
+# moved 5px left (-20 to -25), so its right end stays 6px inside the card's
+# side cut from 1160 (x 1112), where it stood at 28px.
 
 px = lambda i: X0 + (X1 - X0) * i / (len(EVALS) - 1)
 CLAMP = (MID - 20) / SCALE        # an off-the-chart eval stops at the frame edge
@@ -143,19 +145,19 @@ HTML = '''<!doctype html><meta charset=utf-8>
     -webkit-mask-image:linear-gradient(97deg,transparent 34%,rgba(0,0,0,.30) 42%,rgba(0,0,0,.80) 52%,#000 60%,#000 100%);
             mask-image:linear-gradient(97deg,transparent 34%,rgba(0,0,0,.30) 42%,rgba(0,0,0,.80) 52%,#000 60%,#000 100%)}}
   .chart-svg{{display:block}}
-  /* Inline, not an <img>, so the SVG can use the site's monospace. */
+  /* Inline, not an <img>, so the SVG can use the site's faces. */
   /* The axis numbers in the text face, lining figures, at their old size. */
   text.ax{{font-family:"Source Serif 4",serif;font-weight:400;font-size:25px;fill:{mut};font-variant-numeric:lining-nums}}
   /* The words sit over the grid now, so they carry a knockout of the
      background rather than letting a hairline run through the letters. */
-  /* The three labels in Spectral SC small capitals, one step up (25 to 28px,
-     Miller's choice), letter-spaced as the site's labels. */
-  text.ev{{font-family:"Spectral SC",serif;font-size:28px;font-weight:400;letter-spacing:.07em;
+  /* The three labels in Spectral SC small capitals, two steps up (25 to 28
+     to 31px, Miller's choices), letter-spaced as the site's labels. */
+  text.ev{{font-family:"Spectral SC",serif;font-size:31px;font-weight:400;letter-spacing:.07em;
     paint-order:stroke;stroke:#F5F2EC;stroke-width:7px;stroke-linejoin:round}}
 </style>
 <div class="card"><div class="board"></div><div class="chart">{svg}</div></div>
 <script>
-  Promise.all([document.fonts.load('400 28px "Spectral SC"'), document.fonts.load('400 25px "Source Serif 4"')]).then(function () {{
+  Promise.all([document.fonts.load('400 31px "Spectral SC"'), document.fonts.load('400 25px "Source Serif 4"')]).then(function () {{
     document.body.setAttribute("data-faces", Array.from(document.fonts).filter(function (f) {{ return f.status === "loaded"; }})
       .map(function (f) {{ return f.family.replace(/"/g, "").replace(/ /g, "_"); }}).join(" "));
   }});
