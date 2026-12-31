@@ -532,6 +532,8 @@ function collect(rootSel, selectorParts, watch = []) {
 // The home page's layout, at each width and scheme it is captured in:
 //   - in two columns (two cards on a row), four full cards, no peek, and the
 //     pill to all the projects centred under the grid; in one column, no pill;
+//   - the photo strip as far below the pill in two columns as below the peek
+//     in one (the space after each, compared across every width captured);
 //   - where the peek shows (one column), its card laid out as any card: its
 //     cover as tall as the last card's where the cards are stacked, and as
 //     tall as its own card side by side, as every card's;
@@ -553,6 +555,9 @@ function homeLayout() {
     out.twoColumns = { cards: cells.filter((c) => !c.classList.contains('home-peek-cell')).length, peek: Boolean(peek),
       pill: pill ? { centre: +((pill.left + pill.right) / 2 - (gr.left + gr.right) / 2).toFixed(1), below: +(pill.top - gr.bottom).toFixed(1) } : null };
   } else if (shown(more)) out.strayPill = true;
+  // The space from the pill (two columns) or the peek (one) to the photo strip.
+  const strip = d.querySelector('.photo-strip'), last = shown(more) ? more.querySelector('a') : peek;
+  if (strip && last) out.after = { from: shown(more) ? 'pill' : 'peek', gap: +(strip.getBoundingClientRect().top - last.getBoundingClientRect().bottom).toFixed(1) };
   if (peek) {
     const card = peek.querySelector('.quarto-grid-item'), img = peek.querySelector('img.thumbnail-image');
     const stacked = getComputedStyle(card).gridTemplateColumns.trim().split(/\s+/).length === 1;
@@ -1890,6 +1895,11 @@ async function main() {
     if (r.layout.strayPill) homeBad.push(`${where(r)}: the two-column pill shows in one column`);
     if (credit && (credit.doors < CREDIT_CLEAR || credit.words < CREDIT_CLEAR)) homeBad.push(`${where(r)}: the credit ${credit.doors}px from the doors, ${credit.words}px from the words (${credit.lines} line${credit.lines === 1 ? '' : 's'})`);
   }
+  const afters = homes.filter((r) => r.layout.after), gaps = afters.map((r) => r.layout.after.gap);
+  if (gaps.length && Math.max(...gaps) - Math.min(...gaps) > 1) {
+    const by = (f) => [...new Set(afters.filter((r) => r.layout.after.from === f).map((r) => r.layout.after.gap))].join('/');
+    homeBad.push(`the photo strip ${by('pill') || '-'}px below the pill in two columns, ${by('peek') || '-'}px below the peek in one: they should be the same`);
+  }
   if (homes.length) {
     say('');
     if (homeBad.length) { say('home layout'); for (const m of homeBad) say(`  ${m}`); }
@@ -1897,7 +1907,7 @@ async function main() {
       const cr = homes.filter((r) => r.layout.credit), low = cr.reduce((m, r) => Math.min(m, r.layout.credit.doors, r.layout.credit.words), Infinity);
       const two = [...new Set(cr.filter((r) => r.layout.credit.lines > 1).map((r) => r.w))].sort((a, z) => a - z);
       const twos = [...new Set(homes.filter((r) => r.layout.twoColumns).map((r) => r.w))].sort((a, z) => a - z), ones = [...new Set(homes.filter((r) => r.layout.peek).map((r) => r.w))].sort((a, z) => a - z);
-      say(`home layout: in two columns (${twos.join(', ') || 'none'}) four cards and the pill centred under them; in one column (${ones.join(', ') || 'none'}) the peek's cover as a card's; the credit at least ${CREDIT_CLEAR}px clear of the doors and the words from 861 (lowest ${low === Infinity ? '-' : low.toFixed(1) + 'px'}; on two lines at ${two.length ? two.join(', ') : 'none'})`);
+      say(`home layout: in two columns (${twos.join(', ') || 'none'}) four cards and the pill centred under them; in one column (${ones.join(', ') || 'none'}) the peek's cover as a card's; the photo strip ${gaps.length ? Math.min(...gaps).toFixed(1) + 'px' : '-'} below the pill or the peek; the credit at least ${CREDIT_CLEAR}px clear of the doors and the words from 861 (lowest ${low === Infinity ? '-' : low.toFixed(1) + 'px'}; on two lines at ${two.length ? two.join(', ') : 'none'})`);
     }
   }
   // The cards' tags (cardTags): a row's last rows of tags at one height.

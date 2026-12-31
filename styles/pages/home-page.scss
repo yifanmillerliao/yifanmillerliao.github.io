@@ -542,9 +542,10 @@ $home-peek-cut: 300px;
 // ordinary card (.home-fourth-cell), its number, link, hover and tags its
 // own. One column shows the peek; two columns the card, beside the third, and
 // under the grid the pill to all the projects (.home-projects__more), as the
-// photo strip has under it, with the same space above it as below. The one not
-// shown is display: none, so no reader meets the fourth project, or a pill,
-// twice.
+// photo strip has under it: the strip pill's space above it, and below it
+// nothing of its own, so the photo strip follows it as it follows the peek in
+// one column (Miller's choice). The one not shown is display: none, so no
+// reader meets the fourth project, or a pill, twice.
 .home-projects .home-fourth-cell,
 .home-projects__more { display: none; }
 @include between($bp-phone, $bp-desktop) {
@@ -552,7 +553,7 @@ $home-peek-cut: 300px;
   .home-projects .home-peek-cell { display: none; }
   .home-projects__more {
     display: block;
-    margin: $space-30 0;
+    margin: $space-30 0 0;
     text-align: center;
   }
 }
